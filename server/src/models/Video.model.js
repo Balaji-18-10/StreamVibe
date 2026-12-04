@@ -13,14 +13,35 @@ const videoSchema = new mongoose.Schema(
       maxlength: [5000, 'Description cannot exceed 5000 characters'],
       default: '',
     },
-    // Cloudinary video
+    // Video file details
     videoFile: {
       url: { type: String, required: true },
-      publicId: { type: String, required: true },
+      publicId: { type: String, default: '' },
       duration: { type: Number, default: 0 }, // seconds
       format: { type: String, default: '' },
     },
-    // Cloudinary thumbnail
+    // Video Source Provider
+    source: {
+      type: String,
+      enum: ['cloudinary', 'youtube', 'shorts'],
+      default: 'cloudinary',
+    },
+    sourceType: {
+      type: String,
+      enum: ['cloudinary', 'youtube', 'shorts'],
+      default: 'cloudinary',
+    },
+    youtubeVideoId: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    youtubeChannel: {
+      channelTitle: { type: String, default: '' },
+      channelId: { type: String, default: '' },
+      channelUrl: { type: String, default: '' },
+    },
+    // Thumbnail details
     thumbnail: {
       url: { type: String, default: '' },
       publicId: { type: String, default: '' },
@@ -97,6 +118,7 @@ videoSchema.index({ visibility: 1, isPublished: 1, views: -1 });
 videoSchema.index({ visibility: 1, isPublished: 1, type: 1, createdAt: -1 });
 videoSchema.index({ category: 1 });
 videoSchema.index({ type: 1 });
+videoSchema.index({ source: 1 });
 videoSchema.index({ createdAt: -1 });
 videoSchema.index({ title: 'text', description: 'text', tags: 'text' }); // Full-text search
 

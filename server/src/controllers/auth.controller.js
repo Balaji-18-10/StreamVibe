@@ -2,6 +2,8 @@ import User from '../models/User.model.js';
 import Playlist from '../models/Playlist.model.js';
 import { asyncHandler, sendSuccess } from '../utils/apiHelpers.js';
 import { verifyRefreshToken, generateTokenPair as tokenPair } from '../utils/jwt.js';
+import { OAuth2Client } from 'google-auth-library';
+import { getGoogleClientId } from '../config/env.js';
 import crypto from 'crypto';
 
 // ─── Helper: Set refresh token in httpOnly cookie ──────────
@@ -71,6 +73,134 @@ export const login = asyncHandler(async (req, res) => {
   setRefreshCookie(res, refreshToken, rememberMe);
 
   return sendSuccess(res, { accessToken, user: user.toPublicProfile() }, 'Logged in successfully');
+});
+
+// POST /api/v1/auth/google
+export const googleAuth = asyncHandler(async (req, res) => {
+  const token = req.body.idToken || req.body.credential;
+  if (!token) {
+    return res.status(400).json({ success: false, message: 'Google ID token is required.' });
+  }
+
+  const googleClientId = getGoogleClientId();
+  if (!googleClientId) {
+    return res.status(500).json({
+      success: false,
+      message: 'Google Sign-In is not configured on the server. Please set GOOGLE_CLIENT_ID in server/.env.',
+    });
+  }
+
+  const client = new OAuth2Client(googleClientId);
+
+  let payload;
+  try {
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: googleClientId,
+    });
+    payload = ticket.getPayload();
+  } catch (err) {
+    return res.status(401).json({
+      success: false,
+      message: 'Invalid or expired Google authentication token. ' + (err.message || ''),
+    });
+  }
+
+  if (!payload || !payload.email) {
+    return res.status(400).json({
+      success: false,
+      message: 'Google token does not contain a verified email address.',
+    });
+  }
+
+  if (payload.email_verified === false) {
+    return res.status(400).json({
+      success: false,
+      message: 'Your Google email address has not been verified by Google.',
+    });
+  }
+
+  const email = payload.email.toLowerCase();
+  const name = payload.name || payload.given_name || email.split('@')[0];
+  const picture = payload.picture || '';
+  const googleId = payload.sub;
+
+  // Find user by Google ID or existing email
+  let user = await User.findOne({
+    $or: [{ googleId }, { email }],
+  });
+
+  if (user) {
+    // If user was registered with email/password, link Google ID
+    if (!user.googleId) {
+      user.googleId = googleId;
+    }
+    // Update avatar if currently empty
+    if ((!user.avatar?.url || user.avatar.url === '') && picture) {
+      user.avatar = { url: picture, publicId: '' };
+    }
+    if (!user.isVerified) {
+      user.isVerified = true;
+    }
+  } else {
+    // Generate unique username from email prefix or name
+    let baseUsername = (email.split('@')[0] || name)
+      .toLowerCase()
+      .replace(/[^a-z0-9_.-]/g, '')
+      .slice(0, 20);
+
+    if (baseUsername.length < 3) {
+      baseUsername = `user_${baseUsername || 'vibe'}`;
+    }
+
+    let username = baseUsername;
+    let counter = 1;
+    while (await User.exists({ username })) {
+      username = `${baseUsername.slice(0, 20)}_${counter}`;
+      counter++;
+    }
+
+    const randomPassword = crypto.randomBytes(32).toString('hex');
+    user = await User.create({
+      username,
+      email,
+      displayName: name,
+      password: randomPassword,
+      googleId,
+      avatar: picture ? { url: picture, publicId: '' } : { url: '', publicId: '' },
+      isVerified: true,
+    });
+
+    // Create system playlists for new user
+    await Promise.all([
+      Playlist.create({
+        name: 'Watch Later',
+        owner: user._id,
+        visibility: 'private',
+        isSystem: true,
+        systemType: 'watch_later',
+      }),
+      Playlist.create({
+        name: 'Liked Videos',
+        owner: user._id,
+        visibility: 'private',
+        isSystem: true,
+        systemType: 'liked_videos',
+      }),
+    ]);
+  }
+
+  const { accessToken, refreshToken: newRefreshToken } = tokenPair(user);
+  user.refreshToken = newRefreshToken;
+  await user.save({ validateBeforeSave: false });
+
+  setRefreshCookie(res, newRefreshToken);
+
+  return sendSuccess(
+    res,
+    { accessToken, user: user.toPublicProfile() },
+    'Google authentication successful'
+  );
 });
 
 // POST /api/v1/auth/logout

@@ -57,25 +57,46 @@ export const uploadVideo = asyncHandler(async (req, res) => {
   }
 
   // Upload video to Cloudinary
-  const videoResult = await uploadToCloudinary(req.files.video[0].buffer, 'streamvibe/videos', {
-    resource_type: 'video',
-  });
+  let videoResult;
+  try {
+    videoResult = await uploadToCloudinary(req.files.video[0].buffer, 'streamvibe/videos', {
+      resource_type: 'video',
+    });
+  } catch (err) {
+    console.error('Cloudinary video upload error:', err);
+    return res.status(502).json({
+      success: false,
+      message: `Media storage upload failed: ${err.message || 'Cloudinary error'}`,
+    });
+  }
 
   let thumbnailResult = null;
   if (req.files?.thumbnail?.[0]) {
-    thumbnailResult = await uploadToCloudinary(req.files.thumbnail[0].buffer, 'streamvibe/thumbnails');
+    try {
+      thumbnailResult = await uploadToCloudinary(req.files.thumbnail[0].buffer, 'streamvibe/thumbnails');
+    } catch (err) {
+      console.warn('Thumbnail upload warning:', err.message);
+    }
   }
 
+  const isShort = type === 'short';
   const video = await Video.create({
     title,
     description,
+    source: isShort ? 'shorts' : 'cloudinary',
+    sourceType: isShort ? 'shorts' : 'cloudinary',
     videoFile: {
       url: videoResult.secure_url,
       publicId: videoResult.public_id,
       duration: videoResult.duration || 0,
       format: videoResult.format,
     },
-    thumbnail: thumbnailResult ? { url: thumbnailResult.secure_url, publicId: thumbnailResult.public_id } : {},
+    thumbnail: thumbnailResult
+      ? { url: thumbnailResult.secure_url, publicId: thumbnailResult.public_id }
+      : {
+          url: videoResult.secure_url ? videoResult.secure_url.replace(/\.[^/.]+$/, '.jpg') : '',
+          publicId: '',
+        },
     owner: req.user._id,
     category: category || 'Other',
     tags: formattedTags,
@@ -181,13 +202,44 @@ export const incrementView = asyncHandler(async (req, res) => {
 // GET /api/v1/videos/:id/recommended
 export const getRecommendedVideos = asyncHandler(async (req, res) => {
   const video = await Video.findById(req.params.id, 'category tags owner');
-  const videos = await Video.find({
+  if (!video) {
+    return res.status(404).json({ success: false, message: 'Video not found.' });
+  }
+
+  // 1. Fetch category or tag matches first
+  const query = {
     _id: { $ne: req.params.id },
-    visibility: 'public', isPublished: true, status: 'ready',
-    $or: [{ category: video?.category }, { tags: { $in: video?.tags || [] } }],
-  })
-    .limit(20)
+    visibility: 'public',
+    isPublished: true,
+    status: 'ready',
+  };
+
+  const orConditions = [];
+  if (video.category) orConditions.push({ category: video.category });
+  if (video.tags && video.tags.length > 0) orConditions.push({ tags: { $in: video.tags } });
+  if (orConditions.length > 0) query.$or = orConditions;
+
+  let videos = await Video.find(query)
+    .sort({ views: -1, createdAt: -1 })
+    .limit(10)
     .populate('owner', 'username displayName avatar');
+
+  // 2. If fewer than 10 recommendations, fill with other public videos
+  if (videos.length < 10) {
+    const existingIds = new Set([req.params.id, ...videos.map((v) => v._id.toString())]);
+    const fallbackVideos = await Video.find({
+      _id: { $nin: Array.from(existingIds) },
+      visibility: 'public',
+      isPublished: true,
+      status: 'ready',
+    })
+      .sort({ views: -1, createdAt: -1 })
+      .limit(10 - videos.length)
+      .populate('owner', 'username displayName avatar');
+
+    videos = [...videos, ...fallbackVideos];
+  }
+
   return sendSuccess(res, { videos });
 });
 
@@ -209,7 +261,8 @@ export const getChannelVideos = asyncHandler(async (req, res) => {
   const sortOption = sortMap[sort] || { createdAt: -1 };
 
   const [videos, total] = await Promise.all([
-    Video.find(query).sort(sortOption).skip(skip).limit(limit),
+    Video.find(query).sort(sortOption).skip(skip).limit(limit)
+      .populate('owner', 'username displayName avatar'),
     Video.countDocuments(query),
   ]);
   return sendSuccess(res, { videos, pagination: buildPaginationMeta(total, page, limit) });
@@ -236,7 +289,8 @@ export const getMyVideos = asyncHandler(async (req, res) => {
   const sortOption = sortMap[sort] || { createdAt: -1 };
 
   const [videos, total] = await Promise.all([
-    Video.find(query).sort(sortOption).skip(skip).limit(limit),
+    Video.find(query).sort(sortOption).skip(skip).limit(limit)
+      .populate('owner', 'username displayName avatar'),
     Video.countDocuments(query),
   ]);
 
@@ -264,9 +318,29 @@ export const updateVideo = asyncHandler(async (req, res) => {
   }
   if (visibility) video.visibility = visibility;
 
-  if (req.file) {
-    if (video.thumbnail?.publicId) await deleteFromCloudinary(video.thumbnail.publicId);
-    const result = await uploadToCloudinary(req.file.buffer, 'streamvibe/thumbnails');
+  // Handle replacement video file if uploaded (preserves comments, views, likes, etc.)
+  if (req.files?.video?.[0]) {
+    if (video.videoFile?.publicId && !video.videoFile.publicId.startsWith('demo')) {
+      await deleteFromCloudinary(video.videoFile.publicId, 'video').catch(() => {});
+    }
+    const videoResult = await uploadToCloudinary(req.files.video[0].buffer, 'streamvibe/videos', {
+      resource_type: 'video',
+    });
+    video.videoFile = {
+      url: videoResult.secure_url,
+      publicId: videoResult.public_id,
+      duration: videoResult.duration || 0,
+      format: videoResult.format || 'mp4',
+    };
+  }
+
+  // Handle replacement thumbnail if uploaded
+  const thumbFile = req.files?.thumbnail?.[0] || req.file;
+  if (thumbFile) {
+    if (video.thumbnail?.publicId && !video.thumbnail.publicId.startsWith('demo')) {
+      await deleteFromCloudinary(video.thumbnail.publicId, 'image').catch(() => {});
+    }
+    const result = await uploadToCloudinary(thumbFile.buffer, 'streamvibe/thumbnails');
     video.thumbnail = { url: result.secure_url, publicId: result.public_id };
   }
 

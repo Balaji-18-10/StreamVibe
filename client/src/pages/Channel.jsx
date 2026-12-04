@@ -25,6 +25,7 @@ import VideoCard from '../components/video/VideoCard.jsx';
 import Button from '../components/ui/Button.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
+import NotFound from './NotFound.jsx';
 import {
   formatViews,
   formatDuration,
@@ -40,13 +41,19 @@ export default function Channel() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
 
-  const cleanUsername = (username || '').replace('@', '');
+  const decodedUsername = decodeURIComponent(username || '').trim();
+  const isChannelHandle = Boolean(decodedUsername && decodedUsername.startsWith('@'));
+  const isChannelPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/channel/');
+  const isValidChannelRoute = isChannelHandle || isChannelPath;
+
+  const cleanUsername = decodedUsername.replace(/^@/, '');
   const activeTab = searchParams.get('tab') || 'home';
 
   // Channel profile state
   const [channel, setChannel] = useState(null);
   const [isChannelLoading, setIsChannelLoading] = useState(true);
   const [channelError, setChannelError] = useState(null);
+  const [isNotFound, setIsNotFound] = useState(false);
 
   // Tab data states
   // 1. Home tab state
@@ -83,17 +90,22 @@ export default function Channel() {
     if (!cleanUsername) return;
     setIsChannelLoading(true);
     setChannelError(null);
+    setIsNotFound(false);
 
     try {
       const res = await userService.getChannel(cleanUsername);
       if (res.data?.success && res.data.data?.channel) {
         setChannel(res.data.data.channel);
       } else {
-        setChannelError('Channel not found.');
+        setIsNotFound(true);
       }
     } catch (err) {
       console.error('Channel fetch error:', err);
-      setChannelError(err.response?.data?.message || 'Channel not found.');
+      if (err.response?.status === 404 || err.response?.data?.message?.toLowerCase().includes('not found')) {
+        setIsNotFound(true);
+      } else {
+        setChannelError(err.response?.data?.message || 'Error loading channel.');
+      }
     } finally {
       setIsChannelLoading(false);
     }
@@ -290,7 +302,11 @@ export default function Channel() {
     setSearchParams(tabKey === 'home' ? {} : { tab: tabKey });
   };
 
-  // ─── 7. Loading & Error States ───────────────────────────────
+  // ─── 7. Loading, Route & Error States ───────────────────────
+  if (!isValidChannelRoute || isNotFound) {
+    return <NotFound />;
+  }
+
   if (isChannelLoading) {
     return (
       <div className="max-w-6xl mx-auto py-4 px-2 sm:px-4">
@@ -310,18 +326,7 @@ export default function Channel() {
   }
 
   if (channelError || !channel) {
-    return (
-      <div className="max-w-4xl mx-auto py-16 px-4">
-        <ErrorState
-          title="Channel Not Found"
-          message={
-            channelError ||
-            "This channel doesn't exist or may have been deleted. Check the URL and try again."
-          }
-          onRetry={fetchChannelProfile}
-        />
-      </div>
-    );
+    return <NotFound />;
   }
 
   const tabs = [

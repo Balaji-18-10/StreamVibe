@@ -39,7 +39,16 @@ export const errorHandler = (err, req, res, next) => {
 
   // ── Multer Errors ──────────────────────────────────────
   if (err.name === 'MulterError') {
-    message = err.message;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File size limit exceeded. Videos must be under 500 MB and thumbnails under 10 MB.';
+    } else {
+      message = err.message;
+    }
+    statusCode = 400;
+  }
+
+  // ── File Filter / Media Validation Errors ──────────────
+  if (err.message?.includes('allowed') || err.message?.includes('Only ')) {
     statusCode = 400;
   }
 
@@ -50,6 +59,6 @@ export const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json({
     success: false,
     message,
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
+    ...(process.env.NODE_ENV === 'development' && statusCode >= 500 && { stack: err.stack }),
   });
 };

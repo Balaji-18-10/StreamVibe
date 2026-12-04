@@ -6,6 +6,7 @@ import Subscription from '../models/Subscription.model.js';
 import Notification from '../models/Notification.model.js';
 import { asyncHandler, sendSuccess, getPagination, buildPaginationMeta } from '../utils/apiHelpers.js';
 import { uploadToCloudinary, deleteFromCloudinary } from '../config/cloudinary.js';
+import { isValidLanguageCode } from '../utils/commentHelpers.js';
 
 // GET /api/v1/users/:username
 export const getChannel = asyncHandler(async (req, res) => {
@@ -16,10 +17,18 @@ export const getChannel = asyncHandler(async (req, res) => {
 
 // PATCH /api/v1/users/me/profile
 export const updateProfile = asyncHandler(async (req, res) => {
-  const { displayName, username, email, bio, links } = req.body;
+  const { displayName, username, email, bio, links, preferredLanguage } = req.body;
   const user = await User.findById(req.user._id);
   if (!user) {
     return res.status(404).json({ success: false, message: 'User not found.' });
+  }
+
+  if (preferredLanguage !== undefined) {
+    const cleanLang = String(preferredLanguage).trim().toLowerCase();
+    if (!isValidLanguageCode(cleanLang)) {
+      return res.status(400).json({ success: false, message: 'Unsupported language code.' });
+    }
+    user.preferredLanguage = cleanLang;
   }
 
   if (displayName !== undefined) {

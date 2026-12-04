@@ -5,6 +5,7 @@ import {
   ThumbsDown,
   MessageSquare,
   Share2,
+  Volume1,
   Volume2,
   VolumeX,
   Play,
@@ -21,14 +22,28 @@ import ShortCommentsDrawer from './ShortCommentsDrawer.jsx';
 import { formatViews } from '../../utils/formatters.js';
 import { likeService, subscriptionService, videoService } from '../../services/index.js';
 import { useAuthStore } from '../../store/authStore.js';
+import { useAudioStore } from '../../store/audioStore.js';
 
 export default function ShortCard({
   short,
   isActive = false,
-  isMuted = true,
-  onToggleMute,
+  isNearActive = true,
+  isMuted: propMuted,
+  onToggleMute: propToggleMute,
 }) {
   const { user, isAuthenticated } = useAuthStore();
+  const {
+    volume,
+    isMuted: storeMuted,
+    toggleMute: storeToggleMute,
+    setVolume,
+    registerActivePlayer,
+    unregisterActivePlayer,
+  } = useAudioStore();
+
+  const isMuted = propMuted !== undefined ? propMuted : storeMuted;
+  const onToggleMute = propToggleMute || storeToggleMute;
+
   const videoRef = useRef(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -36,6 +51,8 @@ export default function ShortCard({
   const [hasError, setHasError] = useState(false);
   const [progress, setProgress] = useState(0);
   const [playIconVisible, setPlayIconVisible] = useState(false);
+  const [hasAudioTrack, setHasAudioTrack] = useState(true);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
   // Social states
   const [likes, setLikes] = useState(short.likeCount || 0);
@@ -51,6 +68,10 @@ export default function ShortCard({
 
   const creator = short.owner || {};
   const isOwner = user?._id && String(user._id) === String(creator._id);
+  const isYouTube = short.source === 'youtube' || short.sourceType === 'youtube' || Boolean(short.youtubeVideoId);
+  const creatorDisplayName = isYouTube
+    ? (short.youtubeChannel?.channelTitle || creator.displayName || creator.username || 'YouTube Creator')
+    : (creator.displayName || creator.username || 'Creator');
 
   // ─── 1. Autoplay / Pause when active/inactive ────────────────
   useEffect(() => {
@@ -58,34 +79,81 @@ export default function ShortCard({
     if (!video) return;
 
     if (isActive) {
+      video.volume = volume;
       video.muted = isMuted;
-      video
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-          // Safely record view once
-          if (!viewRecordedRef.current) {
-            viewRecordedRef.current = true;
-            videoService.incrementView(short._id).catch(() => {});
-          }
-        })
-        .catch((err) => {
-          console.warn('Short autoplay prevented:', err);
-          setIsPlaying(false);
-        });
+      registerActivePlayer(short._id);
+
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setIsPlaying(true);
+            setAutoplayBlocked(false);
+            // Safely record view once
+            if (!viewRecordedRef.current) {
+              viewRecordedRef.current = true;
+              videoService.incrementView(short._id).catch(() => {});
+            }
+          })
+          .catch((err) => {
+            console.warn('Short autoplay unmuted prevented:', err);
+            // If unmuted autoplay was rejected due to browser policy, fallback to muted autoplay
+            if (err.name === 'NotAllowedError' || !video.muted) {
+              video.muted = true;
+              setAutoplayBlocked(true);
+              video
+                .play()
+                .then(() => {
+                  setIsPlaying(true);
+                  if (!viewRecordedRef.current) {
+                    viewRecordedRef.current = true;
+                    videoService.incrementView(short._id).catch(() => {});
+                  }
+                })
+                .catch((e) => {
+                  console.warn('Muted autoplay also blocked:', e);
+                  setIsPlaying(false);
+                });
+            } else {
+              setIsPlaying(false);
+            }
+          });
+      }
     } else {
       video.pause();
       video.currentTime = 0;
       setIsPlaying(false);
+      setAutoplayBlocked(false);
+      unregisterActivePlayer(short._id);
     }
-  }, [isActive, isMuted, short._id]);
+  }, [isActive, isMuted, short._id, volume, registerActivePlayer, unregisterActivePlayer]);
 
-  // Synchronize mute state
+  // Synchronize mute and volume state with video element
   useEffect(() => {
     if (videoRef.current) {
+      videoRef.current.volume = volume;
       videoRef.current.muted = isMuted;
     }
-  }, [isMuted]);
+  }, [volume, isMuted]);
+
+  // Listen for active player events from other components (Watch, other shorts, etc.)
+  useEffect(() => {
+    const handlePauseOther = (e) => {
+      const activeId = e.detail?.activePlayerId;
+      if (activeId && activeId !== short._id) {
+        const video = videoRef.current;
+        if (video && !video.paused) {
+          video.pause();
+          setIsPlaying(false);
+        }
+      }
+    };
+
+    window.addEventListener('streamvibe:pause-other-players', handlePauseOther);
+    return () => {
+      window.removeEventListener('streamvibe:pause-other-players', handlePauseOther);
+    };
+  }, [short._id]);
 
   // Pause when browser tab/window is hidden
   useEffect(() => {
@@ -213,6 +281,22 @@ export default function ShortCard({
     const video = videoRef.current;
     if (video && video.duration) {
       setProgress((video.currentTime / video.duration) * 100);
+      if (video.currentTime > 0.3 && video.webkitAudioDecodedByteCount === 0 && hasAudioTrack) {
+        setHasAudioTrack(false);
+      }
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    const v = videoRef.current;
+    if (v) {
+      v.volume = volume;
+      v.muted = isMuted;
+      if (v.audioTracks !== undefined) {
+        setHasAudioTrack(v.audioTracks.length > 0);
+      } else if (v.mozHasAudio !== undefined) {
+        setHasAudioTrack(Boolean(v.mozHasAudio));
+      }
     }
   };
 
@@ -222,23 +306,33 @@ export default function ShortCard({
       <div className="relative w-full max-w-[420px] h-full max-h-[820px] aspect-[9/16] bg-black rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl shadow-black border border-white/5 flex items-center justify-center">
         {/* Native Video */}
         {(short.videoFile?.url || short.videoUrl) ? (
-          <video
-            ref={videoRef}
-            src={short.videoFile?.url || short.videoUrl}
-            poster={short.thumbnail?.url || short.thumbnail}
-            loop
-            playsInline
-            preload="auto"
-            onClick={togglePlay}
-            onTimeUpdate={handleTimeUpdate}
-            onWaiting={() => setIsBuffering(true)}
-            onPlaying={() => setIsBuffering(false)}
-            onError={() => {
-              setHasError(true);
-              setIsBuffering(false);
-            }}
-            className="w-full h-full object-cover cursor-pointer select-none"
-          />
+          isNearActive ? (
+            <video
+              ref={videoRef}
+              src={short.videoFile?.url || short.videoUrl}
+              poster={short.thumbnail?.url || short.thumbnail}
+              loop
+              playsInline
+              preload={isActive ? 'auto' : 'metadata'}
+              onClick={togglePlay}
+              onTimeUpdate={handleTimeUpdate}
+              onLoadedMetadata={handleLoadedMetadata}
+              onWaiting={() => setIsBuffering(true)}
+              onPlaying={() => setIsBuffering(false)}
+              onError={() => {
+                setHasError(true);
+                setIsBuffering(false);
+              }}
+              className="w-full h-full object-cover cursor-pointer select-none"
+            />
+          ) : (
+            <img
+              src={short.thumbnail?.url || short.thumbnail}
+              alt={short.title}
+              className="w-full h-full object-cover select-none"
+              loading="lazy"
+            />
+          )
         ) : (
           <div className="flex flex-col items-center justify-center p-6 text-center text-zinc-500">
             <AlertCircle className="w-10 h-10 mb-2" />
@@ -262,15 +356,69 @@ export default function ShortCard({
           </div>
         )}
 
-        {/* Floating Mute/Unmute Pill */}
-        <button
-          type="button"
-          onClick={onToggleMute}
-          className="absolute top-4 left-4 p-2 rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-black/80 transition-all z-20"
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? <VolumeX className="w-4 h-4 text-[#FF3038]" /> : <Volume2 className="w-4 h-4" />}
-        </button>
+        {/* Floating Audio Controls */}
+        {!hasAudioTrack ? (
+          <div
+            className="absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-zinc-400 text-xs font-medium select-none shadow-lg"
+            title="Source video does not contain an audio stream"
+          >
+            <VolumeX className="w-3.5 h-3.5 text-zinc-400" />
+            <span>No Audio</span>
+          </div>
+        ) : (isMuted || autoplayBlocked) ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleMute();
+              setAutoplayBlocked(false);
+              if (videoRef.current) {
+                videoRef.current.muted = false;
+                videoRef.current.volume = volume > 0 ? volume : 1;
+                videoRef.current.play().catch(() => {});
+              }
+            }}
+            className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/80 hover:bg-black text-white text-xs font-semibold backdrop-blur-md border border-white/20 shadow-xl transition-all duration-200 active:scale-95 group cursor-pointer"
+            title="Click to unmute"
+          >
+            <VolumeX className="w-4 h-4 text-[#FF3038] group-hover:scale-110 transition-transform" />
+            <span>Click to unmute</span>
+          </button>
+        ) : (
+          <div
+            className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 hover:bg-black/90 backdrop-blur-md border border-white/15 text-white text-xs font-medium transition-all duration-200 shadow-lg group/volume"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMute();
+              }}
+              className="text-white hover:text-[#FF3038] transition-colors p-0.5"
+              title="Mute"
+            >
+              {volume < 0.5 ? <Volume1 className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={volume}
+              onChange={(e) => {
+                const v = parseFloat(e.target.value);
+                setVolume(v);
+                if (videoRef.current) {
+                  videoRef.current.volume = v;
+                  videoRef.current.muted = v === 0;
+                }
+              }}
+              className="w-16 h-1 accent-[#FF3038] bg-white/30 rounded-lg cursor-pointer"
+              title={`Volume: ${Math.round(volume * 100)}%`}
+            />
+          </div>
+        )}
 
         {/* ─── Bottom Metadata Overlay ─────────────────────────── */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent p-4 pb-3 flex flex-col gap-2 z-10 pointer-events-none">
@@ -279,7 +427,7 @@ export default function ShortCard({
             <Link to={`/@${creator.username}`}>
               <Avatar
                 src={creator.avatar?.url || creator.avatar}
-                name={creator.displayName || creator.username}
+                name={creatorDisplayName}
                 size="sm"
                 border
               />
@@ -323,7 +471,7 @@ export default function ShortCard({
           {/* Sound / Music tag */}
           <div className="flex items-center gap-1.5 text-[11px] text-zinc-300">
             <Music2 className="w-3.5 h-3.5 text-[#FF3038] shrink-0" />
-            <span className="truncate">Original Audio — {creator.displayName || creator.username}</span>
+            <span className="truncate">Original Audio — {creatorDisplayName}</span>
           </div>
 
           {/* Scrubber Progress Line */}

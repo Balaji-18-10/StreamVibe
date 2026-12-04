@@ -91,3 +91,16 @@ export const optimizeCloudinaryUrl = (url, { width, quality = 'auto', format = '
 
   return url.replace('/upload/', `/upload/${transformStr}/`);
 };
+
+/**
+ * Format file size in bytes to human-readable string (e.g. 15.4 MB, 1.2 GB).
+ * @param {number} bytes
+ * @returns {string}
+ */
+export const formatFileSize = (bytes = 0) => {
+  const num = Number(bytes) || 0;
+  if (num <= 0) return 'Ready to stream';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(num) / Math.log(1024));
+  return `${(num / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
+};

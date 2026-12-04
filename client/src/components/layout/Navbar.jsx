@@ -11,12 +11,14 @@ import {
   LayoutDashboard,
   LogOut,
   Library,
+  Download,
   History,
   Tv2,
   CheckCheck,
   Check,
   Trash2,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import Avatar from '../ui/Avatar.jsx';
@@ -615,6 +617,22 @@ export default function Navbar() {
                   >
                     <Library className="w-4 h-4 text-zinc-400" />
                     <span>Playlists</span>
+                  </Link>
+                  <Link
+                    to="/downloads"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-3 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+                  >
+                    <Download className="w-4 h-4 text-zinc-400" />
+                    <span>Downloads</span>
+                  </Link>
+                  <Link
+                    to="/plans"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-3 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#FF3038]" />
+                    <span>Subscription Plans</span>
                   </Link>
                   <Link
                     to="/history"

@@ -1,27 +1,45 @@
 import multer from 'multer';
+import path from 'path';
 
 // Store files in memory so we can stream them to Cloudinary
 const storage = multer.memoryStorage();
 
-const videoMimes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska'];
-const imageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const videoMimes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska', 'video/mkv'];
+const imageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/jpg'];
+const allowedVideoExtensions = ['.mp4', '.webm', '.mov', '.mkv', '.m4v'];
+const allowedImageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
 
 const videoFileFilter = (req, file, cb) => {
   if (file.fieldname === 'video') {
-    if (!videoMimes.includes(file.mimetype)) {
-      return cb(new Error('Only MP4, WebM, MOV and MKV video files are allowed'), false);
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const isVideoMime = videoMimes.includes(file.mimetype) || file.mimetype?.startsWith('video/');
+    const isVideoExt = allowedVideoExtensions.includes(ext);
+    if (!isVideoMime && !isVideoExt) {
+      const err = new Error('Only MP4, WebM, MOV and MKV video files are allowed');
+      err.statusCode = 400;
+      return cb(err, false);
     }
   } else if (file.fieldname === 'thumbnail') {
-    if (!imageMimes.includes(file.mimetype)) {
-      return cb(new Error('Only JPEG, PNG, WebP and GIF images are allowed'), false);
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const isImageMime = imageMimes.includes(file.mimetype) || file.mimetype?.startsWith('image/');
+    const isImageExt = allowedImageExtensions.includes(ext);
+    if (!isImageMime && !isImageExt) {
+      const err = new Error('Only JPEG, PNG, WebP and GIF images are allowed');
+      err.statusCode = 400;
+      return cb(err, false);
     }
   }
   cb(null, true);
 };
 
 const imageFileFilter = (req, file, cb) => {
-  if (!imageMimes.includes(file.mimetype)) {
-    return cb(new Error('Only JPEG, PNG, WebP and GIF images are allowed'), false);
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const isImageMime = imageMimes.includes(file.mimetype) || file.mimetype?.startsWith('image/');
+  const isImageExt = allowedImageExtensions.includes(ext);
+  if (!isImageMime && !isImageExt) {
+    const err = new Error('Only JPEG, PNG, WebP and GIF images are allowed');
+    err.statusCode = 400;
+    return cb(err, false);
   }
   cb(null, true);
 };

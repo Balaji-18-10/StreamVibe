@@ -16,8 +16,12 @@ export default function SearchResultVideoCard({ video }) {
   const duration = video.videoFile?.duration || video.duration || 0;
   const views = video.views || 0;
   const createdAt = video.createdAt;
+  const isYouTube = video.source === 'youtube' || video.sourceType === 'youtube' || Boolean(video.youtubeVideoId);
+  const isShort = video.source === 'shorts' || video.type === 'short';
   const channel = video.owner || {};
-  const channelName = channel.displayName || channel.username || 'Creator';
+  const channelName = isYouTube
+    ? (video.youtubeChannel?.channelTitle || channel.displayName || channel.username || 'YouTube Creator')
+    : (channel.displayName || channel.username || 'Creator');
   const channelUsername = channel.username || 'channel';
   const channelAvatar = channel.avatar?.url || channel.avatar || '';
   const description = video.description || '';
@@ -98,8 +102,13 @@ export default function SearchResultVideoCard({ video }) {
               className="group-hover/author:ring-2 group-hover/author:ring-[#FF3038] transition-all"
             />
             <div className="flex flex-col">
-              <span className="text-xs sm:text-sm font-semibold text-zinc-200 group-hover/author:text-white transition-colors truncate max-w-[200px] sm:max-w-[280px]">
-                {channelName}
+              <span className="text-xs sm:text-sm font-semibold text-zinc-200 group-hover/author:text-white transition-colors truncate max-w-[200px] sm:max-w-[280px] inline-flex items-center gap-1.5">
+                <span>{channelName}</span>
+                {isYouTube && (
+                  <span className="px-1.5 py-0.5 rounded bg-red-600/20 text-red-400 text-[10px] font-semibold border border-red-500/20 leading-none">
+                    YouTube
+                  </span>
+                )}
               </span>
               <span className="text-[11px] text-zinc-500">@{channelUsername}</span>
             </div>

@@ -24,6 +24,7 @@ import Button from '../components/ui/Button.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import { videoService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
+import { useAudioStore } from '../store/audioStore.js';
 import { formatDuration } from '../utils/formatters.js';
 
 const ALLOWED_VIDEO_TYPES = [
@@ -72,6 +73,23 @@ export default function Upload() {
   const [videoResolution, setVideoResolution] = useState(null);
   const [thumbnailFile, setThumbnailFile] = useState(null);
   const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState(null);
+  const previewVideoRef = useRef(null);
+
+  // Pause preview player when another player in the app starts
+  useEffect(() => {
+    const handlePauseOther = (e) => {
+      if (e.detail?.activePlayerId && e.detail.activePlayerId !== 'upload_preview') {
+        if (previewVideoRef.current && !previewVideoRef.current.paused) {
+          previewVideoRef.current.pause();
+        }
+      }
+    };
+    window.addEventListener('streamvibe:pause-other-players', handlePauseOther);
+    return () => {
+      window.removeEventListener('streamvibe:pause-other-players', handlePauseOther);
+      useAudioStore.getState().unregisterActivePlayer('upload_preview');
+    };
+  }, []);
 
   // ─── Metadata Form States ──────────────────────────────────
   const [title, setTitle] = useState('');
@@ -111,7 +129,11 @@ export default function Upload() {
 
     if (!file) return;
 
-    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) {
+    const ext = file.name ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase() : '';
+    const isAllowedExt = ['.mp4', '.webm', '.mov', '.mkv', '.m4v'].includes(ext);
+    const isAllowedMime = ALLOWED_VIDEO_TYPES.includes(file.type) || file.type.startsWith('video/');
+
+    if (!isAllowedMime && !isAllowedExt) {
       setValidationError('Invalid video format. Supported: MP4, WebM, MOV, and MKV.');
       return;
     }
@@ -159,7 +181,11 @@ export default function Upload() {
     setValidationError('');
     if (!file) return;
 
-    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+    const ext = file.name ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase() : '';
+    const isAllowedExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext);
+    const isAllowedMime = ALLOWED_THUMBNAIL_TYPES.includes(file.type) || file.type.startsWith('image/');
+
+    if (!isAllowedMime && !isAllowedExt) {
       setValidationError('Invalid image format. Supported: JPG, PNG, WebP, GIF.');
       return;
     }
@@ -252,6 +278,7 @@ export default function Upload() {
   // ─── Upload Submission ─────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isUploading) return;
     setValidationError('');
     setUploadError('');
 
@@ -925,8 +952,12 @@ export default function Upload() {
                       {/* Video Player */}
                       <div className="relative rounded-xl overflow-hidden bg-black border border-[#2A2A38] aspect-video flex items-center justify-center">
                         <video
+                          ref={previewVideoRef}
                           src={videoPreviewUrl}
                           controls
+                          onPlay={() => useAudioStore.getState().registerActivePlayer('upload_preview')}
+                          onPause={() => useAudioStore.getState().unregisterActivePlayer('upload_preview')}
+                          onEnded={() => useAudioStore.getState().unregisterActivePlayer('upload_preview')}
                           className="w-full h-full object-contain"
                         />
                       </div>
@@ -981,6 +1012,24 @@ export default function Upload() {
 
                 {/* ─── UPLOAD PROGRESS & SUBMISSION ACTIONS ───── */}
                 <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-6 shadow-xl">
+                  {/* Inline Error Banner if upload fails */}
+                  {uploadError && (
+                    <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
+                      <div className="text-sm">
+                        <p className="font-bold">Upload Error</p>
+                        <p className="text-xs text-red-300 mt-0.5 leading-relaxed">{uploadError}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setUploadError('')}
+                        className="ml-auto text-zinc-400 hover:text-white"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
                   {isUploading && (
                     <div className="space-y-3 mb-6">
                       <div className="flex items-center justify-between text-xs">

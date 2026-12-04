@@ -5,6 +5,7 @@ import {
   Flame,
   Tv2,
   Library,
+  Download,
   History,
   ListVideo,
   Clock,
@@ -13,6 +14,7 @@ import {
   LayoutDashboard,
   Settings,
   Compass,
+  Sparkles,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore.js';
 import { useAuthStore } from '../../store/authStore.js';
@@ -32,6 +34,8 @@ export default function Sidebar() {
 
   const libraryNav = [
     { name: 'Library', path: '/library', icon: Library },
+    { name: 'Downloads', path: '/downloads', icon: Download },
+    { name: 'Subscription Plans', path: '/plans', icon: Sparkles },
     { name: 'History', path: '/history', icon: History },
     { name: 'Playlists', path: '/playlists', icon: ListVideo },
     { name: 'Watch Later', path: '/playlists?tab=watch-later', icon: Clock },
@@ -147,8 +151,9 @@ export default function Sidebar() {
               {renderCollapsedSection(mainNav)}
               <div className="w-8 mx-auto my-1 border-t border-white/5" />
               {renderCollapsedSection([
-                libraryNav[0], // History
-                libraryNav[1], // Playlists
+                libraryNav[0], // Library
+                libraryNav[1], // Downloads
+                libraryNav[2], // History
                 creatorNav[1], // Studio
               ])}
             </>

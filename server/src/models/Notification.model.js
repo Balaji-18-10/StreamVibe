@@ -13,7 +13,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['new_video', 'new_comment', 'comment_reply', 'like', 'new_subscriber', 'live_start'],
+      enum: ['new_video', 'new_comment', 'comment_reply', 'like', 'new_subscriber', 'live_start', 'comment_mention'],
       required: true,
     },
     // Polymorphic reference to the related entity

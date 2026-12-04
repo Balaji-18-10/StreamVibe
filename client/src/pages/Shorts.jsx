@@ -5,10 +5,13 @@ import ShortCard from '../components/shorts/ShortCard.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import Button from '../components/ui/Button.jsx';
 import { videoService } from '../services/index.js';
+import { useAudioStore } from '../store/audioStore.js';
 
 export default function Shorts() {
   const { videoId } = useParams();
   const navigate = useNavigate();
+
+  const { isMuted, toggleMute, volume, setVolume } = useAudioStore();
 
   const [shorts, setShorts] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, totalPages: 1, hasNext: false });
@@ -16,7 +19,6 @@ export default function Shorts() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState(null);
-  const [isMuted, setIsMuted] = useState(true);
 
   const feedRef = useRef(null);
   const itemRefs = useRef([]);
@@ -139,7 +141,13 @@ export default function Shorts() {
         return;
       }
 
-      if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'PageDown') {
+      if ((e.shiftKey && e.key === 'ArrowUp') || e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setVolume(volume + 0.1);
+      } else if ((e.shiftKey && e.key === 'ArrowDown') || e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setVolume(volume - 0.1);
+      } else if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'PageDown') {
         e.preventDefault();
         scrollToIndex(activeIndex + 1);
       } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'PageUp') {
@@ -147,13 +155,13 @@ export default function Shorts() {
         scrollToIndex(activeIndex - 1);
       } else if (e.key === 'm' || e.key === 'M') {
         e.preventDefault();
-        setIsMuted((prev) => !prev);
+        toggleMute();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeIndex, scrollToIndex]);
+  }, [activeIndex, scrollToIndex, toggleMute, volume, setVolume]);
 
   // ─── 6. Infinite Scroll / Load More ────────────────────────
   const loadMoreShorts = useCallback(async () => {
@@ -287,8 +295,9 @@ export default function Shorts() {
             <ShortCard
               short={short}
               isActive={index === activeIndex}
+              isNearActive={Math.abs(index - activeIndex) <= 1}
               isMuted={isMuted}
-              onToggleMute={() => setIsMuted((prev) => !prev)}
+              onToggleMute={toggleMute}
             />
           </div>
         ))}

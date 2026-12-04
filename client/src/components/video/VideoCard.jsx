@@ -36,8 +36,12 @@ export default function VideoCard({ video, className = '' }) {
   const duration = video.videoFile?.duration || video.duration || 0;
   const views = video.views || 0;
   const createdAt = video.createdAt;
+  const isYouTube = video.source === 'youtube' || video.sourceType === 'youtube' || Boolean(video.youtubeVideoId);
+  const isShort = video.source === 'shorts' || video.type === 'short';
   const channel = video.owner || video.channel || {};
-  const channelName = channel.displayName || channel.username || 'Creator';
+  const channelName = isYouTube
+    ? (video.youtubeChannel?.channelTitle || channel.displayName || channel.username || 'YouTube Creator')
+    : (channel.displayName || channel.username || 'Creator');
   const channelUsername = channel.username || 'channel';
   const channelAvatar = channel.avatar?.url || channel.avatar || '';
 
@@ -91,6 +95,15 @@ export default function VideoCard({ video, className = '' }) {
         {duration > 0 && (
           <div className="absolute bottom-2 right-2">
             <Badge variant="duration">{formatDuration(duration)}</Badge>
+          </div>
+        )}
+
+        {/* Source Provider badge */}
+        {(video.source === 'youtube' || video.sourceType === 'youtube' || Boolean(video.youtubeVideoId)) && (
+          <div className="absolute top-2 left-2 z-10">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FF0000]/90 text-white text-[10px] font-bold shadow-md backdrop-blur-sm tracking-wide">
+              YouTube
+            </span>
           </div>
         )}
       </div>

@@ -3,7 +3,6 @@ import axios from 'axios';
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   withCredentials: true, // Send cookies (refresh token)
-  headers: { 'Content-Type': 'application/json' },
   timeout: 30000,
 });
 
@@ -12,6 +11,16 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  // When sending FormData, delete Content-Type so the browser automatically supplies
+  // multipart/form-data with the unique multipart boundary parameter
+  if (config.data instanceof FormData) {
+    if (config.headers?.delete) {
+      config.headers.delete('Content-Type');
+      config.headers.delete('content-type');
+    }
+    delete config.headers['Content-Type'];
+    delete config.headers['content-type'];
   }
   return config;
 });

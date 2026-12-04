@@ -210,11 +210,16 @@ export default function LiveChat({
     };
   }, [videoId, socket, joinChat, leaveChat, user]);
 
-  // ─── 3. Auto Scroll & Scroll Detection ───────────────────────
+  // ─── 3. Auto Scroll & Scroll Detection (Chat Container Only) ─
   const scrollToBottom = useCallback((smooth = true) => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: smooth ? 'smooth' : 'auto',
-    });
+    const el = chatScrollContainerRef.current;
+    if (el) {
+      if (smooth) {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+      } else {
+        el.scrollTop = el.scrollHeight;
+      }
+    }
     setShowScrollBottom(false);
   }, []);
 

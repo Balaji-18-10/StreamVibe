@@ -115,39 +115,60 @@ export const toggleLike = asyncHandler(async (req, res) => {
   }
   // Case 3: New reaction
   else {
-    await Like.create({
-      user: req.user._id,
-      entityType,
-      entityId,
-      type,
-    });
-
-    const incField = type === 'like' ? { likeCount: 1 } : { dislikeCount: 1 };
-    if (entityType === 'Video') {
-      target = await Video.findByIdAndUpdate(entityId, { $inc: incField }, { new: true });
-      if (type === 'like') {
-        await Playlist.updateOne(
-          { owner: req.user._id, isSystem: true, systemType: 'liked_videos' },
-          { $addToSet: { videos: { video: entityId, addedAt: new Date(), position: 0 } } }
-        );
-      }
-    } else {
-      target = await Comment.findByIdAndUpdate(entityId, { $inc: incField }, { new: true });
-    }
-
-    userLiked = type === 'like';
-    userDisliked = type === 'dislike';
-    responseMessage = `${type === 'like' ? 'Liked' : 'Disliked'} successfully`;
-
-    if (type === 'like') {
-      await createNotification({
-        recipient: targetOwnerId,
-        sender: req.user._id,
-        type: 'like',
+    try {
+      await Like.create({
+        user: req.user._id,
         entityType,
         entityId,
-        message: `${req.user.displayName || req.user.username} liked your ${entityType.toLowerCase()}.`,
+        type,
       });
+
+      const incField = type === 'like' ? { likeCount: 1 } : { dislikeCount: 1 };
+      if (entityType === 'Video') {
+        target = await Video.findByIdAndUpdate(entityId, { $inc: incField }, { new: true });
+        if (type === 'like') {
+          await Playlist.updateOne(
+            { owner: req.user._id, isSystem: true, systemType: 'liked_videos' },
+            { $addToSet: { videos: { video: entityId, addedAt: new Date(), position: 0 } } }
+          );
+        }
+      } else {
+        target = await Comment.findByIdAndUpdate(entityId, { $inc: incField }, { new: true });
+      }
+
+      userLiked = type === 'like';
+      userDisliked = type === 'dislike';
+      responseMessage = `${type === 'like' ? 'Liked' : 'Disliked'} successfully`;
+
+      if (type === 'like') {
+        await createNotification({
+          recipient: targetOwnerId,
+          sender: req.user._id,
+          type: 'like',
+          entityType,
+          entityId,
+          message: `${req.user.displayName || req.user.username} liked your ${entityType.toLowerCase()}.`,
+        });
+      }
+    } catch (createErr) {
+      if (createErr.code === 11000) {
+        // Concurrent race condition: already reacted, fetch active state
+        const currentLike = await Like.findOne({ user: req.user._id, entityType, entityId });
+        userLiked = currentLike?.type === 'like';
+        userDisliked = currentLike?.type === 'dislike';
+        const freshTarget = entityType === 'Video' ? await Video.findById(entityId) : await Comment.findById(entityId);
+        return sendSuccess(
+          res,
+          {
+            liked: userLiked,
+            disliked: userDisliked,
+            likeCount: Math.max(0, freshTarget?.likeCount || 0),
+            dislikeCount: Math.max(0, freshTarget?.dislikeCount || 0),
+          },
+          'Reaction synchronized'
+        );
+      }
+      throw createErr;
     }
   }
 
