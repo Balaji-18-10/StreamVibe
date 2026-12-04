@@ -15,6 +15,7 @@ import {
   ListPlus,
   MessageSquare,
   Flag,
+  Download,
 } from 'lucide-react';
 import CustomVideoPlayer from '../components/video/CustomVideoPlayer.jsx';
 import CommentsSection from '../components/video/CommentsSection.jsx';
@@ -27,7 +28,7 @@ import Button from '../components/ui/Button.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import { formatViews, formatTimeAgo } from '../utils/formatters.js';
-import { videoService, likeService, subscriptionService } from '../services/index.js';
+import { videoService, likeService, subscriptionService, downloadService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
 
 export default function Watch() {
@@ -61,6 +62,17 @@ export default function Watch() {
 
   // Live Chat state
   const [isChatOpen, setIsChatOpen] = useState(true);
+  const [isLargeScreen, setIsLargeScreen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsLargeScreen(window.innerWidth >= 1024);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Ref to prevent duplicate view increments on React re-renders
   const viewIncrementedVideoIdRef = useRef(null);
@@ -223,6 +235,121 @@ export default function Watch() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // ─── 7. Video Download Handler ─────────────────────────────
+  const [downloadState, setDownloadState] = useState({
+    loading: false,
+    status: null,
+    message: '',
+  });
+
+  const handleDownload = async () => {
+    if (!isAuthenticated) {
+      navigate('/login?redirect=/watch/' + videoId);
+      return;
+    }
+
+    if (video.source === 'youtube' || video.sourceType === 'youtube' || video.youtubeVideoId) {
+      setDownloadState({
+        loading: false,
+        status: 'error',
+        message: 'Videos sourced from YouTube cannot be downloaded directly due to third-party terms.',
+      });
+      return;
+    }
+
+    setDownloadState({ loading: true, status: 'loading', message: 'Authorizing download...' });
+
+    try {
+      const res = await downloadService.requestDownload(videoId);
+      if (res.data?.success) {
+        const { downloadId, sessionToken, isDuplicate } = res.data.data;
+        const fileUrl = downloadService.getFileUrl(downloadId);
+        const token = localStorage.getItem('accessToken');
+
+        const response = await fetch(fileUrl, {
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(sessionToken ? { 'X-Download-Token': sessionToken } : {}),
+          },
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => null);
+          throw new Error(errData?.message || 'Failed to stream video file');
+        }
+
+        const filename = `${(video.title || 'video').replace(/[^a-zA-Z0-9_\-\. ]/g, '').trim() || 'video'}.mp4`;
+        let downloadedBytes = 0;
+        let savedDirectly = false;
+
+        // Large file optimization: Use File System Access API streaming where supported
+        // Streams chunks directly to disk with zero heap memory buffering
+        if (typeof window.showSaveFilePicker === 'function' && response.body) {
+          try {
+            const fileHandle = await window.showSaveFilePicker({
+              suggestedName: filename,
+              types: [
+                {
+                  description: 'Video file',
+                  accept: { 'video/mp4': ['.mp4'], 'video/*': ['.mp4', '.webm', '.mkv'] },
+                },
+              ],
+            });
+            const writableStream = await fileHandle.createWritable();
+            const reader = response.body.getReader();
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              downloadedBytes += value.length;
+              await writableStream.write(value);
+            }
+            await writableStream.close();
+            savedDirectly = true;
+          } catch (pickerErr) {
+            if (pickerErr.name === 'AbortError') {
+              // User cancelled save dialog — abort cleanly without recording completion
+              setDownloadState({ loading: false, status: null, message: '' });
+              return;
+            }
+            // Fall back to blob if picker fails
+          }
+        }
+
+        if (!savedDirectly) {
+          // Fallback for browsers without File System Access API (Safari, Firefox, non-secure context)
+          const blob = await response.blob();
+          downloadedBytes = blob.size || 0;
+          const blobUrl = window.URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(blobUrl);
+        }
+
+        // Mark completed
+        await downloadService.completeDownload(downloadId, { fileSize: downloadedBytes });
+
+        setDownloadState({
+          loading: false,
+          status: 'completed',
+          message: isDuplicate
+            ? 'Saved to device (24h duplicate window active).'
+            : 'Download completed! Saved to device.',
+        });
+      }
+    } catch (err) {
+      setDownloadState({
+        loading: false,
+        status: 'error',
+        message: err.response?.data?.message || err.message || 'Download authorization failed',
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
@@ -246,6 +373,10 @@ export default function Watch() {
 
   const owner = video.owner || {};
   const isOwner = user?._id && String(user._id) === String(owner._id);
+  const isYouTube = video.source === 'youtube' || video.sourceType === 'youtube' || Boolean(video.youtubeVideoId);
+  const channelDisplayName = isYouTube
+    ? (video.youtubeChannel?.channelTitle || owner.displayName || owner.username || 'YouTube Creator')
+    : (owner.displayName || owner.username || 'Creator');
 
   return (
     <div className="w-full max-w-[1920px] mx-auto flex flex-col lg:flex-row gap-6 xl:gap-8">
@@ -256,6 +387,8 @@ export default function Watch() {
           url={video.videoFile?.url || video.videoUrl}
           thumbnail={video.thumbnail?.url || video.thumbnail}
           title={video.title}
+          source={video.source || video.sourceType}
+          youtubeVideoId={video.youtubeVideoId}
           onPlay={handleRecordView}
         />
 
@@ -278,12 +411,19 @@ export default function Watch() {
             </Link>
 
             <div className="flex flex-col">
-              <Link
-                to={`/@${owner.username}`}
-                className="text-sm font-bold text-white hover:text-[#FF3038] transition-colors truncate max-w-[200px]"
-              >
-                {owner.displayName || owner.username}
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  to={`/@${owner.username}`}
+                  className="text-sm font-bold text-white hover:text-[#FF3038] transition-colors truncate max-w-[200px]"
+                >
+                  {channelDisplayName}
+                </Link>
+                {isYouTube && (
+                  <span className="px-1.5 py-0.5 rounded bg-red-600/20 text-red-400 text-[10px] font-semibold border border-red-500/20">
+                    YouTube
+                  </span>
+                )}
+              </div>
               <span className="text-xs text-zinc-500">
                 {subscriberCount} {subscriberCount === 1 ? 'subscriber' : 'subscribers'}
               </span>
@@ -359,6 +499,29 @@ export default function Watch() {
               Save
             </Button>
 
+            {/* Download Video Button */}
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={downloadState.loading ? Loader2 : downloadState.status === 'completed' ? Check : Download}
+              onClick={handleDownload}
+              disabled={downloadState.loading}
+              className={`rounded-full transition-all ${
+                downloadState.status === 'completed'
+                  ? 'text-emerald-400 border-emerald-800/40 bg-emerald-950/20'
+                  : downloadState.status === 'error'
+                  ? 'text-rose-400 border-rose-800/40'
+                  : ''
+              }`}
+              title="Download video for offline viewing"
+            >
+              {downloadState.loading
+                ? 'Authorizing...'
+                : downloadState.status === 'completed'
+                ? 'Downloaded'
+                : 'Download'}
+            </Button>
+
             {/* Report Video Button */}
             <Button
               variant="secondary"
@@ -390,6 +553,31 @@ export default function Watch() {
             </Button>
           </div>
         </div>
+
+        {/* Download notification banner */}
+        {downloadState.message && (
+          <div
+            className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-fade-in ${
+              downloadState.status === 'error'
+                ? 'bg-rose-950/40 border-rose-800/60 text-rose-200'
+                : 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200'
+            }`}
+          >
+            <span>{downloadState.message}</span>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link to="/downloads" className="underline font-semibold hover:text-white">
+                View Downloads Page
+              </Link>
+              <button
+                type="button"
+                onClick={() => setDownloadState({ loading: false, status: null, message: '' })}
+                className="hover:opacity-75 cursor-pointer text-zinc-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 4. Description & Metadata Box */}
         <div className="p-4 rounded-2xl bg-[#17171D] border border-[#23232C] flex flex-col gap-2.5">
@@ -441,14 +629,16 @@ export default function Watch() {
         </div>
 
         {/* Mobile Live Chat (visible on smaller screens when toggled open) */}
-        <div className="block lg:hidden">
-          <LiveChat
-            videoId={video._id}
-            videoOwnerId={owner._id}
-            isOpen={isChatOpen}
-            onToggleOpen={() => setIsChatOpen((prev) => !prev)}
-          />
-        </div>
+        {!isLargeScreen && (
+          <div className="block lg:hidden">
+            <LiveChat
+              videoId={video._id}
+              videoOwnerId={owner._id}
+              isOpen={isChatOpen}
+              onToggleOpen={() => setIsChatOpen((prev) => !prev)}
+            />
+          </div>
+        )}
 
         {/* 5. Comments Section */}
         <CommentsSection
@@ -461,14 +651,16 @@ export default function Watch() {
       {/* ─── Right Column: Recommendations Sidebar ──────────────── */}
       <aside className="w-full lg:w-80 xl:w-96 shrink-0 flex flex-col gap-4">
         {/* Desktop Live Chat (visible on lg+ screens) */}
-        <div className="hidden lg:block">
-          <LiveChat
-            videoId={video._id}
-            videoOwnerId={owner._id}
-            isOpen={isChatOpen}
-            onToggleOpen={() => setIsChatOpen((prev) => !prev)}
-          />
-        </div>
+        {isLargeScreen && (
+          <div className="hidden lg:block">
+            <LiveChat
+              videoId={video._id}
+              videoOwnerId={owner._id}
+              isOpen={isChatOpen}
+              onToggleOpen={() => setIsChatOpen((prev) => !prev)}
+            />
+          </div>
+        )}
 
         <div className="flex items-center gap-2 pb-1 border-b border-white/5">
           <Sparkles className="w-4 h-4 text-[#FF3038]" />

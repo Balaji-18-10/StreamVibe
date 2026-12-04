@@ -31,6 +31,24 @@ import Badge from '../components/ui/Badge.jsx';
 import { useAuthStore } from '../store/authStore.js';
 import { userService, authService } from '../services/index.js';
 
+const SUPPORTED_LANGUAGES = {
+  en: 'English',
+  ta: 'Tamil',
+  hi: 'Hindi',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  te: 'Telugu',
+  bn: 'Bengali',
+  ar: 'Arabic',
+  ja: 'Japanese',
+  zh: 'Chinese',
+  ko: 'Korean',
+  ru: 'Russian',
+  pt: 'Portuguese',
+  it: 'Italian',
+};
+
 export default function Settings() {
   const navigate = useNavigate();
   const { user, updateUser, logout } = useAuthStore();
@@ -80,6 +98,8 @@ export default function Settings() {
   const [defaultQuality, setDefaultQuality] = useState(() => {
     return localStorage.getItem('streamvibe_default_quality') || 'auto';
   });
+  const [preferredLanguage, setPreferredLanguage] = useState(user?.preferredLanguage || 'en');
+  const [langSaving, setLangSaving] = useState(false);
 
   // ─── Danger Zone: Delete Account ────────────────────────────
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -97,6 +117,7 @@ export default function Settings() {
       setWebsite(user.links?.website || '');
       setTwitter(user.links?.twitter || '');
       setInstagram(user.links?.instagram || '');
+      setPreferredLanguage(user.preferredLanguage || 'en');
     }
   }, [user]);
 
@@ -299,6 +320,22 @@ export default function Settings() {
   const changeDefaultQuality = (quality) => {
     setDefaultQuality(quality);
     localStorage.setItem('streamvibe_default_quality', quality);
+  };
+
+  const handleLanguageChange = async (e) => {
+    const newLang = e.target.value;
+    setPreferredLanguage(newLang);
+    setLangSaving(true);
+    try {
+      const res = await userService.updateProfile({ preferredLanguage: newLang });
+      if (res.data?.success) {
+        updateUser({ preferredLanguage: newLang });
+      }
+    } catch (err) {
+      console.warn('Failed to update preferred language:', err);
+    } finally {
+      setLangSaving(false);
+    }
   };
 
   // ─── 6. Handle Account Deletion ─────────────────────────────
@@ -915,6 +952,36 @@ export default function Settings() {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Preferred Translation Language */}
+          <div className="p-5 rounded-3xl bg-[#17171D] border border-[#23232C] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-2xl bg-white/5 text-[#FF3038]">
+                <Globe className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <span>Preferred Translation Language</span>
+                  {langSaving && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FF3038]" />}
+                </h3>
+                <p className="text-xs text-zinc-400">
+                  Comments and discussion replies will automatically translate to this language
+                </p>
+              </div>
+            </div>
+            <select
+              value={preferredLanguage}
+              onChange={handleLanguageChange}
+              disabled={langSaving}
+              className="bg-[#0E0E12] border border-[#23232C] text-white text-xs rounded-xl px-3 py-2.5 outline-none focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] transition-colors cursor-pointer"
+            >
+              {Object.entries(SUPPORTED_LANGUAGES).map(([code, name]) => (
+                <option key={code} value={code} className="bg-[#17171D] text-white">
+                  {name} ({code})
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       )}

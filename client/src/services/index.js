@@ -3,6 +3,7 @@ import api from './api.js';
 export const authService = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
+  googleAuth: (data) => api.post('/auth/google', data),
   logout: () => api.post('/auth/logout'),
   refreshToken: () => api.post('/auth/refresh'),
   getMe: () => api.get('/auth/me'),
@@ -22,7 +23,6 @@ export const videoService = {
   incrementView: (id) => api.post(`/videos/${id}/view`),
   upload: (formData, onProgress) =>
     api.post('/videos/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 300000,
       onUploadProgress: (e) => {
         if (e.total) {
@@ -31,7 +31,9 @@ export const videoService = {
       },
     }),
   update: (id, formData) =>
-    api.patch(`/videos/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+    api.patch(`/videos/${id}`, formData, {
+      timeout: 300000,
+    }),
   delete: (id) => api.delete(`/videos/${id}`),
 };
 
@@ -39,8 +41,8 @@ export const userService = {
   getChannel: (username) => api.get(`/users/${username}`),
   getPlaylists: (username) => api.get(`/users/${username}/playlists`),
   updateProfile: (data) => api.patch('/users/me/profile', data),
-  updateAvatar: (formData) => api.patch('/users/me/avatar', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
-  updateBanner: (formData) => api.patch('/users/me/banner', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  updateAvatar: (formData) => api.patch('/users/me/avatar', formData),
+  updateBanner: (formData) => api.patch('/users/me/banner', formData),
   deleteAccount: (data) => api.delete('/users/me', { data }),
   getHistory: (params) => api.get('/users/me/history', { params }),
   removeFromHistory: (videoId) => api.delete(`/users/me/history/${videoId}`),
@@ -54,6 +56,13 @@ export const commentService = {
   update: (commentId, data) => api.patch(`/comments/${commentId}`, data),
   delete: (commentId) => api.delete(`/comments/${commentId}`),
   pin: (commentId) => api.patch(`/comments/${commentId}/pin`),
+  getHistory: (commentId) => api.get(`/comments/${commentId}/history`),
+  getMentionSuggestions: (q) => api.get('/comments/mentions/suggest', { params: { q } }),
+  like: (commentId) => api.post(`/comments/${commentId}/like`),
+  dislike: (commentId) => api.post(`/comments/${commentId}/dislike`),
+  translate: (commentId, targetLanguage) =>
+    api.get(`/comments/${commentId}/translate`, { params: { targetLanguage } }),
+  getCaptchaChallenge: () => api.get('/comments/captcha/challenge'),
 };
 
 export const likeService = {
@@ -67,6 +76,24 @@ export const subscriptionService = {
   getStatus: (channelId) => api.get(`/subscriptions/${channelId}/status`),
   getSubscribed: (params) => api.get('/subscriptions/me/channels', { params }),
   updateNotification: (channelId, level) => api.patch(`/subscriptions/${channelId}/notifications`, { level }),
+};
+
+export const userSubscriptionService = {
+  createSubscription: (plan, idempotencyKey) =>
+    api.post(
+      '/subscriptions/create',
+      { plan },
+      idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {}
+    ),
+  verifyPayment: (paymentResponse) =>
+    api.post('/subscriptions/verify-payment', {
+      razorpay_payment_id: paymentResponse?.razorpay_payment_id,
+      razorpay_subscription_id: paymentResponse?.razorpay_subscription_id,
+      razorpay_signature: paymentResponse?.razorpay_signature,
+    }),
+  getMySubscription: () => api.get('/subscriptions/me'),
+  cancelSubscription: (payload = {}) => api.post('/subscriptions/cancel', payload),
+  getHistory: (params) => api.get('/subscriptions/history', { params }),
 };
 
 export const playlistService = {
@@ -117,5 +144,29 @@ export const adminService = {
   getReportById: (id) => api.get(`/admin/reports/${id}`),
   updateReport: (id, data) => api.patch(`/admin/reports/${id}`, data),
   takedown: (id, data) => api.post(`/admin/reports/${id}/takedown`, data),
+  moderateComment: (commentId, data) => api.post(`/admin/comments/${commentId}/moderate`, data),
+  getModerationAudit: (params) => api.get('/admin/moderation/audit', { params }),
 };
+
+export const downloadService = {
+  getQuota: () => api.get('/downloads/quota'),
+  getEntitlement: () => api.get('/downloads/entitlement'),
+  getHistory: (params) => api.get('/downloads/history', { params }),
+  getDevices: (params) => api.get('/downloads/devices', { params }),
+  revokeDevice: (deviceId) => api.delete(`/downloads/devices/${deviceId}`),
+  requestDownload: (videoId, deviceId, deviceName) =>
+    api.post('/downloads/request', { videoId, deviceId, deviceName }),
+  getStatus: (downloadId) => api.get(`/downloads/${downloadId}/status`),
+  completeDownload: (downloadId, data) => api.post(`/downloads/${downloadId}/complete`, data),
+  cancelDownload: (downloadId, reason) => api.post(`/downloads/${downloadId}/cancel`, { reason }),
+  getFileUrl: (downloadId) =>
+    `${api.defaults.baseURL || '/api/v1'}/downloads/${downloadId}/file`,
+};
+
+export {
+  loadRazorpayCheckout,
+  buildRazorpaySubscriptionOptions,
+  openRazorpaySubscriptionCheckout,
+  isCheckoutActive,
+} from './razorpayCheckout.service.js';
 

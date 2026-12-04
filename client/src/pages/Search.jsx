@@ -178,7 +178,17 @@ export default function Search() {
   const hasActiveFilters = type !== 'video' || sort !== 'relevance';
 
   // Quick suggestions for invalid/empty query state
-  const sampleTopics = ['Streaming Architecture', 'Unreal Engine', 'Raytracing', 'Music', 'Tech', 'Cyberpunk'];
+  const sampleTopics = [
+    'Futuristic Tech',
+    'MrBeast',
+    'Mrwhosetheboss',
+    'Indian Cooking',
+    'Forza Horizon',
+    'Gaming',
+    'Tech',
+    'Food',
+    'Entertainment',
+  ];
 
   // ─── 4. Render States ───────────────────────────────────────
 

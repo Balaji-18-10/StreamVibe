@@ -32,6 +32,21 @@ export const useAuthStore = create(
         }
       },
 
+      googleLogin: async (credential) => {
+        set({ isLoading: true, error: null });
+        try {
+          const { data } = await authService.googleAuth({ credential });
+          const { user, accessToken } = data.data;
+          localStorage.setItem('accessToken', accessToken);
+          set({ user, accessToken, isAuthenticated: true, isLoading: false, error: null });
+          return { success: true, user };
+        } catch (err) {
+          const message = err.response?.data?.message || 'Google sign-in failed. Please try again.';
+          set({ isLoading: false, error: message });
+          return { success: false, message };
+        }
+      },
+
       register: async (userData) => {
         set({ isLoading: true, error: null });
         try {

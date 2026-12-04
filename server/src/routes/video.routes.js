@@ -35,7 +35,7 @@ router.get('/channel/:username', getChannelVideos);
 
 // Protected — creator actions
 router.post('/upload', protect, videoUploadFields, uploadVideo);
-router.patch('/:id', protect, thumbnailUpload, updateVideo);
+router.patch('/:id', protect, videoUploadFields, updateVideo);
 router.delete('/:id', protect, deleteVideo);
 
 export default router;

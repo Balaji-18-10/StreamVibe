@@ -14,27 +14,71 @@ import {
   Loader2,
 } from 'lucide-react';
 import { formatDuration } from '../../utils/formatters.js';
+import { useAudioStore } from '../../store/audioStore.js';
+import YouTubePlayer from './YouTubePlayer.jsx';
 
 const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+export const extractYouTubeId = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i
+  );
+  return match ? match[1] : '';
+};
 
 export default function CustomVideoPlayer({
   url,
   thumbnail,
   title = '',
+  source = 'cloudinary',
+  sourceType = 'cloudinary',
+  youtubeVideoId = '',
   onPlay,
   onEnded,
   className = '',
 }) {
+  const isYouTube =
+    source === 'youtube' ||
+    sourceType === 'youtube' ||
+    Boolean(youtubeVideoId) ||
+    (typeof url === 'string' && (url.includes('youtube.com') || url.includes('youtu.be')));
+
+  const resolvedYouTubeId = youtubeVideoId || (isYouTube ? extractYouTubeId(url) : null);
+
+  if (isYouTube && resolvedYouTubeId) {
+    return (
+      <YouTubePlayer
+        videoId={resolvedYouTubeId}
+        title={title}
+        thumbnail={thumbnail}
+        onPlay={onPlay}
+        onEnded={onEnded}
+        className={className}
+      />
+    );
+  }
+
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const hideControlsTimerRef = useRef(null);
   const progressBarRef = useRef(null);
 
+  const {
+    volume,
+    isMuted,
+    setVolume,
+    setIsMuted,
+    toggleMute: storeToggleMute,
+    registerActivePlayer,
+    unregisterActivePlayer,
+  } = useAudioStore();
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -43,14 +87,47 @@ export default function CustomVideoPlayer({
   const [controlsVisible, setControlsVisible] = useState(true);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [hasStartedPlaying, setHasStartedPlaying] = useState(false);
+  const [hasAudioTrack, setHasAudioTrack] = useState(true);
 
-  // Reset error when URL changes
+  const playerId = url || 'watch_player';
+
+  // Sync volume and mute state with video element
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.volume = volume;
+      video.muted = isMuted;
+    }
+  }, [volume, isMuted]);
+
+  // Pause if another player in StreamVibe begins playback
+  useEffect(() => {
+    const handlePauseOther = (e) => {
+      const activeId = e.detail?.activePlayerId;
+      if (activeId && activeId !== playerId) {
+        const video = videoRef.current;
+        if (video && !video.paused) {
+          video.pause();
+          setIsPlaying(false);
+        }
+      }
+    };
+
+    window.addEventListener('streamvibe:pause-other-players', handlePauseOther);
+    return () => {
+      window.removeEventListener('streamvibe:pause-other-players', handlePauseOther);
+      unregisterActivePlayer(playerId);
+    };
+  }, [playerId, unregisterActivePlayer]);
+
+  // Reset error and states when URL changes
   useEffect(() => {
     setHasError(false);
     setErrorMessage('');
     setIsPlaying(false);
     setCurrentTime(0);
     setHasStartedPlaying(false);
+    setHasAudioTrack(true);
   }, [url]);
 
   // ─── Playback Controls ─────────────────────────────────────
@@ -59,23 +136,46 @@ export default function CustomVideoPlayer({
     if (!video || hasError) return;
 
     if (video.paused || video.ended) {
+      // Ensure audio is enabled according to user preference when manually playing
+      video.muted = isMuted;
+      video.volume = volume > 0 ? volume : 1;
       video
         .play()
         .then(() => {
           setIsPlaying(true);
+          registerActivePlayer(playerId);
           if (!hasStartedPlaying) {
             setHasStartedPlaying(true);
             onPlay?.();
           }
         })
         .catch((err) => {
-          console.warn('Playback play failed:', err);
+          // Fallback to muted playback if browser autoplay policy blocks unmuted audio
+          if (err.name === 'NotAllowedError' && !isMuted) {
+            console.warn('Playback with audio blocked by browser policy, attempting muted play:', err);
+            video.muted = true;
+            setIsMuted(true);
+            video
+              .play()
+              .then(() => {
+                setIsPlaying(true);
+                registerActivePlayer(playerId);
+                if (!hasStartedPlaying) {
+                  setHasStartedPlaying(true);
+                  onPlay?.();
+                }
+              })
+              .catch((e) => console.warn('Muted fallback failed:', e));
+          } else {
+            console.warn('Playback play failed:', err);
+          }
         });
     } else {
       video.pause();
       setIsPlaying(false);
+      unregisterActivePlayer(playerId);
     }
-  }, [hasError, hasStartedPlaying, onPlay]);
+  }, [hasError, hasStartedPlaying, isMuted, onPlay, volume, playerId, registerActivePlayer, unregisterActivePlayer, setIsMuted]);
 
   // ─── Seek Controls ─────────────────────────────────────────
   const seekTo = useCallback(
@@ -110,16 +210,13 @@ export default function CustomVideoPlayer({
   };
 
   const toggleMute = () => {
+    storeToggleMute();
     const video = videoRef.current;
     if (!video) return;
-    if (isMuted) {
-      video.muted = false;
+    const nextMuted = !isMuted;
+    video.muted = nextMuted;
+    if (!nextMuted) {
       video.volume = volume > 0 ? volume : 1;
-      setIsMuted(false);
-      if (volume === 0) setVolume(1);
-    } else {
-      video.muted = true;
-      setIsMuted(true);
     }
   };
 
@@ -242,16 +339,37 @@ export default function CustomVideoPlayer({
 
   // ─── HTML5 Video Events ────────────────────────────────────
   const handleTimeUpdate = () => {
-    if (videoRef.current) {
-      setCurrentTime(videoRef.current.currentTime);
+    const v = videoRef.current;
+    if (v) {
+      setCurrentTime(v.currentTime);
+      // In Chromium browsers, if video has played past 0.3s with 0 audio decoded bytes, mark as no audio track
+      if (v.currentTime > 0.3 && v.webkitAudioDecodedByteCount === 0 && hasAudioTrack) {
+        setHasAudioTrack(false);
+      }
     }
   };
 
   const handleLoadedMetadata = () => {
-    if (videoRef.current) {
-      setDuration(videoRef.current.duration);
+    const v = videoRef.current;
+    if (v) {
+      setDuration(v.duration);
+      v.volume = volume;
+      v.muted = isMuted;
       setIsBuffering(false);
       setHasError(false);
+
+      if (v.audioTracks !== undefined) {
+        setHasAudioTrack(v.audioTracks.length > 0);
+      } else if (v.mozHasAudio !== undefined) {
+        setHasAudioTrack(Boolean(v.mozHasAudio));
+      }
+    }
+  };
+
+  const handleNativeVolumeChange = () => {
+    if (videoRef.current) {
+      setVolume(videoRef.current.volume);
+      setIsMuted(videoRef.current.muted || videoRef.current.volume === 0);
     }
   };
 
@@ -279,17 +397,23 @@ export default function CustomVideoPlayer({
           poster={thumbnail}
           playsInline
           preload="auto"
+          muted={isMuted}
           onClick={togglePlay}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
+          onVolumeChange={handleNativeVolumeChange}
           onWaiting={() => setIsBuffering(true)}
           onPlaying={() => {
             setIsBuffering(false);
             setIsPlaying(true);
           }}
-          onPause={() => setIsPlaying(false)}
+          onPause={() => {
+            setIsPlaying(false);
+            unregisterActivePlayer(playerId);
+          }}
           onEnded={() => {
             setIsPlaying(false);
+            unregisterActivePlayer(playerId);
             onEnded?.();
           }}
           onError={handleError}
@@ -301,6 +425,22 @@ export default function CustomVideoPlayer({
           <h3 className="text-base font-bold text-white mb-1">No Video Source</h3>
           <p className="text-xs text-[#A1A1AA]">A valid video URL was not provided for playback.</p>
         </div>
+      )}
+
+      {/* ─── Unmute Overlay Pill if Muted ────────────────────── */}
+      {isMuted && isPlaying && !hasError && hasAudioTrack && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleMute();
+          }}
+          className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/80 hover:bg-black text-white text-xs font-semibold backdrop-blur-md border border-white/15 shadow-lg transition-transform active:scale-95 cursor-pointer"
+          title="Click to unmute"
+        >
+          <VolumeX className="w-4 h-4 text-[#FF3038]" />
+          <span>Click to unmute</span>
+        </button>
       )}
 
       {/* ─── Buffering Spinner ─────────────────────────────────── */}
@@ -430,6 +570,15 @@ export default function CustomVideoPlayer({
                 className="w-16 h-1 accent-[#FF3038] bg-white/30 rounded-lg cursor-pointer"
                 title="Volume"
               />
+
+              {!hasAudioTrack && (
+                <span
+                  className="text-[10px] bg-zinc-800 text-zinc-400 border border-zinc-700/60 rounded px-1.5 py-0.5 select-none"
+                  title="Source video does not contain an audio stream"
+                >
+                  No Audio
+                </span>
+              )}
             </div>
 
             {/* Timestamp Display */}

@@ -25,9 +25,16 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: function () {
+        return !this.googleId;
+      },
       minlength: [8, 'Password must be at least 8 characters'],
       select: false, // Never return password in queries by default
+    },
+    googleId: {
+      type: String,
+      sparse: true,
+      index: true,
     },
     displayName: {
       type: String,
@@ -68,7 +75,19 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
 
     // Preferences
+    preferredLanguage: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: 'en',
+      maxlength: 10,
+    },
     watchHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Video' }],
+
+    // Phase 4: Account Moderation Status
+    isCommentRestricted: { type: Boolean, default: false },
+    commentRestrictedUntil: { type: Date, default: null },
+    warningCount: { type: Number, default: 0, min: 0 },
   },
   {
     timestamps: true,
@@ -115,6 +134,12 @@ userSchema.methods.toPublicProfile = function () {
     totalViews: this.totalViews,
     links: this.links,
     role: this.role || 'user',
+    preferredLanguage: this.preferredLanguage || 'en',
+    isCommentRestricted: Boolean(
+      this.isCommentRestricted && (!this.commentRestrictedUntil || new Date(this.commentRestrictedUntil) > new Date())
+    ),
+    commentRestrictedUntil: this.commentRestrictedUntil,
+    warningCount: this.warningCount || 0,
     createdAt: this.createdAt,
   };
 };

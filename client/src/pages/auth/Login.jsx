@@ -3,13 +3,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Play, Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore.js';
 import Button from '../../components/ui/Button.jsx';
+import GoogleLoginButton from '../../components/auth/GoogleLoginButton.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
 
-  const { login, isLoading, error, clearError, isAuthenticated } = useAuthStore();
+  const { login, googleLogin, isLoading, error, clearError, isAuthenticated } = useAuthStore();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -101,6 +102,34 @@ export default function Login() {
               <p className="text-xs text-red-300 leading-relaxed font-medium">{displayError}</p>
             </div>
           )}
+
+          {/* Continue with Google */}
+          <GoogleLoginButton
+            isLoading={isLoading}
+            onSuccess={async (credential) => {
+              setValidationError('');
+              clearError();
+              const res = await googleLogin(credential);
+              if (res.success) {
+                navigate(redirectPath, { replace: true });
+              }
+            }}
+            onError={(err) => {
+              setValidationError(err.message || 'Google sign-in was canceled or failed.');
+            }}
+          />
+
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#23232C]" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-[#17171D] px-3 text-zinc-500 font-semibold tracking-wider">
+                Or continue with email
+              </span>
+            </div>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Identifier input */}

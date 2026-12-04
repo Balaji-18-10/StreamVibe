@@ -14,13 +14,14 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore.js';
 import Button from '../../components/ui/Button.jsx';
+import GoogleLoginButton from '../../components/auth/GoogleLoginButton.jsx';
 
 export default function Register() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
 
-  const { register, isLoading, error, clearError, isAuthenticated } = useAuthStore();
+  const { register, googleLogin, isLoading, error, clearError, isAuthenticated } = useAuthStore();
 
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
@@ -161,6 +162,34 @@ export default function Register() {
               <p className="text-xs text-red-300 leading-relaxed font-medium">{displayError}</p>
             </div>
           )}
+
+          {/* Continue with Google */}
+          <GoogleLoginButton
+            isLoading={isLoading}
+            onSuccess={async (credential) => {
+              setValidationError('');
+              clearError();
+              const res = await googleLogin(credential);
+              if (res.success) {
+                navigate(redirectPath, { replace: true });
+              }
+            }}
+            onError={(err) => {
+              setValidationError(err.message || 'Google sign-in was canceled or failed.');
+            }}
+          />
+
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#23232C]" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-[#17171D] px-3 text-zinc-500 font-semibold tracking-wider">
+                Or register with email
+              </span>
+            </div>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Display Name */}

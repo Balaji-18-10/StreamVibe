@@ -15,12 +15,14 @@ const Search = lazy(() => import('@pages/Search.jsx'));
 const Channel = lazy(() => import('@pages/Channel.jsx'));
 const Subscriptions = lazy(() => import('@pages/Subscriptions.jsx'));
 const Library = lazy(() => import('@pages/Library.jsx'));
+const Downloads = lazy(() => import('@pages/Downloads.jsx'));
 const History = lazy(() => import('@pages/History.jsx'));
 const Playlists = lazy(() => import('@pages/Playlists.jsx'));
 const PlaylistDetail = lazy(() => import('@pages/PlaylistDetail.jsx'));
 const CreatorStudio = lazy(() => import('@pages/CreatorStudio.jsx'));
 const Upload = lazy(() => import('@pages/Upload.jsx'));
 const Settings = lazy(() => import('@pages/Settings.jsx'));
+const SubscriptionPlans = lazy(() => import('@pages/SubscriptionPlans.jsx'));
 const AdminDashboard = lazy(() => import('@pages/AdminDashboard.jsx'));
 const Login = lazy(() => import('@pages/auth/Login.jsx'));
 const Register = lazy(() => import('@pages/auth/Register.jsx'));
@@ -57,13 +59,17 @@ function App() {
             <Route path="/shorts" element={<Shorts />} />
             <Route path="/shorts/:videoId" element={<Shorts />} />
             <Route path="/search" element={<Search />} />
-            <Route path="/@:username" element={<Channel />} />
             <Route path="/playlists/:playlistId" element={<PlaylistDetail />} />
+            <Route path="/channel/:username" element={<Channel />} />
+            <Route path="/:username" element={<Channel />} />
+            <Route path="/plans" element={<SubscriptionPlans />} />
+            <Route path="/premium" element={<SubscriptionPlans />} />
 
             {/* Protected routes (require authenticated session) */}
             <Route element={<ProtectedRoute />}>
               <Route path="/subscriptions" element={<Subscriptions />} />
               <Route path="/library" element={<Library />} />
+              <Route path="/downloads" element={<Downloads />} />
               <Route path="/history" element={<History />} />
               <Route path="/playlists" element={<Playlists />} />
               <Route path="/studio" element={<CreatorStudio />} />

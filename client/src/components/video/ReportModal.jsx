@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Flag, X, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { reportService } from '../../services/index.js';
 
 const REPORT_REASONS = [
   { id: 'spam', label: 'Spam or commercial advertising', desc: 'Repetitive comments, scams, or misleading links' },
+  { id: 'harassment', label: 'Harassment or bullying', desc: 'Targeted attacks, hostile behavior, or intimidation' },
+  { id: 'hate_speech', label: 'Hate speech or slurs', desc: 'Attacks based on protected identity, race, religion, or gender' },
+  { id: 'offensive_content', label: 'Offensive or inappropriate content', desc: 'Excessive vulgarity, sexually explicit content, or profanity' },
+  { id: 'threats', label: 'Threats of violence or self-harm', desc: 'Direct threats of bodily harm, violence, or dangerous activities' },
+  { id: 'malicious_links', label: 'Malicious links or phishing', desc: 'Dangerous redirects, deceptive URLs, or malware links' },
+  { id: 'impersonation', label: 'Impersonation or deceptive identity', desc: 'Pretending to be someone else or creating deceptive accounts' },
   { id: 'misleading', label: 'Misleading or deceptive information', desc: 'Fabricated claims, false context, or clickbait harm' },
-  { id: 'violence', label: 'Violent or dangerous content', desc: 'Graphic violence, dangerous activities, or self-harm incitement' },
-  { id: 'harassment', label: 'Harassment or hate speech', desc: 'Targeted attacks, slurs, threats, or intimidation' },
+  { id: 'violence', label: 'Violent or graphic content', desc: 'Graphic violence or dangerous physical activities' },
   { id: 'copyright', label: 'Copyright violation', desc: 'Infringes intellectual property or unauthorized media reuse' },
   { id: 'other', label: 'Other policy violation', desc: 'Any other violation of StreamVibe community guidelines' },
 ];
@@ -18,6 +23,15 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
 
   if (!isOpen) return null;
 
@@ -52,7 +66,12 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
+    >
       <div
         className="w-full max-w-md bg-[#17171D] border border-[#23232C] rounded-2xl p-6 shadow-2xl relative"
         role="dialog"

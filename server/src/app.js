@@ -1,3 +1,4 @@
+import { isGoogleAuthConfigured } from './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -19,6 +20,8 @@ import notificationRoutes from './routes/notification.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import reportRoutes from './routes/report.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import downloadRoutes from './routes/download.routes.js';
+import webhookRoutes from './routes/webhook.routes.js';
 
 // Middleware imports
 import { errorHandler } from './middleware/error.middleware.js';
@@ -74,7 +77,17 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'Idempotency-Key',
+    'X-Idempotency-Key',
+    'X-Download-Token',
+    'X-Session-Token',
+    'Range',
+  ],
+  exposedHeaders: ['Content-Range', 'Accept-Ranges', 'Content-Length', 'Content-Disposition'],
 }));
 
 app.use(mongoSanitize()); // Prevent MongoDB injection
@@ -101,6 +114,10 @@ const authLimiter = rateLimit({
 app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);
 app.use('/api/v1/auth/forgot-password', authLimiter);
+app.use('/api/v1/auth/google', authLimiter);
+
+// ─── Webhook Routes (MUST run before global express.json() for raw-body signature verification) ─
+app.use('/api/v1/webhooks', webhookRoutes);
 
 // ─── General Middleware ───────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
@@ -127,6 +144,9 @@ app.get('/api/health', (req, res) => {
       host: db.host,
       readyState: db.readyState,
     },
+    authProviders: {
+      google: isGoogleAuthConfigured(),
+    },
     timestamp: new Date().toISOString(),
   });
 });
@@ -144,6 +164,7 @@ app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/downloads', downloadRoutes);
 
 // ─── Error Handling ───────────────────────────────────────
 app.use(notFound);
