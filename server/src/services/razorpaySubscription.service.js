@@ -18,7 +18,11 @@ import {
   getVerifiedRazorpayPlanId,
   isPlaceholderPlanId,
 } from './razorpayPlan.service.js';
-import { getUserDownloadEntitlement, getOrCreateDailyQuota } from './downloadEntitlement.service.js';
+import {
+  getUserDownloadEntitlement,
+  getOrCreateDailyQuota,
+  filterVerifiedPaidSubscriptions,
+} from './downloadEntitlement.service.js';
 import { runWithOptionalTransaction } from './razorpayVerification.service.js';
 import {
   executeRazorpaySubscriptionCreateSafe,
@@ -102,9 +106,9 @@ export async function createRazorpaySubscription(userId, planInput, options = {}
     throw error;
   }
 
-  // 4. Prevent duplicate active paid subscriptions (same tier or cross-tier double billing)
+  // 4. Prevent duplicate VERIFIED active paid subscriptions (do not block on unpaid/drift records)
   const currentDate = new Date();
-  const existingActiveSub = await UserSubscription.findOne({
+  const candidateActiveSubs = await UserSubscription.find({
     user: user._id,
     plan: { $in: PAID_PLAN_IDS },
     status: 'active',
@@ -114,7 +118,10 @@ export async function createRazorpaySubscription(userId, planInput, options = {}
       { endDate: null },
       { endDate: { $gte: currentDate } },
     ],
-  });
+  }).lean();
+
+  const verifiedActiveSubs = await filterVerifiedPaidSubscriptions(candidateActiveSubs, currentDate);
+  const existingActiveSub = verifiedActiveSubs[0] || null;
 
   if (existingActiveSub) {
     const activeTierDetails = getAuthoritativeBillingDetails(existingActiveSub.plan);

@@ -347,6 +347,20 @@ async function runStep1TestSuite() {
     });
     createdSubscriptions.push(razorpaySub);
 
+    const razorpaySubTx = await PaymentTransaction.create({
+      user: userTest._id,
+      subscription: razorpaySub._id,
+      plan: 'gold',
+      amount: 29900,
+      currency: 'INR',
+      provider: 'razorpay',
+      providerPaymentId: `pay_rzp_${testRunId}`,
+      providerSubscriptionId: `sub_rzp_${testRunId}`,
+      status: 'captured',
+      signatureVerified: true,
+    });
+    createdTransactions.push(razorpaySubTx);
+
     assert(
       razorpaySub.paymentProvider === 'razorpay' &&
       razorpaySub.razorpayPlanId === `plan_gold_${testRunId}` &&

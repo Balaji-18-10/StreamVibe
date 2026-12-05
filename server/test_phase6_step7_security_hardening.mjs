@@ -340,6 +340,7 @@ async function runStep7HardeningSuite() {
       },
     };
     const fencedSweep = await runSubscriptionReconciliation({
+      subscriptionIds: [staleSubId],
       razorpayClient: fenceMockClient,
       stalePendingMinutes: 10,
       verifyFencePerItem: true,
@@ -1189,11 +1190,15 @@ async function runStep7HardeningSuite() {
             e.statusCode = 404;
             throw e;
           }
-          return { id, status: 'cancelled' };
+          if (id === subIsoOk) {
+            return { id, status: 'cancelled' };
+          }
+          throw new Error(`Unexpected subscription ID touched by Test 31 mock: ${id}`);
         },
       },
     };
     const isoRes = await runSubscriptionReconciliation({
+      subscriptionIds: [subIsoErr, subIsoOk],
       razorpayClient: isoClient,
       batchSize: 50,
       maxRetries: 0,

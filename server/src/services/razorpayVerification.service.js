@@ -12,7 +12,10 @@ import {
   formatRazorpayError,
 } from '../config/razorpay.config.js';
 import { getAuthoritativeBillingDetails, isPlaceholderPlanId } from './razorpayPlan.service.js';
-import { getUserDownloadEntitlement } from './downloadEntitlement.service.js';
+import {
+  getUserDownloadEntitlement,
+  filterVerifiedPaidSubscriptions,
+} from './downloadEntitlement.service.js';
 import { executeRazorpayRead } from './razorpayResilience.service.js';
 import UserSubscription from '../models/UserSubscription.model.js';
 import PaymentTransaction from '../models/PaymentTransaction.model.js';
@@ -690,7 +693,7 @@ export async function getUserSubscriptionSummary(userId) {
     .sort({ createdAt: -1 })
     .limit(5)
     .select(
-      'plan status subscriptionStatus razorpaySubscriptionId billingInterval billingAmount currency startDate endDate currentPeriodStart currentPeriodEnd nextBillingAt autoRenew cancelAtCycleEnd cancellationRequestedAt cancelledAt effectiveExpiryDate haltedAt completedAt activatedAt lastPaymentId lastSuccessfulPaymentAt lastFailedPaymentId lastFailedPaymentAt lastFailureReason renewalAttempts successfulRenewalCount lastReconciledAt createdAt updatedAt'
+      'plan status subscriptionStatus paymentProvider razorpayPlanId razorpaySubscriptionId paymentId billingInterval billingAmount currency startDate endDate currentPeriodStart currentPeriodEnd nextBillingAt autoRenew cancelAtCycleEnd cancellationRequestedAt cancelledAt effectiveExpiryDate haltedAt completedAt activatedAt lastPaymentId lastSuccessfulPaymentAt lastFailedPaymentId lastFailedPaymentAt lastFailureReason renewalAttempts successfulRenewalCount lastReconciledAt createdAt updatedAt'
     )
     .lean();
 
@@ -701,14 +704,22 @@ export async function getUserSubscriptionSummary(userId) {
     )
     .lean();
 
-  const activeSubscription =
+  const activeCandidates = recentSubs.filter(
+    (s) =>
+      s.status === 'active' &&
+      (!s.startDate || new Date(s.startDate) <= now) &&
+      (!s.endDate || new Date(s.endDate) >= now)
+  );
+  const verifiedActiveSubs = await filterVerifiedPaidSubscriptions(activeCandidates, now);
+  const activeSubscription = verifiedActiveSubs[0] || null;
+
+  const isVerifiedId = activeSubscription?._id?.toString();
+  const pendingSubscription =
     recentSubs.find(
       (s) =>
-        s.status === 'active' &&
-        (!s.startDate || new Date(s.startDate) <= now) &&
-        (!s.endDate || new Date(s.endDate) >= now)
+        s.status === 'pending' ||
+        (s.status === 'active' && s._id?.toString() !== isVerifiedId && (!s.endDate || new Date(s.endDate) >= now))
     ) || null;
-  const pendingSubscription = recentSubs.find((s) => s.status === 'pending') || null;
   const latestSubscription = activeSubscription || pendingSubscription || recentSubs[0] || null;
 
   const isExpiredLocally =
@@ -716,13 +727,24 @@ export async function getUserSubscriptionSummary(userId) {
     latestSubscription?.endDate &&
     new Date(latestSubscription.endDate) < now;
 
+  const isUnverifiedDrift =
+    !activeSubscription &&
+    latestSubscription?.status === 'active' &&
+    !isExpiredLocally;
+
   const displaySubscriptionStatus = isExpiredLocally
     ? 'expired'
-    : latestSubscription?.subscriptionStatus || (entitlement.isPaid ? 'active' : 'free');
+    : isUnverifiedDrift
+      ? latestSubscription?.subscriptionStatus === 'active'
+        ? 'created'
+        : latestSubscription?.subscriptionStatus || 'created'
+      : latestSubscription?.subscriptionStatus || (entitlement.isPaid ? 'active' : 'free');
 
   const displayInternalStatus = isExpiredLocally
     ? 'expired'
-    : latestSubscription?.status || (entitlement.isPaid ? 'active' : 'free');
+    : isUnverifiedDrift
+      ? 'pending'
+      : latestSubscription?.status || (entitlement.isPaid ? 'active' : 'free');
 
   return {
     currentPlan: entitlement.plan,

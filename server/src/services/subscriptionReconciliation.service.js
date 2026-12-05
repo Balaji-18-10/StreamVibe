@@ -24,9 +24,12 @@ import {
 } from './distributedLock.service.js';
 import { executeRazorpayRead } from './razorpayResilience.service.js';
 import UserSubscription from '../models/UserSubscription.model.js';
+import PaymentTransaction from '../models/PaymentTransaction.model.js';
 import logger from '../utils/logger.js';
 
 export const RECONCILIATION_LOCK_NAME = 'subscription_reconciliation';
+export const SYNTHETIC_TEST_SUBSCRIPTION_REGEX =
+  /^sub_(mock|s5|s6|s7|s8|fence|iso|drift|authonly|notx|zeropaid|newlegit|paid|test|fix)/i;
 let isLocalWorkerRunning = false;
 
 /**
@@ -107,13 +110,34 @@ export async function runSubscriptionReconciliation(options = {}) {
       };
     }
 
+    const isCustomMockClient = Boolean(options.razorpayClient);
+    const subscriptionIdFilter = { $ne: null };
+
+    if (Array.isArray(options.subscriptionIds) && options.subscriptionIds.length > 0) {
+      subscriptionIdFilter.$in = options.subscriptionIds;
+    }
+
+    if (isCustomMockClient && options.allowNonSyntheticWithCustomClient !== true) {
+      // Security & isolation guard: mocked/override gateway clients can never mutate real Razorpay-backed subscriptions
+      subscriptionIdFilter.$regex = SYNTHETIC_TEST_SUBSCRIPTION_REGEX;
+    }
+
     const candidates = await UserSubscription.find({
       paymentProvider: 'razorpay',
-      razorpaySubscriptionId: { $ne: null },
+      razorpaySubscriptionId: subscriptionIdFilter,
       $or: [
         { status: 'pending', createdAt: { $lte: stalePendingCutoff } },
         { status: 'active', nextBillingAt: { $ne: null, $lte: now } },
         { status: 'active', endDate: { $ne: null, $lte: now } },
+        // Proactively inspect active Razorpay subscriptions lacking payment or active subStatus evidence
+        {
+          status: 'active',
+          $or: [
+            { lastPaymentId: null },
+            { lastPaymentId: '' },
+            { subscriptionStatus: { $in: ['created', 'authenticated', 'pending', 'halted', 'cancelled', 'completed', 'expired'] } },
+          ],
+        },
         {
           status: { $in: ['active', 'pending'] },
           $or: [{ lastReconciledAt: null }, { lastReconciledAt: { $lte: staleSyncCutoff } }],
@@ -198,8 +222,33 @@ export async function runSubscriptionReconciliation(options = {}) {
           const prevRzpStatus = subDoc.subscriptionStatus;
           const prevEnd = subDoc.endDate ? subDoc.endDate.getTime() : null;
 
+          const hasCapturedTx = Boolean(
+            await PaymentTransaction.exists({
+              status: 'captured',
+              $or: [{ subscription: subDoc._id }, { providerSubscriptionId: subId }],
+            }).session(session)
+          );
+          const hasPaymentEvidence = Boolean(subDoc.lastPaymentId || subDoc.paymentId) && hasCapturedTx;
+          const gatewayPaidCount =
+            rzpSub.paid_count !== undefined && rzpSub.paid_count !== null
+              ? Number(rzpSub.paid_count)
+              : null;
+
           switch (gatewayStatus) {
             case 'active': {
+              // Reject unpaid activation even if status says 'active' when gateway confirms 0 payments and no captured tx
+              if (gatewayPaidCount === 0 && !hasCapturedTx) {
+                logger.warn(
+                  `[SubscriptionReconcile] Gateway reported 'active' with paid_count=0 and no captured tx for ${subId}; holding in pending.`
+                );
+                subDoc.status = 'pending';
+                subDoc.subscriptionStatus = 'authenticated';
+                subDoc.autoRenew = false;
+                subDoc.lastFailureReason =
+                  'Reconciliation withheld paid activation: gateway paid_count=0 and no captured payment.';
+                break;
+              }
+
               const periodStart = rzpSub.current_start
                 ? new Date(rzpSub.current_start * 1000)
                 : subDoc.currentPeriodStart || subDoc.startDate || now;
@@ -234,16 +283,31 @@ export async function runSubscriptionReconciliation(options = {}) {
               break;
             }
 
+            case 'created':
             case 'authenticated': {
               if (subDoc.status === 'pending') {
-                subDoc.subscriptionStatus = 'authenticated';
-              }
-              break;
-            }
-
-            case 'created': {
-              if (subDoc.status === 'pending') {
-                subDoc.subscriptionStatus = 'created';
+                subDoc.subscriptionStatus = gatewayStatus;
+              } else if (subDoc.status === 'active' && (gatewayPaidCount === 0 || gatewayPaidCount === null) && !hasPaymentEvidence) {
+                // CRITICAL DRIFT FIX: Local active subscription has never been paid or activated on Razorpay
+                logger.warn(
+                  `[SubscriptionReconcile] Corrected local-active vs gateway-${gatewayStatus} drift for ${subId} (paid_count=${gatewayPaidCount}, hasCapturedTx=${hasCapturedTx}).`
+                );
+                subDoc.status = 'pending';
+                subDoc.subscriptionStatus = gatewayStatus;
+                subDoc.autoRenew = false;
+                subDoc.lastPaymentId = null;
+                subDoc.lastFailureReason = `Reconciliation drift corrected: gateway status is '${gatewayStatus}' (paid_count=${gatewayPaidCount ?? 0}) with no captured payment.`;
+                subDoc.metadata = {
+                  ...(subDoc.metadata || {}),
+                  reconciliationDrift: {
+                    detectedAt: now.toISOString(),
+                    previousLocalStatus: prevStatus,
+                    previousLocalSubStatus: prevRzpStatus,
+                    gatewayStatus,
+                    gatewayPaidCount: gatewayPaidCount ?? 0,
+                    hasCapturedTransaction: hasCapturedTx,
+                  },
+                };
               }
               break;
             }

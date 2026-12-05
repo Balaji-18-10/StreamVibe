@@ -1,6 +1,8 @@
 import DownloadQuota from '../models/DownloadQuota.model.js';
-import UserSubscription from '../models/UserSubscription.model.js';
+import UserSubscription, { isPlaceholderPlanId } from '../models/UserSubscription.model.js';
+import PaymentTransaction from '../models/PaymentTransaction.model.js';
 import User from '../models/User.model.js';
+import logger from '../utils/logger.js';
 import {
   APP_TIMEZONE,
   SUBSCRIPTION_PLANS,
@@ -36,9 +38,128 @@ export function getKolkataQuotaDateAndReset(dateInput = new Date()) {
 }
 
 /**
+ * Determines whether a subscription record represents a Razorpay-backed subscription.
+ *
+ * @param {object} sub
+ * @returns {boolean}
+ */
+export function isRazorpaySubscriptionDoc(sub) {
+  return Boolean(sub && (sub.paymentProvider === 'razorpay' || sub.razorpaySubscriptionId));
+}
+
+/**
+ * Filters a list of UserSubscription documents to ONLY those that are genuinely
+ * eligible for paid entitlement at `currentDate`.
+ *
+ * Strict Security Rule for Razorpay-backed subscriptions:
+ * - Local `status` must be `'active'` AND `subscriptionStatus` must be `'active'`
+ *   (never `'created'`, `'authenticated'`, `'pending'`, `'halted'`, `'cancelled'`, `'completed'`, `'expired'`).
+ * - Must reference a non-placeholder `razorpayPlanId` and a `razorpaySubscriptionId`.
+ * - Must have successful payment evidence: non-empty payment reference (`lastPaymentId` or `paymentId`)
+ *   AND a matching `captured` `PaymentTransaction` in MongoDB.
+ * - Non-Razorpay legacy records (`paymentProvider === 'none'` with no `razorpaySubscriptionId`) remain supported.
+ *
+ * @param {Array<object>} subs
+ * @param {Date} [currentDate=new Date()]
+ * @returns {Promise<Array<object>>}
+ */
+export async function filterVerifiedPaidSubscriptions(subs = [], currentDate = new Date()) {
+  if (!Array.isArray(subs) || subs.length === 0) {
+    return [];
+  }
+
+  const timeValidSubs = subs.filter((sub) => {
+    if (!sub || sub.status !== 'active') return false;
+    const isStarted = !sub.startDate || new Date(sub.startDate) <= currentDate;
+    const isNotExpired = !sub.endDate || new Date(sub.endDate) >= currentDate;
+    return isStarted && isNotExpired;
+  });
+
+  if (timeValidSubs.length === 0) {
+    return [];
+  }
+
+  const razorpaySubs = timeValidSubs.filter((sub) => isRazorpaySubscriptionDoc(sub));
+  if (razorpaySubs.length === 0) {
+    return timeValidSubs;
+  }
+
+  // Pre-screen Razorpay structural & payment reference fields before querying transactions
+  const structurallyValidRzpSubs = razorpaySubs.filter((sub) => {
+    if (sub.subscriptionStatus !== 'active') {
+      logger.warn(
+        `[EntitlementGuard] Ignoring Razorpay subscription ${sub.razorpaySubscriptionId || sub._id}: subscriptionStatus is '${sub.subscriptionStatus}' (not 'active').`
+      );
+      return false;
+    }
+    if (!sub.razorpaySubscriptionId || !sub.razorpayPlanId || isPlaceholderPlanId(sub.razorpayPlanId)) {
+      logger.warn(
+        `[EntitlementGuard] Ignoring Razorpay subscription ${sub._id}: missing or placeholder gateway IDs.`
+      );
+      return false;
+    }
+    const paymentRef = sub.lastPaymentId || sub.paymentId;
+    if (!paymentRef || typeof paymentRef !== 'string' || !paymentRef.trim()) {
+      logger.warn(
+        `[EntitlementGuard] Ignoring local active Razorpay subscription ${sub.razorpaySubscriptionId}: missing captured payment ID.`
+      );
+      return false;
+    }
+    return true;
+  });
+
+  let capturedTxs = [];
+  if (structurallyValidRzpSubs.length > 0) {
+    const subObjectIds = structurallyValidRzpSubs.map((s) => s._id).filter(Boolean);
+    const rzpSubIds = structurallyValidRzpSubs.map((s) => s.razorpaySubscriptionId).filter(Boolean);
+    capturedTxs = await PaymentTransaction.find({
+      status: 'captured',
+      $or: [
+        ...(subObjectIds.length > 0 ? [{ subscription: { $in: subObjectIds } }] : []),
+        ...(rzpSubIds.length > 0 ? [{ providerSubscriptionId: { $in: rzpSubIds } }] : []),
+      ],
+    })
+      .select('subscription providerSubscriptionId providerPaymentId signatureVerified status')
+      .lean();
+  }
+
+  const validRzpIdSet = new Set();
+  for (const sub of structurallyValidRzpSubs) {
+    const subIdStr = sub._id?.toString();
+    const paymentRefs = [sub.lastPaymentId, sub.paymentId].filter(
+      (p) => typeof p === 'string' && p.trim().length > 0
+    );
+
+    const hasCapturedEvidence = capturedTxs.some((tx) => {
+      const sameSub =
+        (subIdStr && tx.subscription?.toString() === subIdStr) ||
+        (sub.razorpaySubscriptionId && tx.providerSubscriptionId === sub.razorpaySubscriptionId);
+      if (!sameSub || tx.status !== 'captured') return false;
+      if (tx.providerPaymentId) {
+        return paymentRefs.includes(tx.providerPaymentId);
+      }
+      return true;
+    });
+
+    if (hasCapturedEvidence) {
+      validRzpIdSet.add(subIdStr || sub.razorpaySubscriptionId);
+    } else {
+      logger.warn(
+        `[EntitlementGuard] Rejecting paid access for Razorpay subscription ${sub.razorpaySubscriptionId}: no matching captured PaymentTransaction.`
+      );
+    }
+  }
+
+  return timeValidSubs.filter((sub) => {
+    if (!isRazorpaySubscriptionDoc(sub)) return true;
+    return validRzpIdSet.has(sub._id?.toString() || sub.razorpaySubscriptionId);
+  });
+}
+
+/**
  * Resolves the user's authoritative effective subscription plan.
  * Checks UserSubscription records first; falls back to User profile if applicable;
- * defaults to 'free' if no active valid subscription is found or if expired/cancelled/future-dated.
+ * defaults to 'free' if no active valid subscription is found or if expired/cancelled/future-dated/unverified.
  * 
  * @param {string|mongoose.Types.ObjectId} userId
  * @param {Date} [now=new Date()]
@@ -47,8 +168,8 @@ export function getKolkataQuotaDateAndReset(dateInput = new Date()) {
 export async function getEffectiveUserSubscription(userId, now = new Date()) {
   const currentDate = new Date(now);
 
-  // Query UserSubscription collection for active records
-  const userSubs = await UserSubscription.find({
+  // Query UserSubscription collection for active candidate records
+  const candidateSubs = await UserSubscription.find({
     user: userId,
     status: 'active',
     startDate: { $lte: currentDate },
@@ -58,6 +179,8 @@ export async function getEffectiveUserSubscription(userId, now = new Date()) {
       { endDate: { $gte: currentDate } },
     ],
   }).lean();
+
+  const userSubs = await filterVerifiedPaidSubscriptions(candidateSubs, currentDate);
 
   if (userSubs && userSubs.length > 0) {
     // Plan priority order: gold > silver > bronze > free

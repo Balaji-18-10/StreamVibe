@@ -273,8 +273,14 @@ async function runStep8AcceptanceSuite() {
         quotaBeforePay.subscriptionPlan === 'free' &&
         quotaBeforePay.dailyLimit === 1,
       'Test 3: Live Razorpay Test Mode Subscriptions created for Bronze/Silver/Gold, Free blocked (400), quota stays Free (1/day) prior to payment',
-      `subIds=${realBronzeSubId}, ${realSilverSubId}, ${realGoldSubId}`
+      `statuses=${createBronze.status}/${createSilver.status}/${createGold.status}, subIds=${realBronzeSubId}, ${realSilverSubId}, ${realGoldSubId}`
     );
+
+    if (!realBronzeSubId || !realSilverSubId || !realGoldSubId) {
+      throw new Error(
+        `Missing live Test Mode subscriptionId(s): bronze=${createBronze.status} (${createBronze.data?.message}), silver=${createSilver.status} (${createSilver.data?.message}), gold=${createGold.status} (${createGold.data?.message})`
+      );
+    }
 
     // 4. Duplicate Subscription Creation Prevention + Checkout Payload Validation (5)
     const dupBronze = await apiReq('/subscriptions/create', 'POST', tokenBronze, {

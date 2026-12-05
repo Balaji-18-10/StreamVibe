@@ -603,12 +603,26 @@ async function runStep5TestSuite() {
       paymentProvider: 'razorpay',
       razorpayPlanId: goldPlanId,
       razorpaySubscriptionId: subGoldId,
+      lastPaymentId: `pay_gold_init_${runId}`,
       billingAmount: 29900,
       currency: 'INR',
       startDate: past10Days,
       currentPeriodEnd: future30Days,
       endDate: future30Days,
       autoRenew: true,
+    });
+
+    await PaymentTransaction.create({
+      user: userGold._id,
+      subscription: goldSub._id,
+      plan: 'gold',
+      amount: 29900,
+      currency: 'INR',
+      provider: 'razorpay',
+      providerPaymentId: `pay_gold_init_${runId}`,
+      providerSubscriptionId: subGoldId,
+      status: 'captured',
+      signatureVerified: true,
     });
 
     const goldQuotaActive = await getUserDownloadQuota(userGold._id);
@@ -630,6 +644,7 @@ async function runStep5TestSuite() {
     // Test 18: Razorpay API unavailable during reconciliation does NOT alter or downgrade subscriptions
     const reconSubBeforeErr = await UserSubscription.findById(aliceSub._id);
     const reconApiErrorResult = await runSubscriptionReconciliation({
+      subscriptionIds: [subAliceId, subGoldId],
       razorpayClient: {
         subscriptions: {
           fetch: async () => {
@@ -651,6 +666,7 @@ async function runStep5TestSuite() {
 
     // Test 13: Reconciliation downgrades expired Gold subscription cleanly when gateway confirms ended
     const reconSuccessResult = await runSubscriptionReconciliation({
+      subscriptionIds: [subAliceId, subGoldId],
       razorpayClient: {
         subscriptions: {
           fetch: async (id) => {
@@ -689,8 +705,8 @@ async function runStep5TestSuite() {
     // Ensure Alice needs reconciliation for this check
     await UserSubscription.findByIdAndUpdate(aliceSub._id, { $set: { lastReconciledAt: null } });
     const [reconRun1, reconRun2] = await Promise.all([
-      runSubscriptionReconciliation({ razorpayClient: slowMockClient }),
-      runSubscriptionReconciliation({ razorpayClient: slowMockClient }),
+      runSubscriptionReconciliation({ subscriptionIds: [subAliceId], razorpayClient: slowMockClient }),
+      runSubscriptionReconciliation({ subscriptionIds: [subAliceId], razorpayClient: slowMockClient }),
     ]);
     assert(
       reconRun1.skipped === false &&
@@ -787,6 +803,16 @@ async function runStep5TestSuite() {
               status: 'active',
               current_start: nowEpoch,
               current_end: nowEpoch + 30 * 24 * 60 * 60,
+            },
+          },
+          payment: {
+            entity: {
+              id: `pay_s5_carol_${runId}`,
+              amount: 9900,
+              currency: 'INR',
+              status: 'captured',
+              method: 'card',
+              created_at: nowEpoch + 10,
             },
           },
         },

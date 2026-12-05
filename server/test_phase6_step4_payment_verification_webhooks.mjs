@@ -485,6 +485,7 @@ async function runStep4TestSuite() {
 
     // Test 9b: Valid webhook - subscription.activated activates Silver plan (50/day)
     const evtActId = `evt_act_${runId}`;
+    const payBobActId = `pay_bob_act_${runId}`;
     createdEventIds.push(evtActId);
     const actWebhookRes = await sendSignedWebhookHttp(
       {
@@ -499,6 +500,16 @@ async function runStep4TestSuite() {
               current_start: nowEpoch,
               current_end: nowEpoch + 30 * 24 * 60 * 60,
               charge_at: nowEpoch + 30 * 24 * 60 * 60,
+            },
+          },
+          payment: {
+            entity: {
+              id: payBobActId,
+              amount: 19900,
+              currency: 'INR',
+              status: 'captured',
+              method: 'upi',
+              created_at: nowEpoch + 20,
             },
           },
         },
@@ -822,6 +833,16 @@ async function runStep4TestSuite() {
         payload: {
           subscription: {
             entity: { id: subGoldId, plan_id: goldPlanId, status: 'active' },
+          },
+          payment: {
+            entity: {
+              id: `pay_gold_act_${runId}`,
+              amount: 29900,
+              currency: 'INR',
+              status: 'captured',
+              method: 'card',
+              created_at: nowEpoch + 10,
+            },
           },
         },
       },
