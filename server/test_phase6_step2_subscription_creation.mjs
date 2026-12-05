@@ -368,14 +368,29 @@ async function runStep2TestSuite() {
       user: activeUser._id,
       plan: 'silver',
       status: 'active',
+      subscriptionStatus: 'active',
       startDate: new Date(),
       endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       paymentProvider: 'razorpay',
       razorpayPlanId: silverPlanId,
       razorpaySubscriptionId: `sub_existing_active_${testRunId}`,
+      lastPaymentId: `pay_existing_active_${testRunId}`,
       billingAmount: 19900,
     });
     createdSubscriptions.push(activeSubDoc);
+
+    await PaymentTransaction.create({
+      user: activeUser._id,
+      subscription: activeSubDoc._id,
+      plan: 'silver',
+      amount: 19900,
+      currency: 'INR',
+      provider: 'razorpay',
+      providerPaymentId: `pay_existing_active_${testRunId}`,
+      providerSubscriptionId: `sub_existing_active_${testRunId}`,
+      status: 'captured',
+      signatureVerified: true,
+    });
 
     const activeDupRes = await fetch(`${API_BASE_URL}/subscriptions/create`, {
       method: 'POST',

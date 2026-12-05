@@ -493,6 +493,7 @@ async function runStep6AuditSuite() {
     const goldQuotaAfterExpiry = await getUserDownloadQuota(goldUser._id);
 
     await runSubscriptionReconciliation({
+      subscriptionIds: [subGoldId, subSilverId, subBronzeId],
       razorpayClient: {
         subscriptions: {
           fetch: async (id) => {
