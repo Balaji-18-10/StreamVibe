@@ -231,17 +231,14 @@ const userSubscriptionSchema = new mongoose.Schema(
 );
 
 // Reject placeholder plan IDs during subscription creation / saving
-userSubscriptionSchema.pre('save', function (next) {
+userSubscriptionSchema.pre('save', async function () {
   if (this.paymentProvider === 'razorpay' && this.razorpayPlanId) {
     if (isPlaceholderPlanId(this.razorpayPlanId)) {
-      return next(
-        new Error(
-          `Subscription creation rejected: Plan ID '${this.razorpayPlanId}' is a placeholder or unverified test ID. Genuine Razorpay Plan ID required.`
-        )
+      throw new Error(
+        `Subscription creation rejected: Plan ID '${this.razorpayPlanId}' is a placeholder or unverified test ID. Genuine Razorpay Plan ID required.`
       );
     }
   }
-  next();
 });
 
 // Compound indexes for performant lookups and provider reference integrity

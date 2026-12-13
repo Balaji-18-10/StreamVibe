@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { ChevronUp, ChevronDown, Compass, Flame, Loader2, Sparkles } from 'lucide-react';
 import ShortCard from '../components/shorts/ShortCard.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
@@ -9,7 +9,6 @@ import { useAudioStore } from '../store/audioStore.js';
 
 export default function Shorts() {
   const { videoId } = useParams();
-  const navigate = useNavigate();
 
   const { isMuted, toggleMute, volume, setVolume } = useAudioStore();
 
@@ -203,32 +202,32 @@ export default function Shorts() {
   if (isLoading) {
     return (
       <div className="w-full h-full flex items-center justify-center p-4">
-        <div className="relative w-full max-w-[420px] h-[calc(100dvh-5.5rem)] max-h-[820px] aspect-[9/16] bg-[#17171D] rounded-3xl overflow-hidden border border-white/5 animate-pulse flex flex-col justify-between p-6">
+        <div className="relative w-full max-w-[420px] h-[calc(100dvh-5.5rem)] max-h-[820px] aspect-[9/16] bg-sv-card rounded-3xl overflow-hidden border border-sv-border animate-pulse flex flex-col justify-between p-6">
           <div className="flex justify-between items-center">
-            <div className="w-10 h-10 rounded-full bg-white/10" />
-            <div className="w-20 h-6 rounded-full bg-white/10" />
+            <div className="w-10 h-10 rounded-full bg-sv-skeleton" />
+            <div className="w-20 h-6 rounded-full bg-sv-skeleton" />
           </div>
 
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/10" />
+              <div className="w-10 h-10 rounded-full bg-sv-skeleton" />
               <div className="flex flex-col gap-1.5 flex-1">
-                <div className="w-28 h-3.5 rounded bg-white/10" />
-                <div className="w-16 h-3 rounded bg-white/5" />
+                <div className="w-28 h-3.5 rounded bg-sv-skeleton" />
+                <div className="w-16 h-3 rounded bg-sv-skeleton" />
               </div>
-              <div className="w-20 h-7 rounded-full bg-white/10" />
+              <div className="w-20 h-7 rounded-full bg-sv-skeleton" />
             </div>
-            <div className="w-3/4 h-4 rounded bg-white/10" />
-            <div className="w-1/2 h-3 rounded bg-white/5" />
-            <div className="w-full h-1 rounded-full bg-white/10 mt-2" />
+            <div className="w-3/4 h-4 rounded bg-sv-skeleton" />
+            <div className="w-1/2 h-3 rounded bg-sv-skeleton" />
+            <div className="w-full h-1 rounded-full bg-sv-skeleton mt-2" />
           </div>
 
           {/* Floating Right Actions Skeleton */}
           <div className="absolute right-4 bottom-16 flex flex-col gap-5 items-center">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
-                <div className="w-11 h-11 rounded-full bg-white/10" />
-                <div className="w-6 h-2.5 rounded bg-white/5" />
+                <div className="w-11 h-11 rounded-full bg-sv-skeleton" />
+                <div className="w-6 h-2.5 rounded bg-sv-skeleton" />
               </div>
             ))}
           </div>
@@ -257,8 +256,8 @@ export default function Shorts() {
         <div className="w-20 h-20 rounded-3xl bg-[#FF3038]/10 border border-[#FF3038]/20 flex items-center justify-center text-[#FF3038] mb-6 shadow-xl shadow-[#FF3038]/5">
           <Flame className="w-10 h-10 stroke-[1.75]" />
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">No Shorts Available</h2>
-        <p className="text-sm text-zinc-400 mb-8 leading-relaxed">
+        <h2 className="text-xl sm:text-2xl font-bold text-sv-text mb-2">No Shorts Available</h2>
+        <p className="text-sm text-sv-text-muted mb-8 leading-relaxed">
           Be the first creator to upload a vertical short, or explore standard videos on Home.
         </p>
         <div className="flex gap-3">
@@ -316,7 +315,7 @@ export default function Shorts() {
           type="button"
           onClick={() => scrollToIndex(activeIndex - 1)}
           disabled={activeIndex <= 0}
-          className="w-12 h-12 rounded-full bg-[#17171D]/90 hover:bg-[#23232C] border border-white/10 text-white flex items-center justify-center transition-all disabled:opacity-25 disabled:cursor-not-allowed shadow-xl hover:scale-105 active:scale-95"
+          className="w-12 h-12 rounded-full bg-sv-elevated/95 hover:bg-sv-card-hover border border-sv-border text-sv-text flex items-center justify-center transition-all disabled:opacity-25 disabled:cursor-not-allowed shadow-xl hover:scale-105 active:scale-95"
           title="Previous Short (Up Arrow / K)"
         >
           <ChevronUp className="w-6 h-6" />
@@ -326,7 +325,7 @@ export default function Shorts() {
           type="button"
           onClick={() => scrollToIndex(activeIndex + 1)}
           disabled={activeIndex >= shorts.length - 1}
-          className="w-12 h-12 rounded-full bg-[#17171D]/90 hover:bg-[#23232C] border border-white/10 text-white flex items-center justify-center transition-all disabled:opacity-25 disabled:cursor-not-allowed shadow-xl hover:scale-105 active:scale-95"
+          className="w-12 h-12 rounded-full bg-sv-elevated/95 hover:bg-sv-card-hover border border-sv-border text-sv-text flex items-center justify-center transition-all disabled:opacity-25 disabled:cursor-not-allowed shadow-xl hover:scale-105 active:scale-95"
           title="Next Short (Down Arrow / J)"
         >
           <ChevronDown className="w-6 h-6" />

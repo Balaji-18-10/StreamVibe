@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -9,6 +9,7 @@ import { useUIStore } from '../../store/uiStore.js';
 export default function MainLayout() {
   const location = useLocation();
   const { sidebarCollapsed, collapseSidebar, setSidebarOpen } = useUIStore();
+  const prevWidthRef = useRef(typeof window !== 'undefined' ? window.innerWidth : 1280);
 
   // Watch and Shorts pages have a collapsed sidebar by default
   const isWatchPage = location.pathname.startsWith('/watch/');
@@ -16,17 +17,23 @@ export default function MainLayout() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 1280 || isWatchPage || isShortsPage) {
+      const width = window.innerWidth;
+      if (width < 1280 || isWatchPage || isShortsPage) {
         collapseSidebar(true);
       } else {
         collapseSidebar(false);
       }
+
+      if (prevWidthRef.current >= 1024 && width < 1024) {
+        setSidebarOpen(false);
+      }
+      prevWidthRef.current = width;
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [collapseSidebar, isWatchPage, isShortsPage]);
+  }, [collapseSidebar, setSidebarOpen, isWatchPage, isShortsPage]);
 
   // Reset scroll position on route change
   useEffect(() => {
@@ -34,7 +41,7 @@ export default function MainLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white flex flex-col font-sans selection:bg-[#FF3038]/30">
+    <div className="min-h-screen bg-sv-bg text-sv-text flex flex-col font-sans selection:bg-[#FF3038]/30">
       {/* ─── Top Navbar ────────────────────────────────────────── */}
       <Navbar />
 

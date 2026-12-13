@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Flame, Film, Sparkles, RefreshCw, ChevronRight } from 'lucide-react';
+import { Flame, Film } from 'lucide-react';
 import VideoCard from '../components/video/VideoCard.jsx';
 import VideoCardSkeleton from '../components/ui/VideoCardSkeleton.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
@@ -132,7 +132,7 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-8 w-full">
       {/* ─── Category Filter Pills Bar ─────────────────────────────── */}
-      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-[#0B0B0F]/95 backdrop-blur-md border-b border-white/5 flex items-center gap-2 overflow-x-auto hide-scrollbar select-none">
+      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-sv-bg/95 backdrop-blur-md border-b border-sv-border/60 flex items-center gap-2 overflow-x-auto hide-scrollbar select-none">
         {BACKEND_CATEGORIES.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
@@ -143,7 +143,7 @@ export default function Home() {
               className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 isSelected
                   ? 'bg-[#FF3038] text-white shadow-md shadow-[#FF3038]/30 scale-[1.02]'
-                  : 'bg-[#17171D] text-[#A1A1AA] hover:text-white hover:bg-[#202027] border border-[#23232C]'
+                  : 'bg-sv-card text-sv-text-muted hover:text-sv-text hover:bg-sv-card-hover border border-sv-border'
               }`}
             >
               {cat}
@@ -161,7 +161,7 @@ export default function Home() {
                 <Flame className="w-4 h-4 fill-[#FF3038]" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-sv-text tracking-tight flex items-center gap-2">
                   Trending Now
                   <Badge variant="accent">Top Weekly</Badge>
                 </h2>
@@ -181,7 +181,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="w-full border-b border-white/5 pt-2" />
+          <div className="w-full border-b border-sv-border/60 pt-2" />
         </section>
       )}
 
@@ -189,10 +189,10 @@ export default function Home() {
       <section className="flex flex-col gap-4">
         {selectedCategory !== 'All' && (
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+            <h2 className="text-lg font-bold text-sv-text flex items-center gap-2">
               <span>{selectedCategory} Videos</span>
               {pagination.total > 0 && (
-                <span className="text-xs text-[#A1A1AA] font-normal">
+                <span className="text-xs text-sv-text-muted font-normal">
                   ({pagination.total} total)
                 </span>
               )}
@@ -249,7 +249,7 @@ export default function Home() {
                   size="md"
                   onClick={handleLoadMore}
                   isLoading={isLoadingMore}
-                  className="px-8 border-[#23232C] hover:border-[#FF3038]/50"
+                  className="px-8 border-sv-border hover:border-[#FF3038]/50"
                 >
                   {isLoadingMore ? 'Loading More...' : 'Load More Videos'}
                 </Button>

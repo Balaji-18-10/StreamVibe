@@ -6,13 +6,13 @@ const variants = {
   primary:
     'bg-[#FF3038] hover:bg-[#E0222A] text-white font-semibold shadow-lg shadow-[#FF3038]/20 active:scale-[0.98]',
   secondary:
-    'bg-[#17171D] hover:bg-[#202027] text-white font-medium border border-[#23232C] active:scale-[0.98]',
+    'bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text font-medium border border-sv-border active:scale-[0.98]',
   outline:
-    'border border-[#23232C] hover:border-[#33333F] text-zinc-300 hover:text-white hover:bg-white/5 active:scale-[0.98]',
+    'border border-sv-border hover:border-sv-border-hover text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle active:scale-[0.98]',
   ghost:
-    'text-zinc-400 hover:text-white hover:bg-white/10 active:scale-[0.98]',
+    'text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle active:scale-[0.98]',
   icon:
-    'p-2.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 active:scale-95 transition-transform',
+    'p-2.5 rounded-full text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle active:scale-95 transition-transform',
   danger:
     'bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg shadow-red-600/20 active:scale-[0.98]',
 };

@@ -1,16 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Play, Mail, Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAuthStore } from '../../store/authStore.js';
 import Button from '../../components/ui/Button.jsx';
 import GoogleLoginButton from '../../components/auth/GoogleLoginButton.jsx';
+import OtpVerificationModal from '../../components/auth/OtpVerificationModal.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
 
-  const { login, googleLogin, isLoading, error, clearError, isAuthenticated } = useAuthStore();
+  const {
+    login,
+    googleLogin,
+    verifyOtpChallenge,
+    resendOtpChallenge,
+    clearPendingOtpChallenge,
+    pendingOtpChallenge,
+    otpVerifying,
+    otpResending,
+    otpError,
+    isLoading,
+    error,
+    clearError,
+    isAuthenticated,
+  } = useAuthStore();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -25,7 +41,8 @@ export default function Login() {
       setIdentifier(saved);
     }
     clearError();
-  }, [clearError]);
+    return () => clearPendingOtpChallenge();
+  }, [clearError, clearPendingOtpChallenge]);
 
   // If already authenticated, redirect
   useEffect(() => {
@@ -59,17 +76,20 @@ export default function Login() {
     const res = await login({
       identifier: cleanIdentifier,
       password,
+      rememberMe,
     });
 
     if (res.success) {
       navigate(redirectPath, { replace: true });
+    } else if (res.otpRequired) {
+      toast.success(res.message || 'Verification code sent to your email.');
     }
   };
 
   const displayError = validationError || error;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
+    <div className="min-h-screen bg-sv-bg flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
       {/* Background radial gradient glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#FF3038]/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -83,23 +103,23 @@ export default function Login() {
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#FF3038] to-[#FF6B6B] flex items-center justify-center shadow-lg shadow-[#FF3038]/30">
               <Play className="w-5 h-5 text-white fill-white ml-0.5" />
             </div>
-            <span className="text-2xl font-black tracking-tight text-white">
+            <span className="text-2xl font-black tracking-tight text-sv-text">
               Stream<span className="text-[#FF3038]">Vibe</span>
             </span>
           </Link>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Welcome back</h1>
-          <p className="text-sm text-zinc-400 mt-1.5">
+          <h1 className="text-2xl font-bold text-sv-text tracking-tight">Welcome back</h1>
+          <p className="text-sm text-sv-text-muted mt-1.5">
             Sign in to continue to your personal feed, studio, and subscriptions
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-[#17171D] border border-[#23232C] rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-sm">
+        <div className="bg-sv-card border border-sv-border rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/10 dark:shadow-black/80 backdrop-blur-sm">
           {/* Error Banner */}
           {displayError && (
             <div className="mb-6 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-start gap-3 animate-fade-in">
-              <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-red-300 leading-relaxed font-medium">{displayError}</p>
+              <AlertCircle className="w-5 h-5 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-red-700 dark:text-red-300 leading-relaxed font-medium">{displayError}</p>
             </div>
           )}
 
@@ -112,6 +132,8 @@ export default function Login() {
               const res = await googleLogin(credential);
               if (res.success) {
                 navigate(redirectPath, { replace: true });
+              } else if (res.otpRequired) {
+                toast.success(res.message || 'Verification code sent to your email.');
               }
             }}
             onError={(err) => {
@@ -122,10 +144,10 @@ export default function Login() {
           {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#23232C]" />
+              <div className="w-full border-t border-sv-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[#17171D] px-3 text-zinc-500 font-semibold tracking-wider">
+              <span className="bg-sv-card px-3 text-sv-text-subtle font-semibold tracking-wider">
                 Or continue with email
               </span>
             </div>
@@ -136,12 +158,12 @@ export default function Login() {
             <div className="space-y-1.5">
               <label
                 htmlFor="identifier"
-                className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider"
               >
                 Email or Username
               </label>
               <div className="relative flex items-center">
-                <div className="absolute left-3.5 text-zinc-400 pointer-events-none">
+                <div className="absolute left-3.5 text-sv-text-muted pointer-events-none">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -154,7 +176,7 @@ export default function Login() {
                     setIdentifier(e.target.value);
                     if (validationError) setValidationError('');
                   }}
-                  className="w-full bg-[#0E0E12] border border-[#23232C] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-white placeholder-zinc-500 text-sm rounded-xl pl-10 pr-4 py-3 transition-colors outline-none"
+                  className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-sv-text placeholder-sv-text-subtle text-sm rounded-xl pl-10 pr-4 py-3 transition-colors outline-none"
                   disabled={isLoading}
                 />
               </div>
@@ -165,7 +187,7 @@ export default function Login() {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="password"
-                  className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                  className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider"
                 >
                   Password
                 </label>
@@ -177,7 +199,7 @@ export default function Login() {
                 </Link>
               </div>
               <div className="relative flex items-center">
-                <div className="absolute left-3.5 text-zinc-400 pointer-events-none">
+                <div className="absolute left-3.5 text-sv-text-muted pointer-events-none">
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
@@ -190,14 +212,14 @@ export default function Login() {
                     setPassword(e.target.value);
                     if (validationError) setValidationError('');
                   }}
-                  className="w-full bg-[#0E0E12] border border-[#23232C] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-white placeholder-zinc-500 text-sm rounded-xl pl-10 pr-11 py-3 transition-colors outline-none"
+                  className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-sv-text placeholder-sv-text-subtle text-sm rounded-xl pl-10 pr-11 py-3 transition-colors outline-none"
                   disabled={isLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   tabIndex={-1}
-                  className="absolute right-3 p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                  className="absolute right-3 p-1 rounded-lg text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -212,9 +234,9 @@ export default function Login() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded bg-[#0E0E12] border-[#23232C] text-[#FF3038] focus:ring-0 focus:ring-offset-0 focus:outline-none accent-[#FF3038] cursor-pointer"
+                  className="w-4 h-4 rounded bg-sv-input border-sv-border text-[#FF3038] focus:ring-0 focus:ring-offset-0 focus:outline-none accent-[#FF3038] cursor-pointer"
                 />
-                <span className="text-xs text-zinc-400 group-hover:text-zinc-300 transition-colors">
+                <span className="text-xs text-sv-text-muted group-hover:text-sv-text transition-colors">
                   Remember my identifier
                 </span>
               </label>
@@ -237,12 +259,12 @@ export default function Login() {
           </form>
 
           {/* Footer link to Register */}
-          <div className="mt-6 pt-5 border-t border-white/5 text-center">
-            <p className="text-xs text-zinc-400">
+          <div className="mt-6 pt-5 border-t border-sv-border/60 text-center">
+            <p className="text-xs text-sv-text-muted">
               Don&apos;t have an account?{' '}
               <Link
                 to={redirectPath !== '/' ? `/register?redirect=${encodeURIComponent(redirectPath)}` : '/register'}
-                className="text-white hover:text-[#FF3038] font-semibold transition-colors underline-offset-4 hover:underline"
+                className="text-sv-text hover:text-[#FF3038] font-semibold transition-colors underline-offset-4 hover:underline"
               >
                 Create one now
               </Link>
@@ -254,12 +276,28 @@ export default function Login() {
         <div className="text-center mt-6">
           <Link
             to="/"
-            className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors font-medium"
+            className="text-xs text-sv-text-subtle hover:text-sv-text-secondary transition-colors font-medium"
           >
             ← Return to StreamVibe Home
           </Link>
         </div>
       </div>
+
+      <OtpVerificationModal
+        challenge={pendingOtpChallenge}
+        isVerifying={otpVerifying}
+        isResending={otpResending}
+        errorMessage={otpError}
+        onVerify={async ({ otp, trustDevice }) => {
+          const res = await verifyOtpChallenge({ otp, trustDevice });
+          if (res.success) {
+            toast.success(res.message || 'Verified and signed in securely.');
+            navigate(redirectPath, { replace: true });
+          }
+        }}
+        onResend={resendOtpChallenge}
+        onCancel={clearPendingOtpChallenge}
+      />
     </div>
   );
 }

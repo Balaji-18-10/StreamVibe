@@ -268,7 +268,7 @@ export async function getOrCreateDailyQuota(userId, date = new Date()) {
         resetAt,
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
 
   // Synchronize quota if user's subscription tier changed today or limits updated
@@ -390,7 +390,7 @@ export async function atomicReserveQuota(userId, date = new Date()) {
     {
       $inc: { reservedCount: 1, remainingCount: -1 },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updated) {
@@ -427,7 +427,7 @@ export async function atomicReleaseReservation(userId, date = new Date()) {
     {
       $inc: { reservedCount: -1, remainingCount: 1 },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   return { success: true, quota: updated || quota };
@@ -465,7 +465,7 @@ export async function atomicRecordDownloadCompletion(userId, date = new Date()) 
         reservedCount: quota.reservedCount > 0 ? -1 : 0,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   return { success: true, quota: updated };

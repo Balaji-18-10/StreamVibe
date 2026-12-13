@@ -4,9 +4,25 @@ import Video from '../models/Video.model.js';
 import Playlist from '../models/Playlist.model.js';
 import Subscription from '../models/Subscription.model.js';
 import Notification from '../models/Notification.model.js';
+import UserSession from '../models/UserSession.model.js';
+import TrustedDevice from '../models/TrustedDevice.model.js';
+import OtpChallenge from '../models/OtpChallenge.model.js';
 import { asyncHandler, sendSuccess, getPagination, buildPaginationMeta } from '../utils/apiHelpers.js';
 import { uploadToCloudinary, deleteFromCloudinary } from '../config/cloudinary.js';
 import { isValidLanguageCode } from '../utils/commentHelpers.js';
+import { revokeAllUserSessions } from '../services/session.service.js';
+import {
+  getTrustedDeviceCookieName,
+  getTrustedDeviceCookieOptions,
+  initiateAccountDeletionOtp,
+  verifyAccountDeletionOtp,
+} from '../services/loginSecurity.service.js';
+import { OAuth2Client } from 'google-auth-library';
+import { getGoogleClientId } from '../config/env.js';
+import {
+  resolveTheme,
+  VALID_THEME_PREFERENCES,
+} from '../services/themePolicy.service.js';
 
 // GET /api/v1/users/:username
 export const getChannel = asyncHandler(async (req, res) => {
@@ -17,10 +33,24 @@ export const getChannel = asyncHandler(async (req, res) => {
 
 // PATCH /api/v1/users/me/profile
 export const updateProfile = asyncHandler(async (req, res) => {
-  const { displayName, username, email, bio, links, preferredLanguage } = req.body;
+  const { displayName, username, email, bio, links, preferredLanguage, themePreference } = req.body;
   const user = await User.findById(req.user._id);
   if (!user) {
     return res.status(404).json({ success: false, message: 'User not found.' });
+  }
+
+  if (themePreference !== undefined) {
+    const cleanThemePref = String(themePreference).trim().toLowerCase();
+    if (!VALID_THEME_PREFERENCES.includes(cleanThemePref)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid theme preference. Allowed values: auto, light, dark.',
+      });
+    }
+    user.themePreference = cleanThemePref;
+    user.activeTheme = resolveTheme({ themePreference: cleanThemePref }).activeTheme;
+  } else if ((user.themePreference || 'auto') === 'auto') {
+    user.activeTheme = resolveTheme({ themePreference: 'auto' }).activeTheme;
   }
 
   if (preferredLanguage !== undefined) {
@@ -91,16 +121,111 @@ export const updateProfile = asyncHandler(async (req, res) => {
   return sendSuccess(res, { user: user.toPublicProfile() }, 'Profile updated');
 });
 
+// POST /api/v1/users/me/delete-otp
+export const requestDeleteAccountOtp = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'User not found.' });
+  }
+
+  const challenge = await initiateAccountDeletionOtp({ user, req });
+  return sendSuccess(
+    res,
+    challenge,
+    'Verification code sent to your email to confirm account deletion.'
+  );
+});
+
 // DELETE /api/v1/users/me
 export const deleteAccount = asyncHandler(async (req, res) => {
-  const { password } = req.body || {};
+  const { password, idToken, credential, challengeToken, otp } = req.body || {};
   const user = await User.findById(req.user._id).select('+password');
   if (!user) {
     return res.status(404).json({ success: false, message: 'User not found.' });
   }
 
-  if (password && !(await user.comparePassword(password))) {
-    return res.status(401).json({ success: false, message: 'Incorrect password. Account deletion aborted.' });
+  const hasPassword = typeof password === 'string' && password.length > 0;
+  const rawGoogleToken = typeof (idToken || credential) === 'string' ? (idToken || credential).trim() : '';
+  const isGoogleOnly = user.hasLocalPassword === false && Boolean(user.googleId);
+
+  let verified = false;
+
+  if (!user.googleId) {
+    // Password-based account: require non-empty valid current password
+    if (!hasPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password is required to delete your account.',
+      });
+    }
+    if (!(await user.comparePassword(password))) {
+      return res.status(401).json({
+        success: false,
+        message: 'Incorrect password. Account deletion aborted.',
+      });
+    }
+    verified = true;
+  } else {
+    // Google-only or Google-linked account: require password (when local password exists),
+    // fresh Google re-authentication ID token, or scoped Email OTP verification
+    if (!isGoogleOnly && hasPassword) {
+      if (!(await user.comparePassword(password))) {
+        return res.status(401).json({
+          success: false,
+          message: 'Incorrect password. Account deletion aborted.',
+        });
+      }
+      verified = true;
+    } else if (rawGoogleToken) {
+      const googleClientId = getGoogleClientId();
+      if (!googleClientId) {
+        return res.status(503).json({
+          success: false,
+          message: 'Google re-verification is unavailable on the server. Use Email OTP confirmation instead.',
+        });
+      }
+      let payload;
+      try {
+        const client = new OAuth2Client(googleClientId);
+        const ticket = await client.verifyIdToken({
+          idToken: rawGoogleToken,
+          audience: googleClientId,
+        });
+        payload = ticket.getPayload();
+      } catch {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid or expired Google verification token. Account deletion aborted.',
+        });
+      }
+
+      const tokenAgeSeconds = payload?.iat ? Math.floor(Date.now() / 1000) - payload.iat : Infinity;
+      if (
+        !payload ||
+        payload.sub !== user.googleId ||
+        payload.email?.toLowerCase() !== user.email ||
+        payload.email_verified === false ||
+        tokenAgeSeconds > 300
+      ) {
+        return res.status(401).json({
+          success: false,
+          message: 'Google verification does not match this account or has expired.',
+        });
+      }
+      verified = true;
+    } else if (challengeToken && otp) {
+      await verifyAccountDeletionOtp({ user, challengeToken, otp, req });
+      verified = true;
+    }
+
+    if (!verified) {
+      return res.status(400).json({
+        success: false,
+        message: isGoogleOnly
+          ? 'Verification required: confirm via Email OTP or fresh Google Sign-In before deleting your account.'
+          : 'Re-verification is required before deleting your account.',
+      });
+    }
   }
 
   // Delete user's playlists
@@ -117,8 +242,24 @@ export const deleteAccount = asyncHandler(async (req, res) => {
     try { await deleteFromCloudinary(user.banner.publicId); } catch {}
   }
 
+  // Revoke active sessions + disconnect live Socket.IO connections and delete auth/security records
+  await revokeAllUserSessions(user._id).catch(() => {});
+  await Promise.allSettled([
+    UserSession.deleteMany({ userId: user._id }),
+    TrustedDevice.deleteMany({ userId: user._id }),
+    OtpChallenge.deleteMany({ userId: user._id }),
+  ]);
+
   await user.deleteOne();
-  res.clearCookie('refreshToken');
+
+  const isProd = process.env.NODE_ENV === 'production';
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
+  });
+  res.clearCookie(getTrustedDeviceCookieName(), getTrustedDeviceCookieOptions(null));
   return sendSuccess(res, {}, 'Account permanently deleted');
 });
 

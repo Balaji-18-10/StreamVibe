@@ -1,7 +1,12 @@
 import { Server } from 'socket.io';
 import mongoose from 'mongoose';
 import logger from '../utils/logger.js';
-import { verifyAccessToken } from '../utils/jwt.js';
+import { isOriginAllowed } from './env.js';
+import {
+  validateAccessJwtAndSession,
+  isSessionStillActive,
+  registerSocketRevocationNotifier,
+} from '../services/session.service.js';
 import ChatMessage from '../models/ChatMessage.model.js';
 import Video from '../models/Video.model.js';
 
@@ -58,13 +63,117 @@ export const getOnlineUserCount = () => {
 };
 
 /**
+ * Disconnects all active Socket.IO connections bound to a revoked session `sid`.
+ *
+ * @param {string} sid
+ */
+export const disconnectSocketsBySession = async (sid) => {
+  if (!io || !sid) return;
+  try {
+    const room = `session:${sid}`;
+    io.to(room).emit('session:revoked', {
+      sid,
+      message: 'Your session has been revoked. Please log in again.',
+    });
+    const sockets = await io.in(room).fetchSockets();
+    for (const sock of sockets) {
+      sock.disconnect(true);
+    }
+  } catch (err) {
+    logger.warn(`Failed disconnecting sockets for session ${sid}: ${err.message}`);
+  }
+};
+
+/**
+ * Disconnects all active Socket.IO connections for a user (optionally keeping `exceptSid`).
+ *
+ * @param {string} userId
+ * @param {{ exceptSid?: string | null }} [options={}]
+ */
+export const disconnectSocketsByUser = async (userId, options = {}) => {
+  if (!io || !userId) return;
+  try {
+    const sockets = await io.in(`user:${userId}`).fetchSockets();
+    for (const sock of sockets) {
+      if (options.exceptSid && sock.sessionId === options.exceptSid) {
+        continue;
+      }
+      sock.emit('session:revoked', {
+        sid: sock.sessionId || null,
+        message: 'Your session has been revoked. Please log in again.',
+      });
+      sock.disconnect(true);
+    }
+  } catch (err) {
+    logger.warn(`Failed disconnecting sockets for user ${userId}: ${err.message}`);
+  }
+};
+
+/**
+ * Re-validates an already-connected socket's session against MongoDB before executing
+ * authenticated socket actions, rejecting and disconnecting if revoked or expired.
+ */
+async function ensureActiveSocketSession(socket, errorEvent, callback) {
+  const uid = socket.user?._id?.toString();
+  if (!uid) return false;
+  const active = await isSessionStillActive(uid, socket.sessionId, socket.tokenIat);
+  if (active) return true;
+
+  socket.emit(errorEvent, {
+    message: 'Your session is expired or has been revoked. Please log in again.',
+    code: 'SESSION_REVOKED',
+  });
+  if (typeof callback === 'function') {
+    callback({ success: false, message: 'Session is expired or has been revoked', code: 'SESSION_REVOKED' });
+  }
+  socket.disconnect(true);
+  return false;
+}
+
+/**
+ * Extracts raw JWT token from Socket.IO handshake while rejecting DownloadToken schemes.
+ */
+function extractSocketToken(socket) {
+  const authHeader = socket.handshake.headers?.authorization;
+  if (typeof authHeader === 'string' && authHeader.trim()) {
+    const trimmed = authHeader.trim();
+    if (trimmed.startsWith('DownloadToken ')) {
+      return { token: null, rejectedDownloadScheme: true };
+    }
+    if (trimmed.startsWith('Bearer ')) {
+      const candidate = trimmed.slice(7).trim();
+      if (candidate.startsWith('dl_sec_')) {
+        return { token: null, rejectedDownloadScheme: true };
+      }
+      return { token: candidate || null, rejectedDownloadScheme: false };
+    }
+  }
+
+  const raw = socket.handshake.auth?.token || socket.handshake.query?.token;
+  if (typeof raw === 'string' && raw.trim()) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('dl_sec_')) {
+      return { token: null, rejectedDownloadScheme: true };
+    }
+    return { token: trimmed, rejectedDownloadScheme: false };
+  }
+
+  return { token: null, rejectedDownloadScheme: false };
+}
+
+/**
  * Initialize Socket.IO server and attach to HTTP server.
  * Handles authentication, real-time notifications, live chat, presence, and room management.
  */
 export const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: (origin, callback) => {
+        if (isOriginAllowed(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`Socket.IO CORS Error: Origin ${origin} is not allowed`));
+      },
       credentials: true,
       methods: ['GET', 'POST'],
     },
@@ -72,23 +181,38 @@ export const initSocket = (httpServer) => {
     pingInterval: 25000,
   });
 
+  registerSocketRevocationNotifier({
+    disconnectSession: disconnectSocketsBySession,
+    disconnectUser: disconnectSocketsByUser,
+  });
+
   // ─── 1. Authentication Middleware ───────────────────────
-  io.use((socket, next) => {
-    // Extract token safely from auth, headers, or query
-    const token =
-      socket.handshake.auth?.token ||
-      socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, '') ||
-      socket.handshake.query?.token;
+  io.use(async (socket, next) => {
+    const { token, rejectedDownloadScheme } = extractSocketToken(socket);
+
+    if (rejectedDownloadScheme) {
+      logger.warn(`Socket auth rejected for ${socket.id}: Download token rejected`);
+      return next(new Error('Authentication error: Download tokens cannot be used for socket authentication'));
+    }
 
     if (!token) {
       // Allow unauthenticated guest connections (read-only live chat viewing)
       socket.user = null;
+      socket.sessionId = null;
+      socket.tokenIat = null;
       return next();
     }
 
     try {
-      const decoded = verifyAccessToken(token);
-      socket.user = decoded;
+      const authResult = await validateAccessJwtAndSession(token);
+      if (authResult.errorStatus) {
+        logger.warn(`Socket auth rejected for ${socket.id}: ${authResult.errorMessage}`);
+        return next(new Error(`Authentication error: ${authResult.errorMessage}`));
+      }
+
+      socket.user = authResult.user;
+      socket.sessionId = authResult.session?.sid || null;
+      socket.tokenIat = authResult.decoded?.iat ?? null;
       return next();
     } catch {
       // Reject invalid or expired tokens without logging credentials
@@ -122,6 +246,13 @@ export const initSocket = (httpServer) => {
       socket.join(personalRoom);
       socket.joinedRooms.add(personalRoom);
 
+      // Join per-session room for targeted revocation disconnect
+      if (socket.sessionId) {
+        const sessionRoom = `session:${socket.sessionId}`;
+        socket.join(sessionRoom);
+        socket.joinedRooms.add(sessionRoom);
+      }
+
       // Broadcast online presence when user establishes first connection
       if (isFirstConnection) {
         io.emit('user:status', { userId, isOnline: true });
@@ -130,11 +261,18 @@ export const initSocket = (httpServer) => {
     }
 
     // ─── 3. Room Management & Private Room Protection ───────
-    socket.on('room:join', ({ room }, callback) => {
+    socket.on('room:join', async ({ room }, callback) => {
       try {
         if (!room || typeof room !== 'string') {
           socket.emit('error', { message: 'Invalid room identifier.' });
           if (typeof callback === 'function') callback({ success: false, message: 'Invalid room identifier' });
+          return;
+        }
+
+        // Prevent clients from arbitrarily joining internal session rooms
+        if (room.startsWith('session:')) {
+          socket.emit('error', { message: 'Unauthorized: Cannot join internal session rooms.' });
+          if (typeof callback === 'function') callback({ success: false, message: 'Unauthorized room access' });
           return;
         }
 
@@ -144,6 +282,9 @@ export const initSocket = (httpServer) => {
           if (!userId || userId !== targetUserId) {
             socket.emit('error', { message: 'Unauthorized: Cannot join another user\'s private notification room.' });
             if (typeof callback === 'function') callback({ success: false, message: 'Unauthorized room access' });
+            return;
+          }
+          if (!(await ensureActiveSocketSession(socket, 'error', callback))) {
             return;
           }
         }
@@ -281,6 +422,10 @@ export const initSocket = (httpServer) => {
           return;
         }
 
+        if (!(await ensureActiveSocketSession(socket, 'chat:error', callback))) {
+          return;
+        }
+
         const { videoId, message } = data || {};
 
         if (!videoId || !mongoose.Types.ObjectId.isValid(videoId)) {
@@ -395,6 +540,10 @@ export const initSocket = (httpServer) => {
           return;
         }
 
+        if (!(await ensureActiveSocketSession(socket, 'chat:error', callback))) {
+          return;
+        }
+
         if (!videoId || !messageId) {
           socket.emit('chat:error', { message: 'Video ID and Message ID are required.' });
           if (typeof callback === 'function') callback({ success: false, message: 'Video ID and Message ID are required' });
@@ -436,6 +585,10 @@ export const initSocket = (httpServer) => {
         if (!socket.user || !userId) {
           socket.emit('chat:error', { message: 'Authentication required to timeout users.' });
           if (typeof callback === 'function') callback({ success: false, message: 'Authentication required' });
+          return;
+        }
+
+        if (!(await ensureActiveSocketSession(socket, 'chat:error', callback))) {
           return;
         }
 

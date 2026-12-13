@@ -27,7 +27,7 @@ export const toggleSubscription = asyncHandler(async (req, res) => {
     const updatedChannel = await User.findByIdAndUpdate(
       channelId,
       { $inc: { subscriberCount: -1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     return sendSuccess(res, {
@@ -45,7 +45,7 @@ export const toggleSubscription = asyncHandler(async (req, res) => {
     const updatedChannel = await User.findByIdAndUpdate(
       channelId,
       { $inc: { subscriberCount: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     // Notify channel creator

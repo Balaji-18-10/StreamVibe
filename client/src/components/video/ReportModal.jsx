@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Flag, X, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
+import { Flag, X, AlertTriangle, CheckCircle } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { reportService } from '../../services/index.js';
 
@@ -67,13 +67,13 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
       <div
-        className="w-full max-w-md bg-[#17171D] border border-[#23232C] rounded-2xl p-6 shadow-2xl relative"
+        className="w-full max-w-md bg-sv-elevated border border-sv-border rounded-2xl p-6 shadow-2xl relative"
         role="dialog"
         aria-modal="true"
         aria-labelledby="report-modal-title"
@@ -83,7 +83,7 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
           type="button"
           onClick={onClose}
           disabled={isSubmitting}
-          className="absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+          className="absolute top-4 right-4 p-1.5 rounded-full text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
           aria-label="Close dialog"
         >
           <X className="w-5 h-5" />
@@ -94,8 +94,8 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
             <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500">
               <CheckCircle className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-bold text-white">Report Submitted</h3>
-            <p className="text-xs text-zinc-400 max-w-xs">
+            <h3 className="text-lg font-bold text-sv-text">Report Submitted</h3>
+            <p className="text-xs text-sv-text-muted max-w-xs">
               Thank you for helping keep StreamVibe safe. Our moderation team will review this report.
             </p>
           </div>
@@ -106,11 +106,11 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
                 <Flag className="w-5 h-5" />
               </div>
               <div>
-                <h3 id="report-modal-title" className="text-base font-bold text-white">
+                <h3 id="report-modal-title" className="text-base font-bold text-sv-text">
                   Report {entityType}
                 </h3>
                 {entityTitle && (
-                  <p className="text-xs text-zinc-400 truncate max-w-[280px]">
+                  <p className="text-xs text-sv-text-muted truncate max-w-[280px]">
                     {entityTitle}
                   </p>
                 )}
@@ -118,7 +118,7 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -134,7 +134,7 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
                     className={`flex items-start gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
                       isSelected
                         ? 'border-[#FF3038] bg-[#FF3038]/5'
-                        : 'border-[#23232C] hover:border-zinc-700 bg-white/[0.02]'
+                        : 'border-sv-border hover:border-sv-border-hover bg-sv-surface-secondary/60'
                     }`}
                   >
                     <input
@@ -146,8 +146,8 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
                       className="mt-0.5 accent-[#FF3038]"
                     />
                     <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-white">{r.label}</span>
-                      <span className="text-[11px] text-zinc-500">{r.desc}</span>
+                      <span className="text-xs font-semibold text-sv-text">{r.label}</span>
+                      <span className="text-[11px] text-sv-text-muted">{r.desc}</span>
                     </div>
                   </label>
                 );
@@ -156,7 +156,7 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
 
             {/* Description */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="report-desc" className="text-xs font-medium text-zinc-300">
+              <label htmlFor="report-desc" className="text-xs font-medium text-sv-text-secondary">
                 Additional details (optional)
               </label>
               <textarea
@@ -166,15 +166,15 @@ export default function ReportModal({ isOpen, onClose, entityType = 'Video', ent
                 maxLength={1000}
                 rows={3}
                 placeholder="Provide additional context to help our moderators review..."
-                className="w-full bg-[#0B0B0F] border border-[#23232C] rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF3038] resize-none"
+                className="w-full bg-sv-input border border-sv-border rounded-xl p-2.5 text-xs text-sv-text placeholder-sv-text-subtle focus:outline-none focus:border-[#FF3038] resize-none"
               />
-              <span className="text-[10px] text-zinc-500 text-right">
+              <span className="text-[10px] text-sv-text-subtle text-right">
                 {description.length}/1000
               </span>
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-white/5">
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-sv-border/60">
               <Button
                 type="button"
                 variant="ghost"

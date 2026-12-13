@@ -667,7 +667,7 @@ async function runPhase6TestSuite() {
     await DownloadQuota.findOneAndUpdate(
       { user: userBronze._id, quotaDate: testQuotaDate },
       { $inc: { reservedCount: 1 } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     const quotaBeforeConcurrent = await DownloadQuota.findOne({

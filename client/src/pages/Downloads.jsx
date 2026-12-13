@@ -9,7 +9,6 @@ import {
   FileVideo,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   ShieldCheck,
   CheckCircle2,
   Calendar,
@@ -17,10 +16,8 @@ import {
   Laptop,
   Smartphone,
   Trash2,
-  Shield,
 } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
-import EmptyState from '../components/ui/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import SubscriptionQuotaDashboard from '../components/downloads/SubscriptionQuotaDashboard.jsx';
 import DownloadCard from '../components/downloads/DownloadCard.jsx';
@@ -29,7 +26,7 @@ import { useAuthStore } from '../store/authStore.js';
 
 export default function Downloads() {
   const navigate = useNavigate();
-  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuthStore();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuthStore();
 
   // Authentication Guard
   useEffect(() => {
@@ -266,7 +263,7 @@ export default function Downloads() {
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       } else if (downloadRecord.video?.title) {
-        filename = `${downloadRecord.video.title.replace(/[^a-zA-Z0-9_\-\. ]/g, '').trim()}.mp4`;
+        filename = `${downloadRecord.video.title.replace(/[^a-zA-Z0-9_\-. ]/g, '').trim()}.mp4`;
       }
 
       let downloadedBytes = 0;
@@ -401,20 +398,20 @@ export default function Downloads() {
       {/* ─── Breadcrumb & Title ────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-sv-text tracking-tight flex items-center gap-3">
             <span>Downloads</span>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FF3038]/10 text-[#FF3038] border border-[#FF3038]/20">
               Offline Library
             </span>
           </h1>
-          <p className="text-sm text-[#A1A1AA] mt-1">
+          <p className="text-sm text-sv-text-muted mt-1">
             Manage your saved video downloads and daily subscription allowance
           </p>
         </div>
 
         <Link
           to="/"
-          className="self-start sm:self-auto text-xs font-semibold text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl border border-white/5 transition-all cursor-pointer"
+          className="self-start sm:self-auto text-xs font-semibold text-sv-text-secondary hover:text-sv-text bg-sv-subtle hover:bg-sv-subtle-hover px-4 py-2 rounded-xl border border-sv-border transition-all cursor-pointer"
         >
           Explore More Videos
         </Link>
@@ -425,24 +422,24 @@ export default function Downloads() {
         <div
           className={`mb-6 p-4 rounded-2xl border flex items-center justify-between gap-3 text-sm animate-fade-in ${
             feedbackMessage.type === 'error'
-              ? 'bg-rose-950/40 border-rose-800/60 text-rose-200'
+              ? 'bg-sv-danger-muted border-rose-500/40 text-sv-danger'
               : feedbackMessage.type === 'success'
-              ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200'
-              : 'bg-blue-950/40 border-blue-800/60 text-blue-200'
+              ? 'bg-sv-success-muted border-emerald-500/40 text-sv-success'
+              : 'bg-blue-500/10 border-blue-500/40 text-blue-500'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             {feedbackMessage.type === 'error' ? (
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-sv-danger" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-sv-success" />
             )}
             <span className="truncate">{feedbackMessage.text}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedbackMessage(null)}
-            className="p-1 hover:bg-white/10 rounded-lg text-zinc-400 hover:text-white transition-colors"
+            className="p-1 hover:bg-sv-subtle rounded-lg text-sv-text-muted hover:text-sv-text transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -458,20 +455,22 @@ export default function Downloads() {
       />
 
       {/* ─── Navigation Tabs ────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 mb-6 border-b border-[#23232C] pb-3">
+      <div className="flex items-center gap-2 mb-6 border-b border-sv-border pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('history')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
             activeTab === 'history'
               ? 'bg-[#FF3038] text-white shadow-lg shadow-[#FF3038]/20'
-              : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              : 'text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle'
           }`}
         >
           <FileVideo className="w-4 h-4" />
           <span>Downloaded Videos</span>
           {pagination.total > 0 && (
-            <span className="ml-1 text-[11px] px-1.5 py-0.5 rounded-full bg-black/30 font-bold">
+            <span className={`ml-1 text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
+              activeTab === 'history' ? 'bg-black/25 text-white' : 'bg-sv-subtle-hover text-sv-text-secondary'
+            }`}>
               {pagination.total}
             </span>
           )}
@@ -486,13 +485,15 @@ export default function Downloads() {
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
             activeTab === 'devices'
               ? 'bg-[#FF3038] text-white shadow-lg shadow-[#FF3038]/20'
-              : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              : 'text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle'
           }`}
         >
           <Laptop className="w-4 h-4" />
           <span>Registered Devices</span>
           {devices.length > 0 && (
-            <span className="ml-1 text-[11px] px-1.5 py-0.5 rounded-full bg-black/30 font-bold">
+            <span className={`ml-1 text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
+              activeTab === 'devices' ? 'bg-black/25 text-white' : 'bg-sv-subtle-hover text-sv-text-secondary'
+            }`}>
               {devices.filter((d) => d.isActive).length}
             </span>
           )}
@@ -502,13 +503,13 @@ export default function Downloads() {
       {activeTab === 'devices' ? (
         /* ─── Registered Devices Section ──────────────────────────── */
         <div className="space-y-4">
-          <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-sv-card border border-sv-border rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+              <h2 className="text-base font-bold text-sv-text flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-sv-success" />
                 <span>Authorized Download Devices</span>
               </h2>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-sv-text-muted mt-1">
                 StreamVibe protects your offline content by binding authorized downloads to verified devices.
               </p>
             </div>
@@ -518,7 +519,7 @@ export default function Downloads() {
               leftIcon={RefreshCw}
               onClick={fetchDevices}
               disabled={isDevicesLoading}
-              className="rounded-xl text-zinc-400 hover:text-white shrink-0"
+              className="rounded-xl text-sv-text-muted hover:text-sv-text shrink-0"
             >
               Refresh
             </Button>
@@ -527,16 +528,16 @@ export default function Downloads() {
           {isDevicesLoading ? (
             <div className="space-y-3">
               {[1, 2].map((i) => (
-                <div key={i} className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4 animate-pulse h-20" />
+                <div key={i} className="bg-sv-card border border-sv-border rounded-2xl p-4 animate-pulse h-20" />
               ))}
             </div>
           ) : devices.length === 0 ? (
-            <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-10 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 mx-auto mb-3">
+            <div className="bg-sv-card border border-sv-border rounded-2xl p-10 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-sv-subtle border border-sv-border flex items-center justify-center text-sv-text-muted mx-auto mb-3">
                 <Laptop className="w-7 h-7" />
               </div>
-              <h3 className="text-base font-bold text-white mb-1">No Devices Registered Yet</h3>
-              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+              <h3 className="text-base font-bold text-sv-text mb-1">No Devices Registered Yet</h3>
+              <p className="text-xs text-sv-text-muted max-w-sm mx-auto">
                 Devices are registered automatically when you initiate video downloads from this browser or device.
               </p>
             </div>
@@ -548,31 +549,31 @@ export default function Downloads() {
                 return (
                   <div
                     key={device._id || device.deviceId}
-                    className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-zinc-700 transition-colors"
+                    className="bg-sv-card border border-sv-border rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-sv-border-hover transition-colors"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-zinc-300">
+                      <div className="w-11 h-11 rounded-xl bg-sv-subtle border border-sv-border flex items-center justify-center shrink-0 text-sv-text-secondary">
                         <DeviceIcon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-semibold text-white truncate">
+                          <h4 className="text-sm font-semibold text-sv-text truncate">
                             {device.deviceName || 'Personal Device'}
                           </h4>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                               device.isActive
-                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
+                                ? 'bg-sv-success-muted text-sv-success border border-emerald-500/25'
+                                : 'bg-sv-subtle text-sv-text-muted border border-sv-border'
                             }`}
                           >
                             {device.isActive ? 'Active' : 'Revoked'}
                           </span>
                         </div>
-                        <p className="text-xs text-zinc-400 truncate mt-0.5">
+                        <p className="text-xs text-sv-text-muted truncate mt-0.5">
                           {device.browser || 'Browser'} • {device.operatingSystem || 'OS'}
                         </p>
-                        <p className="text-[11px] text-zinc-500 mt-1">
+                        <p className="text-[11px] text-sv-text-subtle mt-1">
                           Last active: {device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : 'Recently'}
                         </p>
                       </div>
@@ -585,13 +586,13 @@ export default function Downloads() {
                         leftIcon={Trash2}
                         onClick={() => handleRevokeDevice(device.deviceId)}
                         disabled={deviceRevokingId === device.deviceId}
-                        className="rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 text-xs shrink-0"
+                        className="rounded-xl text-sv-danger hover:bg-sv-danger-muted text-xs shrink-0"
                         title="Revoke device download authorization"
                       >
                         {deviceRevokingId === device.deviceId ? 'Revoking...' : 'Revoke'}
                       </Button>
                     ) : (
-                      <span className="text-[11px] text-zinc-500 italic shrink-0 px-2">
+                      <span className="text-[11px] text-sv-text-subtle italic shrink-0 px-2">
                         Revoked
                       </span>
                     )}
@@ -605,22 +606,22 @@ export default function Downloads() {
         /* ─── Download History Section ────────────────────────────── */
         <>
           {/* ─── Filters & Search Controls ─────────────────────────────── */}
-          <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+          <div className="bg-sv-card border border-sv-border rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             {/* Search input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-sv-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search downloads by video title..."
-                className="w-full bg-[#0B0B0F] border border-[#23232C] focus:border-[#FF3038] rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
+                className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm text-sv-text placeholder:text-sv-text-subtle focus:outline-none transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-0.5"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sv-text-muted hover:text-sv-text p-0.5"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -630,35 +631,35 @@ export default function Downloads() {
             {/* Filter selectors */}
             <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
               {/* Status selector */}
-              <div className="flex items-center gap-1.5 bg-[#0B0B0F] border border-[#23232C] rounded-xl px-3 py-1.5 shrink-0">
-                <Filter className="w-3.5 h-3.5 text-zinc-400" />
+              <div className="flex items-center gap-1.5 bg-sv-input border border-sv-border rounded-xl px-3 py-1.5 shrink-0">
+                <Filter className="w-3.5 h-3.5 text-sv-text-muted" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-transparent text-xs text-zinc-300 font-medium focus:outline-none cursor-pointer"
+                  className="bg-transparent text-xs text-sv-text-secondary font-medium focus:outline-none cursor-pointer"
                 >
-                  <option value="all" className="bg-[#17171D] text-white">All Statuses</option>
-                  <option value="completed" className="bg-[#17171D] text-white">Completed</option>
-                  <option value="pending" className="bg-[#17171D] text-white">Pending</option>
-                  <option value="processing" className="bg-[#17171D] text-white">Processing</option>
-                  <option value="failed" className="bg-[#17171D] text-white">Failed</option>
-                  <option value="interrupted" className="bg-[#17171D] text-white">Interrupted</option>
-                  <option value="cancelled" className="bg-[#17171D] text-white">Cancelled</option>
+                  <option value="all" className="bg-sv-card text-sv-text">All Statuses</option>
+                  <option value="completed" className="bg-sv-card text-sv-text">Completed</option>
+                  <option value="pending" className="bg-sv-card text-sv-text">Pending</option>
+                  <option value="processing" className="bg-sv-card text-sv-text">Processing</option>
+                  <option value="failed" className="bg-sv-card text-sv-text">Failed</option>
+                  <option value="interrupted" className="bg-sv-card text-sv-text">Interrupted</option>
+                  <option value="cancelled" className="bg-sv-card text-sv-text">Cancelled</option>
                 </select>
               </div>
 
               {/* Date range selector */}
-              <div className="flex items-center gap-1.5 bg-[#0B0B0F] border border-[#23232C] rounded-xl px-3 py-1.5 shrink-0">
-                <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+              <div className="flex items-center gap-1.5 bg-sv-input border border-sv-border rounded-xl px-3 py-1.5 shrink-0">
+                <Calendar className="w-3.5 h-3.5 text-sv-text-muted" />
                 <select
                   value={dateRange}
                   onChange={(e) => setDateRange(e.target.value)}
-                  className="bg-transparent text-xs text-zinc-300 font-medium focus:outline-none cursor-pointer"
+                  className="bg-transparent text-xs text-sv-text-secondary font-medium focus:outline-none cursor-pointer"
                 >
-                  <option value="all" className="bg-[#17171D] text-white">All Time</option>
-                  <option value="today" className="bg-[#17171D] text-white">Today</option>
-                  <option value="week" className="bg-[#17171D] text-white">Last 7 Days</option>
-                  <option value="month" className="bg-[#17171D] text-white">Last 30 Days</option>
+                  <option value="all" className="bg-sv-card text-sv-text">All Time</option>
+                  <option value="today" className="bg-sv-card text-sv-text">Today</option>
+                  <option value="week" className="bg-sv-card text-sv-text">Last 7 Days</option>
+                  <option value="month" className="bg-sv-card text-sv-text">Last 30 Days</option>
                 </select>
               </div>
 
@@ -669,7 +670,7 @@ export default function Downloads() {
                 leftIcon={RefreshCw}
                 onClick={() => fetchHistory(pagination.page)}
                 disabled={isHistoryLoading}
-                className="rounded-xl text-zinc-400 hover:text-white shrink-0 px-2.5"
+                className="rounded-xl text-sv-text-muted hover:text-sv-text shrink-0 px-2.5"
                 title="Reload history"
               />
             </div>
@@ -681,13 +682,13 @@ export default function Downloads() {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4 animate-pulse flex items-center gap-4"
+                  className="bg-sv-card border border-sv-border rounded-2xl p-4 animate-pulse flex items-center gap-4"
                 >
-                  <div className="w-32 aspect-video bg-zinc-800 rounded-xl shrink-0" />
+                  <div className="w-32 aspect-video bg-sv-skeleton rounded-xl shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <div className="w-2/3 h-4 bg-zinc-800 rounded" />
-                    <div className="w-1/3 h-3 bg-zinc-800/60 rounded" />
-                    <div className="w-1/4 h-3 bg-zinc-800/40 rounded" />
+                    <div className="w-2/3 h-4 bg-sv-skeleton rounded" />
+                    <div className="w-1/3 h-3 bg-sv-subtle rounded" />
+                    <div className="w-1/4 h-3 bg-sv-subtle rounded" />
                   </div>
                 </div>
               ))}
@@ -699,16 +700,16 @@ export default function Downloads() {
               onRetry={() => fetchHistory(pagination.page)}
             />
           ) : downloads.length === 0 ? (
-            <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-10 text-center my-6">
+            <div className="bg-sv-card border border-sv-border rounded-2xl p-10 text-center my-6">
               <div className="w-16 h-16 rounded-2xl bg-[#FF3038]/10 border border-[#FF3038]/20 flex items-center justify-center text-[#FF3038] mx-auto mb-4">
                 <Download className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">
+              <h3 className="text-lg font-bold text-sv-text mb-2">
                 {debouncedSearch || statusFilter !== 'all' || dateRange !== 'all'
                   ? 'No downloads match your search filters'
                   : 'No videos downloaded yet'}
               </h3>
-              <p className="text-xs md:text-sm text-[#A1A1AA] max-w-md mx-auto mb-6">
+              <p className="text-xs md:text-sm text-sv-text-muted max-w-md mx-auto mb-6">
                 {debouncedSearch || statusFilter !== 'all' || dateRange !== 'all'
                   ? 'Try adjusting your status filter, search query, or date range to find what you are looking for.'
                   : 'Save videos for offline watching using your daily subscription allowance. Downloaded videos will stay accessible here.'}
@@ -754,8 +755,8 @@ export default function Downloads() {
 
               {/* ─── Pagination Controls ─────────────────────────────────── */}
               {pagination.totalPages > 1 && (
-                <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between">
-                  <span className="text-xs text-zinc-400">
+                <div className="mt-8 pt-4 border-t border-sv-border flex items-center justify-between">
+                  <span className="text-xs text-sv-text-muted">
                     Page {pagination.page} of {pagination.totalPages} ({pagination.total} total downloads)
                   </span>
 

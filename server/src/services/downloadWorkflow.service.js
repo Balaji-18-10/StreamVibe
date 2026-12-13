@@ -490,7 +490,7 @@ export async function recordDeliveredRange({ downloadId, start, end, totalSize, 
         lastStreamingActivityAt: new Date(),
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 
@@ -614,7 +614,7 @@ export async function completeVideoDownload({ downloadId, user, fileSize = 0, to
         fileSize: serverVerifiedFileSize,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (updated) {
@@ -691,7 +691,7 @@ export async function cancelVideoDownload({ downloadId, user, reason = 'Cancelle
         sessionExpiresAt: new Date(0), // Invalidate session token upon cancellation to prevent token replay
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (updated) {
@@ -729,7 +729,7 @@ export async function failVideoDownload({ downloadId, reason = 'Download failed'
         failureReason: reason,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (updated) {
@@ -775,7 +775,7 @@ export async function cleanupAbandonedDownloads(maxAgeMinutes = RESERVATION_EXPI
           sessionExpiresAt: new Date(0),
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (updated) {

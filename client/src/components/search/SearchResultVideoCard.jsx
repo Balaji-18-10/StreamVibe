@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Play, Sparkles } from 'lucide-react';
+import { Play } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Badge from '../ui/Badge.jsx';
-import { formatViews, formatDuration, formatTimeAgo } from '../../utils/formatters.js';
+import { formatViews, formatDuration, formatTimeAgo, resolveMediaUrl } from '../../utils/formatters.js';
 
 export default function SearchResultVideoCard({ video }) {
   const navigate = useNavigate();
@@ -17,29 +17,27 @@ export default function SearchResultVideoCard({ video }) {
   const views = video.views || 0;
   const createdAt = video.createdAt;
   const isYouTube = video.source === 'youtube' || video.sourceType === 'youtube' || Boolean(video.youtubeVideoId);
-  const isShort = video.source === 'shorts' || video.type === 'short';
   const channel = video.owner || {};
   const channelName = isYouTube
     ? (video.youtubeChannel?.channelTitle || channel.displayName || channel.username || 'YouTube Creator')
     : (channel.displayName || channel.username || 'Creator');
   const channelUsername = channel.username || 'channel';
-  const channelAvatar = channel.avatar?.url || channel.avatar || '';
+  const channelAvatar = resolveMediaUrl(channel.avatar);
   const description = video.description || '';
   const category = video.category;
   const tags = Array.isArray(video.tags) ? video.tags : [];
 
   const defaultThumbnail =
     'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60';
-  const thumbnailUrl = !imageError && (video.thumbnail?.url || video.thumbnail)
-    ? video.thumbnail?.url || video.thumbnail
-    : defaultThumbnail;
+  const resolvedThumb = resolveMediaUrl(video.thumbnail);
+  const thumbnailUrl = !imageError && resolvedThumb ? resolvedThumb : defaultThumbnail;
 
   return (
-    <article className="group/card flex flex-col sm:flex-row gap-3.5 sm:gap-5 w-full p-2.5 sm:p-3 rounded-2xl bg-[#17171D]/40 hover:bg-[#17171D] border border-transparent hover:border-white/5 transition-all duration-200">
+    <article className="group/card flex flex-col sm:flex-row gap-3.5 sm:gap-5 w-full p-2.5 sm:p-3 rounded-2xl bg-sv-card/60 hover:bg-sv-card border border-transparent hover:border-sv-border transition-all duration-200">
       {/* ─── 16:9 Thumbnail ──────────────────────────────────── */}
       <div
         onClick={() => navigate(`/watch/${id}`)}
-        className="relative w-full sm:w-72 md:w-80 lg:w-96 shrink-0 aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-black/60 border border-white/5 shadow-md shadow-black/40 cursor-pointer"
+        className="relative w-full sm:w-72 md:w-80 lg:w-96 shrink-0 aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-black/80 border border-sv-border shadow-md shadow-black/15 dark:shadow-black/40 cursor-pointer"
       >
         <img
           src={thumbnailUrl}
@@ -77,14 +75,14 @@ export default function SearchResultVideoCard({ video }) {
           {/* Title */}
           <Link
             to={`/watch/${id}`}
-            className="block text-base sm:text-lg font-bold text-white group-hover/card:text-[#FF3038] line-clamp-2 leading-snug transition-colors mb-1.5"
+            className="block text-base sm:text-lg font-bold text-sv-text group-hover/card:text-[#FF3038] line-clamp-2 leading-snug transition-colors mb-1.5"
             title={title}
           >
             {title}
           </Link>
 
           {/* Stats & Upload Date */}
-          <div className="flex items-center gap-1.5 text-xs text-zinc-400 mb-2.5">
+          <div className="flex items-center gap-1.5 text-xs text-sv-text-muted mb-2.5">
             <span>{formatViews(views)}</span>
             <span>•</span>
             <span>{formatTimeAgo(createdAt)}</span>
@@ -102,30 +100,30 @@ export default function SearchResultVideoCard({ video }) {
               className="group-hover/author:ring-2 group-hover/author:ring-[#FF3038] transition-all"
             />
             <div className="flex flex-col">
-              <span className="text-xs sm:text-sm font-semibold text-zinc-200 group-hover/author:text-white transition-colors truncate max-w-[200px] sm:max-w-[280px] inline-flex items-center gap-1.5">
+              <span className="text-xs sm:text-sm font-semibold text-sv-text-secondary group-hover/author:text-sv-text transition-colors truncate max-w-[200px] sm:max-w-[280px] inline-flex items-center gap-1.5">
                 <span>{channelName}</span>
                 {isYouTube && (
-                  <span className="px-1.5 py-0.5 rounded bg-red-600/20 text-red-400 text-[10px] font-semibold border border-red-500/20 leading-none">
+                  <span className="px-1.5 py-0.5 rounded bg-red-600/15 text-red-600 dark:text-red-400 text-[10px] font-semibold border border-red-500/20 leading-none">
                     YouTube
                   </span>
                 )}
               </span>
-              <span className="text-[11px] text-zinc-500">@{channelUsername}</span>
+              <span className="text-[11px] text-sv-text-subtle">@{channelUsername}</span>
             </div>
           </Link>
 
           {/* Description Snippet */}
           {description && (
-            <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed mb-3">
+            <p className="text-xs text-sv-text-muted line-clamp-2 leading-relaxed mb-3">
               {description}
             </p>
           )}
         </div>
 
         {/* Category & Tags Row */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/5">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-sv-border/60">
           {category && category !== 'Other' && (
-            <span className="px-2.5 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-zinc-300 text-[11px] font-medium transition-colors border border-white/5">
+            <span className="px-2.5 py-0.5 rounded-md bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text-secondary text-[11px] font-medium transition-colors border border-sv-border">
               {category}
             </span>
           )}
@@ -133,7 +131,7 @@ export default function SearchResultVideoCard({ video }) {
           {tags.slice(0, 3).map((tag, idx) => (
             <span
               key={idx}
-              className="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
+              className="text-[11px] text-sv-text-subtle hover:text-sv-text-secondary transition-colors"
             >
               #{tag.replace(/^#/, '')}
             </span>

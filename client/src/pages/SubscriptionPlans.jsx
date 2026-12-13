@@ -59,13 +59,13 @@ export default function SubscriptionPlans() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-sv-bg py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Navigation back link */}
         <div className="mb-6">
           <Link
             to="/downloads"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-sv-text-muted hover:text-sv-text transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Downloads</span>
@@ -73,7 +73,7 @@ export default function SubscriptionPlans() {
         </div>
 
         {/* Pricing Cards Section */}
-        <div className="bg-[#121217] border border-[#23232C] rounded-3xl p-6 sm:p-10 shadow-2xl mb-12">
+        <div className="bg-sv-surface border border-sv-border rounded-3xl p-6 sm:p-10 shadow-2xl mb-12">
           <SubscriptionPlansModal
             isModal={false}
             currentPlan={activePlan}
@@ -85,32 +85,32 @@ export default function SubscriptionPlans() {
         <SubscriptionManagementPanel onSubscriptionUpdated={fetchCurrentSubscription} />
 
         {/* Comparison Table Section */}
-        <div className="bg-[#121217] border border-[#23232C] rounded-3xl p-6 sm:p-10 shadow-xl mb-12">
-          <h3 className="text-xl font-bold text-white tracking-tight mb-2 text-center">
+        <div className="bg-sv-surface border border-sv-border rounded-3xl p-6 sm:p-10 shadow-xl mb-12">
+          <h3 className="text-xl font-bold text-sv-text tracking-tight mb-2 text-center">
             Plan Comparison
           </h3>
-          <p className="text-xs text-zinc-400 text-center mb-8">
+          <p className="text-xs text-sv-text-muted text-center mb-8">
             Detailed breakdown of features across all StreamVibe tiers.
           </p>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-white/10 text-zinc-400">
+                <tr className="border-b border-sv-border text-sv-text-muted">
                   <th className="py-3 px-4 font-bold uppercase tracking-wider">Feature</th>
                   <th className="py-3 px-4 font-bold uppercase tracking-wider text-center">Free (₹0)</th>
-                  <th className="py-3 px-4 font-bold uppercase tracking-wider text-center text-amber-400">Bronze (₹99)</th>
-                  <th className="py-3 px-4 font-bold uppercase tracking-wider text-center text-slate-200">Silver (₹199)</th>
-                  <th className="py-3 px-4 font-bold uppercase tracking-wider text-center text-yellow-400">Gold (₹299)</th>
+                  <th className="py-3 px-4 font-bold uppercase tracking-wider text-center text-amber-500">Bronze (₹99)</th>
+                  <th className="py-3 px-4 font-bold uppercase tracking-wider text-center text-sv-text-secondary">Silver (₹199)</th>
+                  <th className="py-3 px-4 font-bold uppercase tracking-wider text-center text-yellow-500">Gold (₹299)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-zinc-300">
+              <tbody className="divide-y divide-sv-border/60 text-sv-text-secondary">
                 <tr>
                   <td className="py-3.5 px-4 font-medium">Daily Download Allowance</td>
                   <td className="py-3.5 px-4 text-center">1 video/day</td>
-                  <td className="py-3.5 px-4 text-center font-bold text-amber-300">10 videos/day</td>
-                  <td className="py-3.5 px-4 text-center font-bold text-slate-200">50 videos/day</td>
-                  <td className="py-3.5 px-4 text-center font-bold text-yellow-400">Unlimited</td>
+                  <td className="py-3.5 px-4 text-center font-bold text-amber-500">10 videos/day</td>
+                  <td className="py-3.5 px-4 text-center font-bold text-sv-text">50 videos/day</td>
+                  <td className="py-3.5 px-4 text-center font-bold text-yellow-500">Unlimited</td>
                 </tr>
                 <tr>
                   <td className="py-3.5 px-4 font-medium">Download Resolution</td>
@@ -122,16 +122,16 @@ export default function SubscriptionPlans() {
                 <tr>
                   <td className="py-3.5 px-4 font-medium">Resume Interrupted Downloads</td>
                   <td className="py-3.5 px-4 text-center">Basic</td>
-                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-emerald-400 mx-auto" /></td>
-                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-emerald-400 mx-auto" /></td>
-                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-emerald-400 mx-auto" /></td>
+                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-sv-success mx-auto" /></td>
+                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-sv-success mx-auto" /></td>
+                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-sv-success mx-auto" /></td>
                 </tr>
                 <tr>
                   <td className="py-3.5 px-4 font-medium">Multi-Range Accelerated Download</td>
-                  <td className="py-3.5 px-4 text-center text-zinc-600">—</td>
-                  <td className="py-3.5 px-4 text-center text-zinc-600">—</td>
-                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-emerald-400 mx-auto" /></td>
-                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-emerald-400 mx-auto" /></td>
+                  <td className="py-3.5 px-4 text-center text-sv-text-subtle">—</td>
+                  <td className="py-3.5 px-4 text-center text-sv-text-subtle">—</td>
+                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-sv-success mx-auto" /></td>
+                  <td className="py-3.5 px-4 text-center"><Check className="w-4 h-4 text-sv-success mx-auto" /></td>
                 </tr>
                 <tr>
                   <td className="py-3.5 px-4 font-medium">Billing Frequency</td>
@@ -146,10 +146,10 @@ export default function SubscriptionPlans() {
         </div>
 
         {/* FAQs */}
-        <div className="bg-[#121217] border border-[#23232C] rounded-3xl p-6 sm:p-10 shadow-xl">
+        <div className="bg-sv-surface border border-sv-border rounded-3xl p-6 sm:p-10 shadow-xl">
           <div className="flex items-center gap-2 mb-6">
             <HelpCircle className="w-5 h-5 text-[#FF3038]" />
-            <h3 className="text-xl font-bold text-white tracking-tight">Frequently Asked Questions</h3>
+            <h3 className="text-xl font-bold text-sv-text tracking-tight">Frequently Asked Questions</h3>
           </div>
 
           <div className="space-y-3">
@@ -158,22 +158,22 @@ export default function SubscriptionPlans() {
               return (
                 <div
                   key={idx}
-                  className="border border-white/5 rounded-2xl overflow-hidden bg-white/[0.02]"
+                  className="border border-sv-border rounded-2xl overflow-hidden bg-sv-card"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full py-4 px-5 text-left text-sm font-semibold text-white flex items-center justify-between gap-4 hover:bg-white/[0.04] transition-colors"
+                    className="w-full py-4 px-5 text-left text-sm font-semibold text-sv-text flex items-center justify-between gap-4 hover:bg-sv-subtle transition-colors"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-zinc-400 transition-transform ${
-                        isOpen ? 'rotate-180 text-white' : ''
+                      className={`w-4 h-4 text-sv-text-muted transition-transform ${
+                        isOpen ? 'rotate-180 text-sv-text' : ''
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-xs text-zinc-400 leading-relaxed border-t border-white/5 pt-3">
+                    <div className="px-5 pb-4 text-xs text-sv-text-muted leading-relaxed border-t border-sv-border pt-3">
                       {faq.a}
                     </div>
                   )}

@@ -43,10 +43,6 @@ if (fs.existsSync(envPath)) {
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 import {
-  SUBSCRIPTION_PLANS,
-  VALID_PLAN_IDS,
-  PAID_PLAN_IDS,
-  normalizePlan,
   getSubscriptionPlan,
   isPaidPlan,
 } from './src/config/subscriptionPlans.config.js';
@@ -216,14 +212,14 @@ async function runStep3TestSuite() {
 
     // Setup global window mock for headless testing
     let rzpOpenCount = 0;
-    let rzpCloseCount = 0;
+    let _rzpCloseCount = 0;
     let registeredFailureHandler = null;
 
     global.window = {
       Razorpay: function MockRazorpay(opts) {
         this.options = opts;
         this.open = () => { rzpOpenCount++; };
-        this.close = () => { rzpCloseCount++; };
+        this.close = () => { _rzpCloseCount++; };
         this.on = (event, handler) => {
           if (event === 'payment.failed') {
             registeredFailureHandler = handler;

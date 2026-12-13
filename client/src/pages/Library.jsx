@@ -10,18 +10,10 @@ import {
   Play,
   ArrowRight,
   Trash2,
-  ExternalLink,
-  Loader2,
   Check,
-  Share2,
-  Lock,
-  EyeOff,
-  Globe,
-  Sparkles,
 } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
-import Badge from '../components/ui/Badge.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import VideoCardSkeleton from '../components/ui/VideoCardSkeleton.jsx';
@@ -38,6 +30,7 @@ import {
   formatViews,
   formatDuration,
   formatTimeAgo,
+  resolveMediaUrl,
 } from '../utils/formatters.js';
 
 export default function Library() {
@@ -170,18 +163,18 @@ export default function Library() {
   const watchLaterVideos = (watchLaterPlaylist?.videos || []).map((item) => item.video).filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-sv-bg text-sv-text p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Toast notification */}
         {actionMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#17171D] border border-[#FF3038]/30 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
+          <div className="fixed bottom-6 right-6 z-50 bg-sv-card border border-[#FF3038]/30 text-sv-text text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
             <Check className="w-4 h-4 text-[#FF3038]" />
             <span>{actionMessage}</span>
           </div>
         )}
 
         {/* ─── Header & Profile Summary ───────────────────────── */}
-        <div className="bg-[#17171D] border border-[#23232C] rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden shadow-xl">
+        <div className="bg-sv-card border border-sv-border rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden shadow-xl">
           <div className="absolute top-0 right-0 w-80 h-80 bg-[#FF3038]/5 rounded-full blur-3xl pointer-events-none" />
 
           <div className="flex items-center gap-4 sm:gap-5 relative z-10 min-w-0">
@@ -193,33 +186,33 @@ export default function Library() {
               className="ring-2 ring-[#FF3038]/20"
             />
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-black text-white truncate flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-black text-sv-text truncate flex items-center gap-2">
                 <span>{user?.displayName || 'Your Library'}</span>
               </h1>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-0.5 truncate font-mono">
+              <p className="text-xs sm:text-sm text-sv-text-muted mt-0.5 truncate font-mono">
                 @{user?.username}
               </p>
 
               {/* Fast Stats */}
-              <div className="flex items-center gap-3 sm:gap-4 text-xs text-zinc-400 mt-3 flex-wrap">
+              <div className="flex items-center gap-3 sm:gap-4 text-xs text-sv-text-muted mt-3 flex-wrap">
                 <span className="flex items-center gap-1.5">
-                  <History className="w-3.5 h-3.5 text-zinc-400" />
-                  <strong className="text-white">{historyVideos.length}</strong> History
+                  <History className="w-3.5 h-3.5 text-sv-text-muted" />
+                  <strong className="text-sv-text">{historyVideos.length}</strong> History
                 </span>
-                <span className="text-zinc-600">•</span>
+                <span className="text-sv-text-subtle">•</span>
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-zinc-400" />
-                  <strong className="text-white">{watchLaterVideos.length}</strong> Watch Later
+                  <Clock className="w-3.5 h-3.5 text-sv-text-muted" />
+                  <strong className="text-sv-text">{watchLaterVideos.length}</strong> Watch Later
                 </span>
-                <span className="text-zinc-600">•</span>
+                <span className="text-sv-text-subtle">•</span>
                 <span className="flex items-center gap-1.5">
-                  <ThumbsUp className="w-3.5 h-3.5 text-zinc-400" />
-                  <strong className="text-white">{likedVideos.length}</strong> Liked
+                  <ThumbsUp className="w-3.5 h-3.5 text-sv-text-muted" />
+                  <strong className="text-sv-text">{likedVideos.length}</strong> Liked
                 </span>
-                <span className="text-zinc-600">•</span>
+                <span className="text-sv-text-subtle">•</span>
                 <span className="flex items-center gap-1.5">
-                  <ListVideo className="w-3.5 h-3.5 text-zinc-400" />
-                  <strong className="text-white">{playlists.length}</strong> Playlists
+                  <ListVideo className="w-3.5 h-3.5 text-sv-text-muted" />
+                  <strong className="text-sv-text">{playlists.length}</strong> Playlists
                 </span>
               </div>
             </div>
@@ -239,7 +232,7 @@ export default function Library() {
         </div>
 
         {/* ─── Navigation Tabs ─────────────────────────────────── */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-[#23232C]">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-sv-border">
           {[
             { id: 'overview', name: 'Overview', icon: LibraryIcon },
             { id: 'history', name: 'History', icon: History, count: historyVideos.length },
@@ -256,15 +249,15 @@ export default function Library() {
                 onClick={() => setSearchParams({ tab: tab.id })}
                 className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'border-[#FF3038] text-white bg-[#FF3038]/5 rounded-t-xl'
-                    : 'border-transparent text-zinc-400 hover:text-white hover:border-zinc-700'
+                    ? 'border-[#FF3038] text-sv-text bg-[#FF3038]/5 rounded-t-xl'
+                    : 'border-transparent text-sv-text-muted hover:text-sv-text hover:border-sv-border-hover'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-[#FF3038]' : 'text-zinc-400'}`} />
+                <Icon className={`w-4 h-4 ${active ? 'text-[#FF3038]' : 'text-sv-text-muted'}`} />
                 <span>{tab.name}</span>
                 {typeof tab.count === 'number' && (
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                    active ? 'bg-[#FF3038]/20 text-[#FF3038]' : 'bg-zinc-800 text-zinc-400'
+                    active ? 'bg-[#FF3038]/20 text-[#FF3038]' : 'bg-sv-subtle text-sv-text-muted'
                   }`}>
                     {tab.count}
                   </span>
@@ -302,7 +295,7 @@ export default function Library() {
                 {/* ─── SECTION 1: WATCH HISTORY ───────────────────── */}
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2.5">
+                    <h2 className="text-lg font-bold text-sv-text flex items-center gap-2.5">
                       <History className="w-5 h-5 text-[#FF3038]" />
                       <span>History</span>
                     </h2>
@@ -316,7 +309,7 @@ export default function Library() {
                   </div>
 
                   {historyVideos.length === 0 ? (
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-6 text-center text-xs text-zinc-500">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-6 text-center text-xs text-sv-text-subtle">
                       No videos watched recently. Your watch history will appear here.
                     </div>
                   ) : (
@@ -326,13 +319,12 @@ export default function Library() {
                         return (
                           <div
                             key={id}
-                            className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                            className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                           >
                             <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                               <img
                                 src={
-                                  vid.thumbnail?.url ||
-                                  vid.thumbnail ||
+                                  resolveMediaUrl(vid.thumbnail) ||
                                   'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                                 }
                                 alt={vid.title}
@@ -349,15 +341,15 @@ export default function Library() {
                               <div className="min-w-0 flex-1">
                                 <Link
                                   to={`/watch/${id}`}
-                                  className="text-xs sm:text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                  className="text-xs sm:text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                                   title={vid.title}
                                 >
                                   {vid.title}
                                 </Link>
-                                <p className="text-[11px] text-zinc-400 mt-1 truncate">
+                                <p className="text-[11px] text-sv-text-muted mt-1 truncate">
                                   {vid.owner?.displayName || vid.owner?.username || 'Creator'}
                                 </p>
-                                <span className="text-[10px] text-zinc-500 mt-0.5 block">
+                                <span className="text-[10px] text-sv-text-subtle mt-0.5 block">
                                   {formatViews(vid.views)}
                                 </span>
                               </div>
@@ -365,7 +357,7 @@ export default function Library() {
                               <button
                                 type="button"
                                 onClick={(e) => handleRemoveHistoryItem(e, id)}
-                                className="p-1 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                                className="p-1 rounded-lg text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
                                 title="Remove from history"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -381,8 +373,8 @@ export default function Library() {
                 {/* ─── SECTION 2: WATCH LATER ─────────────────────── */}
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2.5">
-                      <Clock className="w-5 h-5 text-amber-400" />
+                    <h2 className="text-lg font-bold text-sv-text flex items-center gap-2.5">
+                      <Clock className="w-5 h-5 text-amber-500" />
                       <span>Watch Later</span>
                     </h2>
                     {watchLaterPlaylist && (
@@ -397,7 +389,7 @@ export default function Library() {
                   </div>
 
                   {watchLaterVideos.length === 0 ? (
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-6 text-center text-xs text-zinc-500">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-6 text-center text-xs text-sv-text-subtle">
                       No videos in Watch Later. Save videos to watch them later at your convenience.
                     </div>
                   ) : (
@@ -407,13 +399,12 @@ export default function Library() {
                         return (
                           <div
                             key={id}
-                            className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                            className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                           >
                             <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                               <img
                                 src={
-                                  vid.thumbnail?.url ||
-                                  vid.thumbnail ||
+                                  resolveMediaUrl(vid.thumbnail) ||
                                   'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                                 }
                                 alt={vid.title}
@@ -430,12 +421,12 @@ export default function Library() {
                               <div className="min-w-0 flex-1">
                                 <Link
                                   to={`/watch/${id}`}
-                                  className="text-xs sm:text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                  className="text-xs sm:text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                                   title={vid.title}
                                 >
                                   {vid.title}
                                 </Link>
-                                <p className="text-[11px] text-zinc-400 mt-1 truncate">
+                                <p className="text-[11px] text-sv-text-muted mt-1 truncate">
                                   {vid.owner?.displayName || vid.owner?.username || 'Creator'}
                                 </p>
                               </div>
@@ -443,7 +434,7 @@ export default function Library() {
                               <button
                                 type="button"
                                 onClick={(e) => handleRemoveWatchLaterItem(e, id)}
-                                className="p-1 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                                className="p-1 rounded-lg text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
                                 title="Remove from Watch Later"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -459,8 +450,8 @@ export default function Library() {
                 {/* ─── SECTION 3: LIKED VIDEOS ────────────────────── */}
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2.5">
-                      <ThumbsUp className="w-5 h-5 text-emerald-400" />
+                    <h2 className="text-lg font-bold text-sv-text flex items-center gap-2.5">
+                      <ThumbsUp className="w-5 h-5 text-sv-success" />
                       <span>Liked Videos</span>
                     </h2>
                     <button
@@ -474,7 +465,7 @@ export default function Library() {
                   </div>
 
                   {likedVideos.length === 0 ? (
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-6 text-center text-xs text-zinc-500">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-6 text-center text-xs text-sv-text-subtle">
                       No liked videos yet. Videos you like will be saved here.
                     </div>
                   ) : (
@@ -484,13 +475,12 @@ export default function Library() {
                         return (
                           <div
                             key={id}
-                            className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                            className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                           >
                             <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                               <img
                                 src={
-                                  vid.thumbnail?.url ||
-                                  vid.thumbnail ||
+                                  resolveMediaUrl(vid.thumbnail) ||
                                   'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                                 }
                                 alt={vid.title}
@@ -507,12 +497,12 @@ export default function Library() {
                               <div className="min-w-0 flex-1">
                                 <Link
                                   to={`/watch/${id}`}
-                                  className="text-xs sm:text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                  className="text-xs sm:text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                                   title={vid.title}
                                 >
                                   {vid.title}
                                 </Link>
-                                <p className="text-[11px] text-zinc-400 mt-1 truncate">
+                                <p className="text-[11px] text-sv-text-muted mt-1 truncate">
                                   {vid.owner?.displayName || vid.owner?.username || 'Creator'}
                                 </p>
                               </div>
@@ -520,7 +510,7 @@ export default function Library() {
                               <button
                                 type="button"
                                 onClick={(e) => handleUnlikeVideo(e, id)}
-                                className="p-1 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                                className="p-1 rounded-lg text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
                                 title="Remove like"
                               >
                                 <ThumbsUp className="w-3.5 h-3.5 fill-current text-[#FF3038]" />
@@ -536,8 +526,8 @@ export default function Library() {
                 {/* ─── SECTION 4: PLAYLISTS ───────────────────────── */}
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2.5">
-                      <ListVideo className="w-5 h-5 text-indigo-400" />
+                    <h2 className="text-lg font-bold text-sv-text flex items-center gap-2.5">
+                      <ListVideo className="w-5 h-5 text-indigo-500" />
                       <span>Playlists</span>
                     </h2>
                     <Link
@@ -550,9 +540,9 @@ export default function Library() {
                   </div>
 
                   {playlists.length === 0 ? (
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-3">
-                      <ListVideo className="w-8 h-8 text-zinc-600" />
-                      <p className="text-xs text-zinc-400">You haven't created any custom playlists yet.</p>
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-3">
+                      <ListVideo className="w-8 h-8 text-sv-text-subtle" />
+                      <p className="text-xs text-sv-text-muted">You haven't created any custom playlists yet.</p>
                       <Button
                         variant="secondary"
                         size="sm"
@@ -585,7 +575,7 @@ export default function Library() {
             {activeTab === 'history' && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-white">Watch History</h2>
+                  <h2 className="text-xl font-bold text-sv-text">Watch History</h2>
                   <Link to="/history">
                     <Button variant="secondary" size="sm" className="flex items-center gap-2">
                       Full History Page <ArrowRight className="w-3.5 h-3.5" />
@@ -605,13 +595,12 @@ export default function Library() {
                       return (
                         <div
                           key={id}
-                          className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                          className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                         >
                           <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                             <img
                               src={
-                                vid.thumbnail?.url ||
-                                vid.thumbnail ||
+                                resolveMediaUrl(vid.thumbnail) ||
                                 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                               }
                               alt={vid.title}
@@ -628,14 +617,14 @@ export default function Library() {
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/watch/${id}`}
-                                className="text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                className="text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                               >
                                 {vid.title}
                               </Link>
-                              <p className="text-xs text-zinc-400 mt-1 truncate">
+                              <p className="text-xs text-sv-text-muted mt-1 truncate">
                                 {vid.owner?.displayName || vid.owner?.username}
                               </p>
-                              <span className="text-[11px] text-zinc-500 mt-0.5 block">
+                              <span className="text-[11px] text-sv-text-subtle mt-0.5 block">
                                 {formatViews(vid.views)} views
                               </span>
                             </div>
@@ -643,7 +632,7 @@ export default function Library() {
                             <button
                               type="button"
                               onClick={(e) => handleRemoveHistoryItem(e, id)}
-                              className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                              className="p-1.5 rounded-lg text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
                               title="Remove from history"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -664,8 +653,8 @@ export default function Library() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl font-bold text-white">Watch Later</h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                    <h2 className="text-xl font-bold text-sv-text">Watch Later</h2>
+                    <p className="text-xs text-sv-text-muted mt-0.5">
                       {watchLaterVideos.length} saved {watchLaterVideos.length === 1 ? 'video' : 'videos'}
                     </p>
                   </div>
@@ -692,13 +681,12 @@ export default function Library() {
                       return (
                         <div
                           key={id}
-                          className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                          className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                         >
                           <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                             <img
                               src={
-                                vid.thumbnail?.url ||
-                                vid.thumbnail ||
+                                resolveMediaUrl(vid.thumbnail) ||
                                 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                               }
                               alt={vid.title}
@@ -715,11 +703,11 @@ export default function Library() {
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/watch/${id}`}
-                                className="text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                className="text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                               >
                                 {vid.title}
                               </Link>
-                              <p className="text-xs text-zinc-400 mt-1 truncate">
+                              <p className="text-xs text-sv-text-muted mt-1 truncate">
                                 {vid.owner?.displayName || vid.owner?.username}
                               </p>
                             </div>
@@ -727,7 +715,7 @@ export default function Library() {
                             <button
                               type="button"
                               onClick={(e) => handleRemoveWatchLaterItem(e, id)}
-                              className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                              className="p-1.5 rounded-lg text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
                               title="Remove from Watch Later"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -748,8 +736,8 @@ export default function Library() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl font-bold text-white">Liked Videos</h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                    <h2 className="text-xl font-bold text-sv-text">Liked Videos</h2>
+                    <p className="text-xs text-sv-text-muted mt-0.5">
                       {likedVideos.length} liked {likedVideos.length === 1 ? 'video' : 'videos'}
                     </p>
                   </div>
@@ -776,13 +764,12 @@ export default function Library() {
                       return (
                         <div
                           key={id}
-                          className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                          className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                         >
                           <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                             <img
                               src={
-                                vid.thumbnail?.url ||
-                                vid.thumbnail ||
+                                resolveMediaUrl(vid.thumbnail) ||
                                 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                               }
                               alt={vid.title}
@@ -799,15 +786,15 @@ export default function Library() {
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/watch/${id}`}
-                                className="text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                className="text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                               >
                                 {vid.title}
                               </Link>
-                              <p className="text-xs text-zinc-400 mt-1 truncate">
+                              <p className="text-xs text-sv-text-muted mt-1 truncate">
                                 {vid.owner?.displayName || vid.owner?.username}
                               </p>
                               {vid.likedAt && (
-                                <span className="text-[10px] text-zinc-500 mt-1 block">
+                                <span className="text-[10px] text-sv-text-subtle mt-1 block">
                                   Liked {formatTimeAgo(vid.likedAt)}
                                 </span>
                               )}
@@ -836,7 +823,7 @@ export default function Library() {
             {activeTab === 'playlists' && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-white">My Playlists</h2>
+                  <h2 className="text-xl font-bold text-sv-text">My Playlists</h2>
                   <Button
                     variant="primary"
                     size="sm"

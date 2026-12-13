@@ -57,7 +57,7 @@ export async function acquireDistributedLock(lockName, options = {}) {
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: 'after',
         setDefaultsOnInsert: false,
       }
     );
@@ -138,7 +138,7 @@ export async function renewDistributedLock(lockHandle, options = {}) {
           expiresAt: newExpiresAt,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!updated) {
@@ -213,7 +213,7 @@ export async function releaseDistributedLock(lockHandle) {
           expiresAt: new Date(0),
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!releasedDoc) {

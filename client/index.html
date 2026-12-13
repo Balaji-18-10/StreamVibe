@@ -5,13 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="StreamVibe — Watch, upload and discover videos. A modern video sharing platform." />
     <meta name="theme-color" content="#0B0B0F" />
+    <script>
+      (function () {
+        try {
+          var pref = 'auto';
+          var authRaw = window.localStorage.getItem('streamvibe-auth');
+          if (authRaw) {
+            var authParsed = JSON.parse(authRaw);
+            var authState = authParsed && authParsed.state;
+            if (authState && authState.isAuthenticated && authState.user && authState.user.themePreference) {
+              pref = String(authState.user.themePreference).toLowerCase();
+            } else {
+              pref = window.localStorage.getItem('streamvibe_guest_theme_preference') || 'auto';
+            }
+          } else {
+            pref = window.localStorage.getItem('streamvibe_guest_theme_preference') || 'auto';
+          }
+          var active = 'dark';
+          if (pref === 'light' || pref === 'dark') {
+            active = pref;
+          } else {
+            var parts = new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Asia/Kolkata',
+              hour: '2-digit',
+              hourCycle: 'h23',
+            }).formatToParts(new Date());
+            var hourPart = parts.find(function (p) { return p.type === 'hour'; });
+            var hour = Number.parseInt(hourPart ? hourPart.value : '0', 10) % 24;
+            active = hour >= 5 && hour < 12 ? 'light' : 'dark';
+          }
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(active);
+          root.setAttribute('data-theme', active);
+          root.style.colorScheme = active;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', active === 'light' ? '#F8FAFC' : '#0B0B0F');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <title>StreamVibe</title>
   </head>
-  <body class="bg-[#0B0B0F] text-white antialiased selection:bg-brand-500/30">
+  <body class="bg-sv-bg text-sv-text antialiased selection:bg-brand-500/30">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

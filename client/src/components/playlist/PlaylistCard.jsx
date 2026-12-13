@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   ListVideo,
   Play,
@@ -12,8 +12,7 @@ import {
   Share2,
   Check,
 } from 'lucide-react';
-import Badge from '../ui/Badge.jsx';
-import { formatTimeAgo } from '../../utils/formatters.js';
+import { formatTimeAgo, resolveMediaUrl } from '../../utils/formatters.js';
 
 export default function PlaylistCard({
   playlist,
@@ -49,9 +48,8 @@ export default function PlaylistCard({
 
   // Derive thumbnail
   const thumbnailUrl =
-    playlist.thumbnail ||
-    playlist.videos?.[0]?.video?.thumbnail?.url ||
-    playlist.videos?.[0]?.video?.thumbnail ||
+    resolveMediaUrl(playlist.thumbnail) ||
+    resolveMediaUrl(playlist.videos?.[0]?.video?.thumbnail) ||
     'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60';
 
   const handleCopyLink = (e) => {
@@ -75,7 +73,7 @@ export default function PlaylistCard({
       className={`group flex flex-col gap-3 w-full select-none cursor-pointer ${className}`}
     >
       {/* ─── Stacked Thumbnail Container ───────────────────────── */}
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#17171D] border border-white/5 shadow-md shadow-black/40 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-black/70 group-hover:border-[#FF3038]/30">
+      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-sv-card border border-sv-border shadow-md shadow-black/15 dark:shadow-black/40 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-black/25 dark:group-hover:shadow-black/70 group-hover:border-[#FF3038]/30">
         <img
           src={thumbnailUrl}
           alt={name}
@@ -107,25 +105,25 @@ export default function PlaylistCard({
       <div className="flex items-start justify-between gap-2 px-0.5">
         <div className="min-w-0 flex-1">
           <h3
-            className="text-sm font-semibold text-white/95 line-clamp-1 leading-snug group-hover:text-[#FF3038] transition-colors"
+            className="text-sm font-semibold text-sv-text line-clamp-1 leading-snug group-hover:text-[#FF3038] transition-colors"
             title={name}
           >
             {name}
           </h3>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-500 mt-1 flex-wrap">
+          <div className="flex items-center gap-2 text-xs text-sv-text-subtle mt-1 flex-wrap">
             {visibility === 'public' && (
-              <span className="flex items-center gap-1 text-emerald-400">
+              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <Globe className="w-3 h-3" /> Public
               </span>
             )}
             {visibility === 'unlisted' && (
-              <span className="flex items-center gap-1 text-amber-400">
+              <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                 <EyeOff className="w-3 h-3" /> Unlisted
               </span>
             )}
             {visibility === 'private' && (
-              <span className="flex items-center gap-1 text-zinc-400">
+              <span className="flex items-center gap-1 text-sv-text-muted">
                 <Lock className="w-3 h-3" /> Private
               </span>
             )}
@@ -144,7 +142,7 @@ export default function PlaylistCard({
               e.stopPropagation();
               setMenuOpen((prev) => !prev);
             }}
-            className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-full text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors opacity-0 group-hover:opacity-100"
             aria-label="Playlist options"
           >
             <MoreVertical className="w-4 h-4" />
@@ -153,7 +151,7 @@ export default function PlaylistCard({
           {menuOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-8 w-44 bg-[#17171D] border border-[#23232C] rounded-2xl p-1.5 shadow-2xl shadow-black/80 z-20 animate-fade-in backdrop-blur-md"
+              className="absolute right-0 top-8 w-44 bg-sv-elevated border border-sv-border rounded-2xl p-1.5 shadow-2xl shadow-black/20 dark:shadow-black/80 z-20 animate-fade-in backdrop-blur-md"
             >
               {isOwner && !isSystem && (
                 <>
@@ -163,9 +161,9 @@ export default function PlaylistCard({
                       setMenuOpen(false);
                       onEdit?.(playlist);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-xl transition-colors text-left"
                   >
-                    <Edit className="w-3.5 h-3.5 text-zinc-400" />
+                    <Edit className="w-3.5 h-3.5 text-sv-text-muted" />
                     <span>Edit Playlist</span>
                   </button>
                   <button
@@ -174,9 +172,9 @@ export default function PlaylistCard({
                       setMenuOpen(false);
                       onDelete?.(playlist);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-colors text-left"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors text-left"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                    <Trash2 className="w-3.5 h-3.5 text-red-500 dark:text-red-400" />
                     <span>Delete Playlist</span>
                   </button>
                 </>
@@ -185,16 +183,16 @@ export default function PlaylistCard({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-xl transition-colors text-left"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">Link Copied!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <span className="text-emerald-500">Link Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Share2 className="w-3.5 h-3.5 text-zinc-400" />
+                    <Share2 className="w-3.5 h-3.5 text-sv-text-muted" />
                     <span>Share Playlist</span>
                   </>
                 )}

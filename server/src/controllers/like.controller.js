@@ -57,7 +57,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
 
     const decField = type === 'like' ? { likeCount: -1 } : { dislikeCount: -1 };
     if (entityType === 'Video') {
-      target = await Video.findByIdAndUpdate(entityId, { $inc: decField }, { new: true });
+      target = await Video.findByIdAndUpdate(entityId, { $inc: decField }, { returnDocument: 'after' });
       // Remove from Liked Videos playlist if unliking
       if (type === 'like') {
         await Playlist.updateOne(
@@ -66,7 +66,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
         );
       }
     } else {
-      target = await Comment.findByIdAndUpdate(entityId, { $inc: decField }, { new: true });
+      target = await Comment.findByIdAndUpdate(entityId, { $inc: decField }, { returnDocument: 'after' });
     }
 
     responseMessage = `${type === 'like' ? 'Like' : 'Dislike'} removed`;
@@ -82,7 +82,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
       : { likeCount: -1, dislikeCount: 1 };
 
     if (entityType === 'Video') {
-      target = await Video.findByIdAndUpdate(entityId, { $inc: incUpdate }, { new: true });
+      target = await Video.findByIdAndUpdate(entityId, { $inc: incUpdate }, { returnDocument: 'after' });
       if (type === 'like') {
         await Playlist.updateOne(
           { owner: req.user._id, isSystem: true, systemType: 'liked_videos' },
@@ -95,7 +95,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
         );
       }
     } else {
-      target = await Comment.findByIdAndUpdate(entityId, { $inc: incUpdate }, { new: true });
+      target = await Comment.findByIdAndUpdate(entityId, { $inc: incUpdate }, { returnDocument: 'after' });
     }
 
     userLiked = type === 'like';
@@ -125,7 +125,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
 
       const incField = type === 'like' ? { likeCount: 1 } : { dislikeCount: 1 };
       if (entityType === 'Video') {
-        target = await Video.findByIdAndUpdate(entityId, { $inc: incField }, { new: true });
+        target = await Video.findByIdAndUpdate(entityId, { $inc: incField }, { returnDocument: 'after' });
         if (type === 'like') {
           await Playlist.updateOne(
             { owner: req.user._id, isSystem: true, systemType: 'liked_videos' },
@@ -133,7 +133,7 @@ export const toggleLike = asyncHandler(async (req, res) => {
           );
         }
       } else {
-        target = await Comment.findByIdAndUpdate(entityId, { $inc: incField }, { new: true });
+        target = await Comment.findByIdAndUpdate(entityId, { $inc: incField }, { returnDocument: 'after' });
       }
 
       userLiked = type === 'like';

@@ -60,7 +60,7 @@ export default function SearchResultChannelCard({ channel }) {
   const bio = channel.bio || '';
 
   return (
-    <article className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 w-full p-4 sm:p-6 rounded-2xl bg-[#17171D]/60 hover:bg-[#17171D] border border-white/5 transition-all">
+    <article className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 w-full p-4 sm:p-6 rounded-2xl bg-sv-card/90 hover:bg-sv-card border border-sv-border transition-all">
       <Link
         to={`/@${username}`}
         className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 flex-1 min-w-0 text-center sm:text-left group"
@@ -70,18 +70,18 @@ export default function SearchResultChannelCard({ channel }) {
           src={avatarUrl}
           name={displayName}
           size="lg"
-          className="w-20 h-20 sm:w-28 sm:h-28 ring-4 ring-white/5 group-hover:ring-[#FF3038]/40 transition-all shrink-0"
+          className="w-20 h-20 sm:w-28 sm:h-28 ring-4 ring-sv-border group-hover:ring-[#FF3038]/40 transition-all shrink-0"
         />
 
         <div className="flex-1 min-w-0">
-          <h3 className="text-base sm:text-xl font-bold text-white group-hover:text-[#FF3038] transition-colors truncate">
+          <h3 className="text-base sm:text-xl font-bold text-sv-text group-hover:text-[#FF3038] transition-colors truncate">
             {displayName}
           </h3>
-          <p className="text-xs sm:text-sm text-zinc-400 mb-2">
+          <p className="text-xs sm:text-sm text-sv-text-muted mb-2">
             @{username} • {formatViews(subCount).replace('views', 'subscribers')}
           </p>
           {bio && (
-            <p className="text-xs sm:text-sm text-zinc-400 line-clamp-2 leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-sv-text-muted line-clamp-2 leading-relaxed max-w-xl">
               {bio}
             </p>
           )}
@@ -99,7 +99,7 @@ export default function SearchResultChannelCard({ channel }) {
             leftIcon={isSubscribed ? Check : Plus}
             className={
               isSubscribed
-                ? 'bg-white/10 hover:bg-white/20 text-white'
+                ? ''
                 : 'shadow-lg shadow-[#FF3038]/20'
             }
           >

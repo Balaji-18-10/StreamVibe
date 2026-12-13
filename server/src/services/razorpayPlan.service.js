@@ -221,7 +221,7 @@ export async function ensureRazorpayPlans(options = {}) {
             status: 'active',
           },
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       planResults[planId] = envPlanId;
       logger.info(`[RazorpayPlan] Adopted environment-configured plan for ${planId}: ${envPlanId}`);
@@ -306,7 +306,7 @@ export async function ensureRazorpayPlans(options = {}) {
           status: 'active',
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     planResults[planId] = targetPlanId;
@@ -369,7 +369,7 @@ export async function syncRazorpayPlanIds(planMap, options = {}) {
           },
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     updatedPlans[norm] = {

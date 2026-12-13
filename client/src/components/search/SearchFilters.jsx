@@ -23,7 +23,7 @@ export default function SearchFilters({
   ];
 
   return (
-    <div className="w-full mb-6 border-b border-white/5 pb-4">
+    <div className="w-full mb-6 border-b border-sv-border pb-4">
       {/* ─── Top Filter Toggle Bar ─────────────────────────────── */}
       <div className="flex items-center justify-between gap-4">
         <button
@@ -32,7 +32,7 @@ export default function SearchFilters({
           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
             isOpen || hasActiveFilters
               ? 'bg-[#FF3038] text-white shadow-lg shadow-[#FF3038]/30'
-              : 'bg-[#17171D] text-zinc-300 hover:text-white hover:bg-[#202028] border border-white/5'
+              : 'bg-sv-card text-sv-text-secondary hover:text-sv-text hover:bg-sv-card-hover border border-sv-border'
           }`}
           aria-expanded={isOpen}
         >
@@ -47,7 +47,7 @@ export default function SearchFilters({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-[#FF3038] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-sv-text-muted hover:text-[#FF3038] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Filters</span>
@@ -57,11 +57,11 @@ export default function SearchFilters({
 
       {/* ─── Expandable Filters Panel ──────────────────────────── */}
       {isOpen && (
-        <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-[#17171D]/70 border border-white/5 flex flex-col gap-5 animate-fade-in">
+        <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-sv-card border border-sv-border flex flex-col gap-5 animate-fade-in">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {/* 1. Content Type Filter */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-sv-text-muted mb-2.5">
                 Content Type
               </label>
               <div className="flex flex-wrap gap-2">
@@ -75,8 +75,8 @@ export default function SearchFilters({
                       onClick={() => onSelectType(opt.id)}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                         isSelected
-                          ? 'bg-white text-black font-bold shadow-md'
-                          : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                          ? 'bg-sv-text text-sv-bg font-bold shadow-md'
+                          : 'bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text-secondary hover:text-sv-text'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -89,7 +89,7 @@ export default function SearchFilters({
 
             {/* 2. Sort By Filter */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-sv-text-muted mb-2.5">
                 Sort By
               </label>
               <div className="flex flex-wrap gap-2">
@@ -103,8 +103,8 @@ export default function SearchFilters({
                       onClick={() => onSelectSort(opt.id)}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                         isSelected
-                          ? 'bg-white text-black font-bold shadow-md'
-                          : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                          ? 'bg-sv-text text-sv-bg font-bold shadow-md'
+                          : 'bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text-secondary hover:text-sv-text'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -117,8 +117,8 @@ export default function SearchFilters({
           </div>
 
           {/* Backend Capabilities Note */}
-          <div className="flex items-start gap-2 pt-3 border-t border-white/5 text-[11px] text-zinc-500">
-            <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 pt-3 border-t border-sv-border text-[11px] text-sv-text-subtle">
+            <Info className="w-3.5 h-3.5 text-sv-text-muted shrink-0 mt-0.5" />
             <span>
               Real-time MongoDB text-score relevance, view count, and upload date sorting are supported.
               Category & Duration filter enhancements are scheduled for the next backend update.

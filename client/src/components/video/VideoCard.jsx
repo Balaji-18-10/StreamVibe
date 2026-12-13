@@ -5,7 +5,7 @@ import Avatar from '../ui/Avatar.jsx';
 import Badge from '../ui/Badge.jsx';
 import SaveToPlaylistModal from '../playlist/SaveToPlaylistModal.jsx';
 import { playlistService } from '../../services/index.js';
-import { formatViews, formatDuration, formatTimeAgo, optimizeCloudinaryUrl } from '../../utils/formatters.js';
+import { formatViews, formatDuration, formatTimeAgo, optimizeCloudinaryUrl, resolveMediaUrl } from '../../utils/formatters.js';
 
 export default function VideoCard({ video, className = '' }) {
   const navigate = useNavigate();
@@ -37,17 +37,17 @@ export default function VideoCard({ video, className = '' }) {
   const views = video.views || 0;
   const createdAt = video.createdAt;
   const isYouTube = video.source === 'youtube' || video.sourceType === 'youtube' || Boolean(video.youtubeVideoId);
-  const isShort = video.source === 'shorts' || video.type === 'short';
   const channel = video.owner || video.channel || {};
   const channelName = isYouTube
     ? (video.youtubeChannel?.channelTitle || channel.displayName || channel.username || 'YouTube Creator')
     : (channel.displayName || channel.username || 'Creator');
   const channelUsername = channel.username || 'channel';
-  const channelAvatar = channel.avatar?.url || channel.avatar || '';
+  const channelAvatar = resolveMediaUrl(channel.avatar);
 
+  const resolvedThumb = resolveMediaUrl(video.thumbnail);
   const rawThumbnail =
-    !imageError && (video.thumbnail?.url || video.thumbnail)
-      ? video.thumbnail?.url || video.thumbnail
+    !imageError && resolvedThumb
+      ? resolvedThumb
       : 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60';
 
   const thumbnailUrl = optimizeCloudinaryUrl(rawThumbnail, { width: 640 });
@@ -74,7 +74,7 @@ export default function VideoCard({ video, className = '' }) {
       {/* ─── Thumbnail Container ───────────────────────────────── */}
       <div
         onClick={() => navigate(`/watch/${id}`)}
-        className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#17171D] border border-white/5 shadow-md shadow-black/40 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-black/70 group-hover:border-[#FF3038]/30"
+        className="relative w-full aspect-video rounded-2xl overflow-hidden bg-sv-card border border-sv-border shadow-md shadow-black/10 dark:shadow-black/40 transition-all duration-300 group-hover:shadow-xl group-hover:shadow-black/20 dark:group-hover:shadow-black/70 group-hover:border-[#FF3038]/30"
       >
         <img
           src={thumbnailUrl}
@@ -121,7 +121,7 @@ export default function VideoCard({ video, className = '' }) {
             alt={channelName}
             name={channelName}
             size="sm"
-            className="ring-1 ring-white/10 group-hover/avatar:ring-[#FF3038]/50 transition-all"
+            className="ring-1 ring-sv-border group-hover/avatar:ring-[#FF3038]/50 transition-all"
           />
         </Link>
 
@@ -130,7 +130,7 @@ export default function VideoCard({ video, className = '' }) {
           {/* Title */}
           <Link
             to={`/watch/${id}`}
-            className="text-sm font-semibold text-white/95 line-clamp-2 leading-snug group-hover:text-[#FF3038] transition-colors duration-200"
+            className="text-sm font-semibold text-sv-text line-clamp-2 leading-snug group-hover:text-[#FF3038] transition-colors duration-200"
             title={title}
           >
             {title}
@@ -140,13 +140,13 @@ export default function VideoCard({ video, className = '' }) {
           <Link
             to={`/@${channelUsername}`}
             onClick={(e) => e.stopPropagation()}
-            className="text-xs font-medium text-[#A1A1AA] hover:text-white mt-1.5 truncate inline-block transition-colors"
+            className="text-xs font-medium text-sv-text-muted hover:text-sv-text mt-1.5 truncate inline-block transition-colors"
           >
             {channelName}
           </Link>
 
           {/* Metadata */}
-          <div className="flex items-center text-xs text-zinc-500 gap-1.5 mt-0.5">
+          <div className="flex items-center text-xs text-sv-text-subtle gap-1.5 mt-0.5">
             <span>{formatViews(views)}</span>
             <span className="text-[10px]">•</span>
             <span>{formatTimeAgo(createdAt)}</span>
@@ -158,14 +158,14 @@ export default function VideoCard({ video, className = '' }) {
           <button
             type="button"
             onClick={handleMenuToggle}
-            className="p-1 rounded-full text-zinc-400 opacity-0 group-hover:opacity-100 hover:text-white hover:bg-white/10 transition-all"
+            className="p-1 rounded-full text-sv-text-muted opacity-0 group-hover:opacity-100 hover:text-sv-text hover:bg-sv-subtle transition-all"
             aria-label="Video options"
           >
             <MoreVertical className="w-4 h-4" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-8 w-48 bg-[#17171D] border border-[#23232C] rounded-2xl p-1.5 shadow-2xl shadow-black/80 z-20 animate-fade-in backdrop-blur-md">
+            <div className="absolute right-0 top-8 w-48 bg-sv-elevated border border-sv-border rounded-2xl p-1.5 shadow-2xl shadow-black/20 dark:shadow-black/80 z-20 animate-fade-in backdrop-blur-md">
               <button
                 type="button"
                 onClick={async (e) => {
@@ -179,16 +179,16 @@ export default function VideoCard({ video, className = '' }) {
                     console.warn(err);
                   }
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-xl transition-colors text-left"
               >
                 {savedToWatchLater ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">Saved to Watch Later!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <span className="text-emerald-500">Saved to Watch Later!</span>
                   </>
                 ) : (
                   <>
-                    <Clock className="w-3.5 h-3.5 text-zinc-400" />
+                    <Clock className="w-3.5 h-3.5 text-sv-text-muted" />
                     <span>Save to Watch Later</span>
                   </>
                 )}
@@ -200,24 +200,24 @@ export default function VideoCard({ video, className = '' }) {
                   setMenuOpen(false);
                   setIsSaveModalOpen(true);
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-xl transition-colors text-left"
               >
-                <ListPlus className="w-3.5 h-3.5 text-zinc-400" />
+                <ListPlus className="w-3.5 h-3.5 text-sv-text-muted" />
                 <span>Save to Playlist</span>
               </button>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-xl transition-colors text-left"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">Link Copied!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <span className="text-emerald-500">Link Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Share2 className="w-3.5 h-3.5 text-zinc-400" />
+                    <Share2 className="w-3.5 h-3.5 text-sv-text-muted" />
                     <span>Share Video</span>
                   </>
                 )}

@@ -6,22 +6,16 @@ import {
   Trash2,
   X,
   Play,
-  Clock,
-  Eye,
-  AlertCircle,
   Loader2,
-  RefreshCw,
   AlertTriangle,
 } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
-import Badge from '../components/ui/Badge.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
-import VideoCardSkeleton from '../components/ui/VideoCardSkeleton.jsx';
 import { userService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
-import { formatViews, formatDuration, formatTimeAgo } from '../utils/formatters.js';
+import { formatViews, formatDuration, formatTimeAgo, resolveMediaUrl } from '../utils/formatters.js';
 
 export default function History() {
   const navigate = useNavigate();
@@ -126,26 +120,26 @@ export default function History() {
     : videos;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-sv-bg text-sv-text p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Toast */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#17171D] border border-[#FF3038]/30 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
+          <div className="fixed bottom-6 right-6 z-50 bg-sv-card border border-[#FF3038]/30 text-sv-text text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
             <span className="w-2 h-2 rounded-full bg-[#FF3038]" />
             <span>{toastMessage}</span>
           </div>
         )}
 
         {/* ─── Header & Actions ───────────────────────────────── */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#23232C]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-sv-border">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-black text-sv-text flex items-center gap-3">
               <span className="p-2 rounded-xl bg-[#FF3038]/10 text-[#FF3038] border border-[#FF3038]/20">
                 <HistoryIcon className="w-6 h-6" />
               </span>
               Watch History
             </h1>
-            <p className="text-sm text-zinc-400 mt-1">
+            <p className="text-sm text-sv-text-muted mt-1">
               Pick up where you left off. Videos are recorded in your history when you watch them.
             </p>
           </div>
@@ -156,7 +150,7 @@ export default function History() {
                 variant="outline"
                 size="sm"
                 onClick={() => setShowClearConfirm(true)}
-                className="text-red-400 border-red-500/20 hover:bg-red-500/10 flex items-center gap-2"
+                className="text-red-500 border-red-500/25 hover:bg-red-500/10 flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
                 Clear All History
@@ -167,29 +161,29 @@ export default function History() {
 
         {/* ─── Search & Controls Bar ──────────────────────────── */}
         {videos.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#17171D] border border-[#23232C] rounded-2xl p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-sv-card border border-sv-border rounded-2xl p-3 sm:p-4">
             <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-sv-text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search watch history..."
-                className="w-full bg-[#111116] border border-[#23232C] focus:border-[#FF3038] rounded-xl pl-9 pr-9 py-2 text-white text-xs outline-none transition-colors"
+                className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl pl-9 pr-9 py-2 text-sv-text placeholder:text-sv-text-subtle text-xs outline-none transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sv-text-subtle hover:text-sv-text"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="text-xs text-zinc-400 flex items-center gap-2">
-              <span>Total watched: <strong className="text-white">{pagination.total || videos.length}</strong> videos</span>
+            <div className="text-xs text-sv-text-muted flex items-center gap-2">
+              <span>Total watched: <strong className="text-sv-text">{pagination.total || videos.length}</strong> videos</span>
             </div>
           </div>
         )}
@@ -207,12 +201,12 @@ export default function History() {
         {isLoading && (
           <div className="space-y-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="flex gap-4 p-3 rounded-2xl bg-[#17171D] border border-white/5 animate-pulse">
-                <div className="w-48 aspect-video rounded-xl bg-zinc-800" />
+              <div key={i} className="flex gap-4 p-3 rounded-2xl bg-sv-card border border-sv-border animate-pulse">
+                <div className="w-48 aspect-video rounded-xl bg-sv-skeleton" />
                 <div className="flex-1 space-y-2 py-1">
-                  <div className="h-4 bg-zinc-800 rounded w-3/4" />
-                  <div className="h-3 bg-zinc-800 rounded w-1/3" />
-                  <div className="h-3 bg-zinc-800 rounded w-1/4" />
+                  <div className="h-4 bg-sv-skeleton rounded w-3/4" />
+                  <div className="h-3 bg-sv-skeleton rounded w-1/3" />
+                  <div className="h-3 bg-sv-skeleton rounded w-1/4" />
                 </div>
               </div>
             ))}
@@ -237,9 +231,9 @@ export default function History() {
 
         {/* ─── Search No Results ───────────────────────────────── */}
         {!isLoading && !error && videos.length > 0 && filteredVideos.length === 0 && (
-          <div className="py-12 text-center text-zinc-400 space-y-2">
-            <p className="text-sm font-semibold text-white">No history matching "{searchQuery}"</p>
-            <p className="text-xs text-zinc-500">Try searching for a different title or creator.</p>
+          <div className="py-12 text-center text-sv-text-muted space-y-2">
+            <p className="text-sm font-semibold text-sv-text">No history matching "{searchQuery}"</p>
+            <p className="text-xs text-sv-text-subtle">Try searching for a different title or creator.</p>
           </div>
         )}
 
@@ -253,7 +247,7 @@ export default function History() {
               return (
                 <div
                   key={id}
-                  className="group relative flex flex-col sm:flex-row gap-4 p-3 sm:p-4 rounded-2xl bg-[#17171D] border border-white/5 hover:border-[#FF3038]/30 transition-all hover:bg-[#1C1C24]"
+                  className="group relative flex flex-col sm:flex-row gap-4 p-3 sm:p-4 rounded-2xl bg-sv-card border border-sv-border hover:border-[#FF3038]/30 transition-all hover:bg-sv-card-hover"
                 >
                   {/* Thumbnail */}
                   <Link
@@ -262,8 +256,7 @@ export default function History() {
                   >
                     <img
                       src={
-                        vid.thumbnail?.url ||
-                        vid.thumbnail ||
+                        resolveMediaUrl(vid.thumbnail) ||
                         'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                       }
                       alt={vid.title}
@@ -291,7 +284,7 @@ export default function History() {
                       <div className="flex items-start justify-between gap-3">
                         <Link
                           to={`/watch/${id}`}
-                          className="text-sm sm:text-base font-bold text-white line-clamp-2 group-hover:text-[#FF3038] transition-colors leading-snug"
+                          className="text-sm sm:text-base font-bold text-sv-text line-clamp-2 group-hover:text-[#FF3038] transition-colors leading-snug"
                         >
                           {vid.title}
                         </Link>
@@ -299,7 +292,7 @@ export default function History() {
                         <button
                           type="button"
                           onClick={(e) => handleRemoveItem(e, id)}
-                          className="p-1.5 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0 opacity-0 group-hover:opacity-100"
+                          className="p-1.5 rounded-xl text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors shrink-0 opacity-0 group-hover:opacity-100"
                           title="Remove from history"
                         >
                           <X className="w-4 h-4" />
@@ -317,14 +310,14 @@ export default function History() {
                         </Link>
                         <Link
                           to={`/@${owner.username}`}
-                          className="text-xs text-zinc-400 hover:text-white transition-colors truncate"
+                          className="text-xs text-sv-text-muted hover:text-sv-text transition-colors truncate"
                         >
                           {owner.displayName || owner.username}
                         </Link>
                       </div>
 
                       {/* Metadata */}
-                      <div className="flex items-center gap-2 text-xs text-zinc-500 mt-2">
+                      <div className="flex items-center gap-2 text-xs text-sv-text-subtle mt-2">
                         <span>{formatViews(vid.views)}</span>
                         <span>•</span>
                         <span>Uploaded {formatTimeAgo(vid.createdAt)}</span>
@@ -332,7 +325,7 @@ export default function History() {
 
                       {/* Description preview */}
                       {vid.description && (
-                        <p className="text-xs text-zinc-500 line-clamp-1 mt-2 hidden sm:block">
+                        <p className="text-xs text-sv-text-subtle line-clamp-1 mt-2 hidden sm:block">
                           {vid.description}
                         </p>
                       )}
@@ -376,18 +369,18 @@ export default function History() {
 
         {/* ─── Clear All Confirmation Modal ───────────────────── */}
         {showClearConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="relative w-full max-w-md bg-[#17171D] border border-red-500/20 rounded-3xl p-6 shadow-2xl">
-              <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center mb-4 border border-red-500/20">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sv-backdrop backdrop-blur-sm animate-fade-in">
+            <div className="relative w-full max-w-md bg-sv-card border border-red-500/25 rounded-3xl p-6 shadow-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mb-4 border border-red-500/20">
                 <AlertTriangle className="w-6 h-6" />
               </div>
 
-              <h3 className="text-lg font-bold text-white">Clear Watch History?</h3>
-              <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
+              <h3 className="text-lg font-bold text-sv-text">Clear Watch History?</h3>
+              <p className="text-xs text-sv-text-muted mt-2 leading-relaxed">
                 Your StreamVibe watch history will be completely cleared from this account across all devices. This action cannot be undone.
               </p>
 
-              <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-white/5">
+              <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-sv-border">
                 <Button
                   variant="outline"
                   size="sm"

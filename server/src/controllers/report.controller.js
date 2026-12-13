@@ -694,7 +694,7 @@ export const moderateComment = asyncHandler(async (req, res) => {
       const updatedUser = await User.findByIdAndUpdate(
         authorId,
         { $inc: { warningCount: 1 } },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       const warningReason = cleanNotes || 'Your comment violated StreamVibe Community Standards.';

@@ -199,7 +199,7 @@ export async function upsertPaymentTransactionRecord({
           },
         },
       },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
     return updated;
   }
@@ -226,7 +226,7 @@ export async function upsertPaymentTransactionRecord({
             },
           },
         },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
       return updated;
     } catch (err) {

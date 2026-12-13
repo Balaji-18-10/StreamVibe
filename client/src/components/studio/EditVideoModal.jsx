@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { X, Upload, Image, Loader2, Check, AlertCircle } from 'lucide-react';
+import { X, Image, Loader2, AlertCircle } from 'lucide-react';
 import Button from '../ui/Button.jsx';
-import Input from '../ui/Input.jsx';
 import { videoService } from '../../services/index.js';
+import { resolveMediaUrl } from '../../utils/formatters.js';
 
 const CATEGORIES = [
   'Gaming',
@@ -17,8 +17,12 @@ const CATEGORIES = [
   'Other',
 ];
 
-export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
-  if (!isOpen || !video) return null;
+export default function EditVideoModal(props) {
+  if (!props.isOpen || !props.video) return null;
+  return <EditVideoModalContent {...props} />;
+}
+
+function EditVideoModalContent({ video, onClose, onUpdated }) {
 
   const [title, setTitle] = useState(video.title || '');
   const [description, setDescription] = useState(video.description || '');
@@ -28,7 +32,7 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
 
   const [newThumbnailFile, setNewThumbnailFile] = useState(null);
   const [thumbnailPreview, setThumbnailPreview] = useState(
-    video.thumbnail?.url || video.thumbnail || ''
+    resolveMediaUrl(video.thumbnail)
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,18 +89,18 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#17171D] border border-[#23232C] rounded-3xl shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-sv-elevated border border-sv-border rounded-3xl shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-white/5 sticky top-0 bg-[#17171D]/90 backdrop-blur-md z-10">
+        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-sv-border/60 sticky top-0 bg-sv-elevated/95 backdrop-blur-md z-10">
           <div>
-            <h3 className="text-lg font-bold text-white">Edit Video Details</h3>
-            <p className="text-xs text-zinc-400">Update metadata and settings for this video</p>
+            <h3 className="text-lg font-bold text-sv-text">Edit Video Details</h3>
+            <p className="text-xs text-sv-text-muted">Update metadata and settings for this video</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-xl text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -105,7 +109,7 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 flex flex-col gap-5">
           {error && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -113,7 +117,7 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
 
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider mb-2">
               Title <span className="text-[#FF3038]">*</span>
             </label>
             <input
@@ -121,18 +125,18 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
               value={title}
               maxLength={100}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-[#0B0B0F] border border-[#23232C] focus:border-[#FF3038] text-white text-sm rounded-xl px-4 py-2.5 outline-none transition-colors"
+              className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] text-sv-text text-sm rounded-xl px-4 py-2.5 outline-none transition-colors"
               placeholder="Add a title that describes your video"
               required
             />
-            <span className="block text-[11px] text-zinc-500 text-right mt-1">
+            <span className="block text-[11px] text-sv-text-subtle text-right mt-1">
               {title.length}/100
             </span>
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider mb-2">
               Description
             </label>
             <textarea
@@ -140,28 +144,28 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
               maxLength={5000}
               rows={4}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-[#0B0B0F] border border-[#23232C] focus:border-[#FF3038] text-white text-sm rounded-xl p-4 outline-none transition-colors resize-none leading-relaxed"
+              className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] text-sv-text text-sm rounded-xl p-4 outline-none transition-colors resize-none leading-relaxed"
               placeholder="Tell viewers about your video"
             />
-            <span className="block text-[11px] text-zinc-500 text-right mt-1">
+            <span className="block text-[11px] text-sv-text-subtle text-right mt-1">
               {description.length}/5000
             </span>
           </div>
 
           {/* Thumbnail Preview & Change */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider mb-2">
               Thumbnail
             </label>
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-              <div className="relative w-40 aspect-video rounded-xl overflow-hidden bg-black border border-white/10 shrink-0">
+              <div className="relative w-40 aspect-video rounded-xl overflow-hidden bg-black border border-sv-border shrink-0">
                 <img
                   src={thumbnailPreview}
                   alt="Thumbnail preview"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sv-subtle hover:bg-sv-subtle-hover border border-sv-border text-xs font-semibold text-sv-text transition-colors">
                 <Image className="w-4 h-4 text-[#FF3038]" />
                 <span>Replace Thumbnail</span>
                 <input
@@ -178,16 +182,16 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Category */}
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider mb-2">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#0B0B0F] border border-[#23232C] focus:border-[#FF3038] text-white text-sm rounded-xl px-3.5 py-2.5 outline-none transition-colors cursor-pointer"
+                className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] text-sv-text text-sm rounded-xl px-3.5 py-2.5 outline-none transition-colors cursor-pointer"
               >
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
+                  <option key={cat} value={cat} className="bg-sv-card text-sv-text">
                     {cat}
                   </option>
                 ))}
@@ -196,37 +200,37 @@ export default function EditVideoModal({ video, isOpen, onClose, onUpdated }) {
 
             {/* Visibility */}
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider mb-2">
                 Visibility
               </label>
               <select
                 value={visibility}
                 onChange={(e) => setVisibility(e.target.value)}
-                className="w-full bg-[#0B0B0F] border border-[#23232C] focus:border-[#FF3038] text-white text-sm rounded-xl px-3.5 py-2.5 outline-none transition-colors cursor-pointer"
+                className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] text-sv-text text-sm rounded-xl px-3.5 py-2.5 outline-none transition-colors cursor-pointer"
               >
-                <option value="public">Public — Anyone can watch</option>
-                <option value="unlisted">Unlisted — Anyone with link</option>
-                <option value="private">Private — Only you can watch</option>
+                <option value="public" className="bg-sv-card text-sv-text">Public — Anyone can watch</option>
+                <option value="unlisted" className="bg-sv-card text-sv-text">Unlisted — Anyone with link</option>
+                <option value="private" className="bg-sv-card text-sv-text">Private — Only you can watch</option>
               </select>
             </div>
           </div>
 
           {/* Tags */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider mb-2">
               Tags (comma separated)
             </label>
             <input
               type="text"
               value={tags}
               onChange={(e) => setTags(e.target.value)}
-              className="w-full bg-[#0B0B0F] border border-[#23232C] focus:border-[#FF3038] text-white text-sm rounded-xl px-4 py-2.5 outline-none transition-colors"
+              className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] text-sv-text text-sm rounded-xl px-4 py-2.5 outline-none transition-colors"
               placeholder="e.g. tech, coding, react, tutorial"
             />
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/5">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-sv-border/60">
             <Button variant="ghost" size="sm" type="button" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

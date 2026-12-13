@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
+import { useUIStore } from '../../store/uiStore.js';
 
 export default function GoogleLoginButton({
   onSuccess,
@@ -7,6 +8,7 @@ export default function GoogleLoginButton({
   isLoading = false,
   className = '',
 }) {
+  const activeTheme = useUIStore((state) => state.theme);
   const containerRef = useRef(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const [scriptError, setScriptError] = useState(false);
@@ -68,7 +70,7 @@ export default function GoogleLoginButton({
       );
       window.google.accounts.id.renderButton(containerRef.current, {
         type: 'standard',
-        theme: 'filled_black',
+        theme: activeTheme === 'light' ? 'outline' : 'filled_black',
         size: 'large',
         text: 'continue_with',
         shape: 'rectangular',
@@ -78,7 +80,7 @@ export default function GoogleLoginButton({
     } catch (err) {
       console.warn('Error rendering Google button:', err);
     }
-  }, [scriptLoaded, clientId, onSuccess, onError]);
+  }, [scriptLoaded, clientId, onSuccess, onError, activeTheme]);
 
   const handleFallbackClick = () => {
     if (!clientId) {
@@ -123,10 +125,10 @@ export default function GoogleLoginButton({
           type="button"
           onClick={handleFallbackClick}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-[#17171D] hover:bg-[#202027] border border-[#23232C] hover:border-zinc-700 text-white font-semibold text-sm transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-sv-card hover:bg-sv-card-hover border border-sv-border hover:border-sv-border-hover text-sv-text font-semibold text-sm transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {isLoading ? (
-            <Loader2 className="w-5 h-5 text-white animate-spin" />
+            <Loader2 className="w-5 h-5 text-sv-text animate-spin" />
           ) : (
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
               <path
@@ -154,8 +156,8 @@ export default function GoogleLoginButton({
       {/* Helpful configuration guidance banner if not yet configured */}
       {configNotice && (
         <div className="w-full p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2 text-left">
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-amber-300 leading-snug">{configNotice}</p>
+          <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-snug">{configNotice}</p>
         </div>
       )}
     </div>

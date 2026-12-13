@@ -331,10 +331,10 @@ export default function SubscriptionPlansModal({
           <Sparkles className="w-3.5 h-3.5" />
           <span>StreamVibe Premium Membership</span>
         </div>
-        <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+        <h2 className="text-2xl md:text-3xl font-extrabold text-sv-text tracking-tight">
           Flexible Daily Video Downloads
         </h2>
-        <p className="text-sm text-zinc-400 mt-2">
+        <p className="text-sm text-sv-text-muted mt-2">
           Choose a recurring monthly plan that fits your offline viewing lifestyle. Cancel anytime
           without penalty.
         </p>
@@ -342,12 +342,12 @@ export default function SubscriptionPlansModal({
 
       {/* Verifying Payment Banner */}
       {checkoutState === 'verifying_payment' && (
-        <div className="mb-6 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-200 animate-fade-in shadow-lg">
+        <div className="mb-6 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-800 dark:text-blue-200 animate-fade-in shadow-lg">
           <div className="flex items-start gap-3">
-            <Loader2 className="w-5 h-5 text-blue-400 shrink-0 mt-0.5 animate-spin" />
+            <Loader2 className="w-5 h-5 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5 animate-spin" />
             <div className="flex-1">
-              <h4 className="text-sm font-bold text-white">Verifying Payment with Server...</h4>
-              <p className="text-xs text-blue-200/90 mt-1 leading-relaxed">
+              <h4 className="text-sm font-bold text-sv-text">Verifying Payment with Server...</h4>
+              <p className="text-xs text-blue-700 dark:text-blue-200/90 mt-1 leading-relaxed">
                 Confirming cryptographic payment signature and gateway status for
                 {pendingAuthDetails?.planName ? ` ${pendingAuthDetails.planName}` : ' your subscription'}.
                 Please do not close this window.
@@ -359,14 +359,14 @@ export default function SubscriptionPlansModal({
 
       {/* Backend-Verified Subscription Activated Banner */}
       {checkoutState === 'activated' && activatedDetails && (
-        <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 animate-fade-in shadow-lg">
+        <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 animate-fade-in shadow-lg">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h4 className="text-sm font-bold text-white">
+              <h4 className="text-sm font-bold text-sv-text">
                 {activatedDetails.planName} Activated!
               </h4>
-              <p className="text-xs text-emerald-200/90 mt-1 leading-relaxed">
+              <p className="text-xs text-emerald-700 dark:text-emerald-200/90 mt-1 leading-relaxed">
                 Your payment has been verified and confirmed by our backend. Your daily download allowance
                 is now{' '}
                 <strong>
@@ -383,7 +383,7 @@ export default function SubscriptionPlansModal({
                     setCheckoutState('idle');
                     setActivatedDetails(null);
                   }}
-                  className="text-xs font-semibold text-white bg-emerald-600/40 hover:bg-emerald-600/60 px-3 py-1.5 rounded-lg border border-emerald-500/40 transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-500/40 transition-colors cursor-pointer"
                 >
                   Continue
                 </button>
@@ -395,15 +395,15 @@ export default function SubscriptionPlansModal({
 
       {/* Verification Pending Banner */}
       {checkoutState === 'verification_pending' && (
-        <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 animate-fade-in shadow-lg">
+        <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 animate-fade-in shadow-lg">
           <div className="flex items-start gap-3">
-            <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5 animate-pulse" />
+            <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5 animate-pulse" />
             <div className="flex-1">
-              <h4 className="text-sm font-bold text-white">Payment Authorized – Verification Pending</h4>
-              <p className="text-xs text-amber-300/90 mt-1 leading-relaxed">
+              <h4 className="text-sm font-bold text-sv-text">Payment Authorized – Verification Pending</h4>
+              <p className="text-xs text-amber-800 dark:text-amber-300/90 mt-1 leading-relaxed">
                 Your authorization has been recorded with the payment gateway
                 {pendingAuthDetails?.paymentId && (
-                  <span className="font-mono text-xs ml-1 text-amber-200">
+                  <span className="font-mono text-xs ml-1 font-semibold">
                     (ID: {pendingAuthDetails.paymentId})
                   </span>
                 )}
@@ -414,7 +414,7 @@ export default function SubscriptionPlansModal({
                   type="button"
                   onClick={handleRefreshPendingStatus}
                   disabled={isRefreshingStatus}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-amber-600/50 hover:bg-amber-600/70 px-3 py-1.5 rounded-lg border border-amber-500/40 transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 px-3 py-1.5 rounded-lg border border-amber-500/40 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingStatus ? 'animate-spin' : ''}`} />
                   <span>{isRefreshingStatus ? 'Checking...' : 'Check Status'}</span>
@@ -425,7 +425,7 @@ export default function SubscriptionPlansModal({
                     setCheckoutState('idle');
                     setPendingAuthDetails(null);
                   }}
-                  className="text-xs font-semibold text-amber-200 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg border border-white/10 transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-sv-text-secondary hover:text-sv-text bg-sv-subtle hover:bg-sv-subtle-hover px-3 py-1.5 rounded-lg border border-sv-border transition-colors cursor-pointer"
                 >
                   Dismiss Notice
                 </button>
@@ -437,15 +437,15 @@ export default function SubscriptionPlansModal({
 
       {/* Dismissed Feedback */}
       {checkoutState === 'dismissed' && (
-        <div className="mb-6 p-3.5 rounded-xl bg-zinc-800/60 border border-zinc-700/60 text-zinc-300 text-xs flex items-center justify-between">
+        <div className="mb-6 p-3.5 rounded-xl bg-sv-subtle border border-sv-border text-sv-text-secondary text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-zinc-400 shrink-0" />
+            <Info className="w-4 h-4 text-sv-text-muted shrink-0" />
             <span>Checkout was closed. You have not been charged.</span>
           </div>
           <button
             type="button"
             onClick={() => setCheckoutState('idle')}
-            className="text-xs text-zinc-400 hover:text-white underline ml-2"
+            className="text-xs text-sv-text-muted hover:text-sv-text underline ml-2"
           >
             Dismiss
           </button>
@@ -454,16 +454,16 @@ export default function SubscriptionPlansModal({
 
       {/* Error Feedback */}
       {errorMessage && (
-        <div className="mb-6 p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-300 text-xs flex items-start gap-2.5">
-          <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5">
+          <ShieldAlert className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
           <div className="flex-1">
-            <span className="font-semibold block text-red-200">Checkout Error</span>
+            <span className="font-semibold block text-red-800 dark:text-red-200">Checkout Error</span>
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            className="text-red-400 hover:text-red-200 p-0.5"
+            className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-200 p-0.5"
             aria-label="Dismiss error"
           >
             <X className="w-3.5 h-3.5" />
@@ -500,9 +500,9 @@ export default function SubscriptionPlansModal({
       </div>
 
       {/* Security and Trust Footer */}
-      <div className="mt-8 pt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
+      <div className="mt-8 pt-6 border-t border-sv-border/60 flex flex-wrap items-center justify-between gap-4 text-xs text-sv-text-subtle">
         <div className="flex items-center gap-2">
-          <CreditCard className="w-4 h-4 text-zinc-400" />
+          <CreditCard className="w-4 h-4 text-sv-text-muted" />
           <span>Secure 256-bit SSL encrypted recurring payment via Razorpay</span>
         </div>
         <div className="flex items-center gap-4">
@@ -519,13 +519,13 @@ export default function SubscriptionPlansModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-6xl bg-[#0F0F14] border border-[#23232C] rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl shadow-black/80 my-8 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/60 dark:bg-black/80 backdrop-blur-md animate-fade-in">
+      <div className="relative w-full max-w-6xl bg-sv-elevated border border-sv-border rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl shadow-black/25 dark:shadow-black/80 my-8 max-h-[90vh] overflow-y-auto">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-full text-sv-text-muted hover:text-sv-text bg-sv-subtle hover:bg-sv-subtle-hover transition-colors cursor-pointer"
           aria-label="Close subscription plans"
         >
           <X className="w-5 h-5" />

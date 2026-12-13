@@ -1,9 +1,9 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseURL: import.meta.env?.VITE_API_BASE_URL || '/api/v1',
   withCredentials: true, // Send cookies (refresh token)
-  timeout: 30000,
+  timeout: 45000, // Allow tolerance for Render free-tier cold-start spin-ups
 });
 
 // ─── Request Interceptor — inject access token ───────────
@@ -51,7 +51,10 @@ api.interceptors.response.use(
 
     const isAuthRoute =
       originalRequest.url?.includes('/auth/login') ||
+      originalRequest.url?.includes('/auth/google') ||
+      originalRequest.url?.includes('/auth/otp/') ||
       originalRequest.url?.includes('/auth/refresh') ||
+      originalRequest.url?.includes('/auth/logout') ||
       originalRequest.url?.includes('/auth/register') ||
       originalRequest.url?.includes('/auth/forgot-password') ||
       originalRequest.url?.includes('/auth/reset-password');

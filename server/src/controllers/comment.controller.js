@@ -609,7 +609,7 @@ export const updateComment = asyncHandler(async (req, res) => {
       $set: updateFields,
       $inc: { editVersion: 1 },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updatedComment) {
@@ -890,7 +890,7 @@ export const translateComment = asyncHandler(async (req, res) => {
         editVersion: comment.editVersion || 1,
         provider: result.provider,
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 
     return sendSuccess(res, {

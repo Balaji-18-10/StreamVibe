@@ -175,7 +175,7 @@ export const incrementView = asyncHandler(async (req, res) => {
   const video = await Video.findByIdAndUpdate(
     req.params.id,
     { $inc: { views: 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!video) {

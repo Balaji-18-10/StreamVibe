@@ -4,8 +4,6 @@ import {
   Search as SearchIcon,
   SearchX,
   Loader2,
-  Sparkles,
-  ArrowRight,
   TrendingUp,
 } from 'lucide-react';
 import SearchResultVideoCard from '../components/search/SearchResultVideoCard.jsx';
@@ -199,17 +197,17 @@ export default function Search() {
         <div className="w-16 h-16 rounded-2xl bg-[#FF3038]/10 border border-[#FF3038]/20 text-[#FF3038] flex items-center justify-center mx-auto mb-5 shadow-lg shadow-[#FF3038]/5">
           <SearchIcon className="w-8 h-8" />
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
+        <h2 className="text-xl sm:text-2xl font-bold text-sv-text mb-2">
           Find your next favorite video
         </h2>
-        <p className="text-sm text-zinc-400 max-w-md mx-auto mb-8 leading-relaxed">
+        <p className="text-sm text-sv-text-muted max-w-md mx-auto mb-8 leading-relaxed">
           {query.trim().length === 1
             ? 'Search query must be at least 2 characters. Please enter a more specific keyword.'
             : 'Type a query in the search bar above or explore trending topics below.'}
         </p>
 
         <div className="max-w-xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3 flex items-center justify-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-sv-text-subtle mb-3 flex items-center justify-center gap-1.5">
             <TrendingUp className="w-3.5 h-3.5 text-[#FF3038]" />
             Trending Topics
           </p>
@@ -219,7 +217,7 @@ export default function Search() {
                 key={topic}
                 type="button"
                 onClick={() => navigate(`/search?q=${encodeURIComponent(topic)}`)}
-                className="px-3.5 py-2 rounded-xl bg-[#17171D] hover:bg-[#202028] border border-white/5 hover:border-[#FF3038]/30 text-xs text-zinc-300 hover:text-white font-medium transition-all"
+                className="px-3.5 py-2 rounded-xl bg-sv-card hover:bg-sv-card-hover border border-sv-border hover:border-[#FF3038]/30 text-xs text-sv-text-secondary hover:text-sv-text font-medium transition-all"
               >
                 {topic}
               </button>
@@ -235,12 +233,12 @@ export default function Search() {
       {/* ─── Search Header ─────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl font-bold text-sv-text flex items-center gap-2">
             <span>Results for</span>
             <span className="text-[#FF3038]">"{query}"</span>
           </h1>
           {!isLoading && pagination.total !== undefined && (
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-sv-text-muted mt-0.5">
               About {pagination.total} {pagination.total === 1 ? 'result' : 'results'} found
             </p>
           )}
@@ -265,20 +263,20 @@ export default function Search() {
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="flex flex-col sm:flex-row gap-4 p-3 rounded-2xl bg-[#17171D]/40 border border-white/5 animate-pulse"
+              className="flex flex-col sm:flex-row gap-4 p-3 rounded-2xl bg-sv-card/60 border border-sv-border animate-pulse"
             >
-              <div className="w-full sm:w-72 md:w-80 lg:w-96 aspect-video rounded-xl bg-white/10 shrink-0" />
+              <div className="w-full sm:w-72 md:w-80 lg:w-96 aspect-video rounded-xl bg-sv-skeleton shrink-0" />
               <div className="flex-1 flex flex-col justify-between py-1 gap-3">
                 <div className="flex flex-col gap-2">
-                  <div className="w-3/4 h-5 rounded bg-white/10" />
-                  <div className="w-1/3 h-3 rounded bg-white/5" />
+                  <div className="w-3/4 h-5 rounded bg-sv-skeleton" />
+                  <div className="w-1/3 h-3 rounded bg-sv-subtle" />
                   <div className="flex items-center gap-2 mt-2">
-                    <div className="w-7 h-7 rounded-full bg-white/10" />
-                    <div className="w-24 h-3.5 rounded bg-white/10" />
+                    <div className="w-7 h-7 rounded-full bg-sv-skeleton" />
+                    <div className="w-24 h-3.5 rounded bg-sv-skeleton" />
                   </div>
-                  <div className="w-full h-3 rounded bg-white/5 mt-1" />
+                  <div className="w-full h-3 rounded bg-sv-subtle mt-1" />
                 </div>
-                <div className="w-20 h-4 rounded bg-white/5" />
+                <div className="w-20 h-4 rounded bg-sv-subtle" />
               </div>
             </div>
           ))}
@@ -295,13 +293,13 @@ export default function Search() {
       ) : results.length === 0 ? (
         /* ─── Empty Results State ─────────────────────────────── */
         <div className="py-16 text-center max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-[#17171D] border border-white/5 text-zinc-500 flex items-center justify-center mx-auto mb-5 shadow-lg">
+          <div className="w-16 h-16 rounded-2xl bg-sv-card border border-sv-border text-sv-text-subtle flex items-center justify-center mx-auto mb-5 shadow-lg">
             <SearchX className="w-8 h-8 stroke-[1.5]" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">
+          <h2 className="text-xl font-bold text-sv-text mb-2">
             No results found for "{query}"
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 mb-6 leading-relaxed">
+          <p className="text-xs sm:text-sm text-sv-text-muted mb-6 leading-relaxed">
             Try different keywords, check your spelling, or remove filters to find what you're looking for.
           </p>
           {hasActiveFilters ? (
@@ -340,7 +338,7 @@ export default function Search() {
                 size="md"
                 onClick={handleLoadMore}
                 disabled={isLoadingMore}
-                className="px-8 border-[#23232C] hover:border-[#FF3038]/30"
+                className="px-8 border-sv-border hover:border-[#FF3038]/30"
               >
                 {isLoadingMore ? (
                   <>
@@ -354,7 +352,7 @@ export default function Search() {
             </div>
           ) : (
             results.length > 5 && (
-              <div className="text-center py-8 text-xs text-zinc-500 border-t border-white/5 mt-4">
+              <div className="text-center py-8 text-xs text-sv-text-subtle border-t border-sv-border mt-4">
                 You've reached the end of the search results.
               </div>
             )

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { protect } from '../middleware/auth.middleware.js';
+import { protect, protectDownloadAccess } from '../middleware/auth.middleware.js';
 import {
   getDownloadQuota,
   getDownloadEntitlement,
@@ -15,24 +15,21 @@ import {
 
 const router = Router();
 
-// All download endpoints strictly require authentication
-router.use(protect);
+// Entitlement, quota and history inspection (strict user authentication)
+router.get('/quota', protect, getDownloadQuota);
+router.get('/entitlement', protect, getDownloadEntitlement);
+router.get('/history', protect, getHistory);
 
-// Entitlement, quota and history inspection
-router.get('/quota', getDownloadQuota);
-router.get('/entitlement', getDownloadEntitlement);
-router.get('/history', getHistory);
-
-// Phase 4: Registered Device Management
-router.get('/devices', getDevices);
-router.delete('/devices/:deviceId', revokeDeviceHandler);
-router.post('/devices/:deviceId/revoke', revokeDeviceHandler);
+// Phase 4: Registered Device Management (strict user authentication)
+router.get('/devices', protect, getDevices);
+router.delete('/devices/:deviceId', protect, revokeDeviceHandler);
+router.post('/devices/:deviceId/revoke', protect, revokeDeviceHandler);
 
 // Secure Download Workflow endpoints
-router.post('/request', requestDownload);
-router.get('/:downloadId/status', getStatus);
-router.get('/:downloadId/file', downloadVideoFile);
-router.post('/:downloadId/complete', completeDownload);
-router.post('/:downloadId/cancel', cancelDownload);
+router.post('/request', protect, requestDownload);
+router.get('/:downloadId/status', protect, getStatus);
+router.get('/:downloadId/file', protectDownloadAccess, downloadVideoFile);
+router.post('/:downloadId/complete', protectDownloadAccess, completeDownload);
+router.post('/:downloadId/cancel', protect, cancelDownload);
 
 export default router;
