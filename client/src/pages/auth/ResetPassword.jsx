@@ -80,7 +80,7 @@ export default function ResetPassword() {
   const displayError = validationError || error;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
+    <div className="min-h-screen bg-sv-bg flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
       {/* Background radial gradient glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#FF3038]/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -94,27 +94,27 @@ export default function ResetPassword() {
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#FF3038] to-[#FF6B6B] flex items-center justify-center shadow-lg shadow-[#FF3038]/30">
               <Play className="w-5 h-5 text-white fill-white ml-0.5" />
             </div>
-            <span className="text-2xl font-black tracking-tight text-white">
+            <span className="text-2xl font-black tracking-tight text-sv-text">
               Stream<span className="text-[#FF3038]">Vibe</span>
             </span>
           </Link>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Set new password</h1>
-          <p className="text-sm text-zinc-400 mt-1.5">
+          <h1 className="text-2xl font-bold text-sv-text tracking-tight">Set new password</h1>
+          <p className="text-sm text-sv-text-muted mt-1.5">
             Choose a strong password to secure your StreamVibe account
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-[#17171D] border border-[#23232C] rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-sm">
+        <div className="bg-sv-card border border-sv-border rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/10 dark:shadow-black/80 backdrop-blur-sm">
           {isSuccess ? (
             <div className="space-y-6 text-center animate-fade-in">
-              <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto text-emerald-400">
+              <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto text-emerald-500 dark:text-emerald-400">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-white mb-2">Password reset successful</h2>
-                <p className="text-xs text-zinc-400 leading-relaxed">
+                <h2 className="text-lg font-bold text-sv-text mb-2">Password reset successful</h2>
+                <p className="text-xs text-sv-text-muted leading-relaxed">
                   Your password has been securely updated. You are being redirected to your home
                   feed...
                 </p>
@@ -137,9 +137,9 @@ export default function ResetPassword() {
               {/* Error Banner */}
               {displayError && (
                 <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-start gap-3 animate-fade-in">
-                  <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-xs text-red-300 leading-relaxed font-medium">
+                    <p className="text-xs text-red-700 dark:text-red-300 leading-relaxed font-medium">
                       {displayError}
                     </p>
                     {displayError.toLowerCase().includes('token') && (
@@ -159,12 +159,12 @@ export default function ResetPassword() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="token"
-                    className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                    className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider"
                   >
                     Reset Token
                   </label>
                   <div className="relative flex items-center">
-                    <div className="absolute left-3.5 text-zinc-400 pointer-events-none">
+                    <div className="absolute left-3.5 text-sv-text-muted pointer-events-none">
                       <KeyRound className="w-4 h-4" />
                     </div>
                     <input
@@ -176,7 +176,7 @@ export default function ResetPassword() {
                         setToken(e.target.value);
                         if (validationError) setValidationError('');
                       }}
-                      className="w-full bg-[#0E0E12] border border-[#23232C] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-white placeholder-zinc-500 text-sm rounded-xl pl-10 pr-4 py-3 transition-colors outline-none font-mono text-xs"
+                      className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-sv-text placeholder-sv-text-subtle rounded-xl pl-10 pr-4 py-3 transition-colors outline-none font-mono text-xs"
                       disabled={isLoading}
                     />
                   </div>
@@ -187,12 +187,12 @@ export default function ResetPassword() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="newPassword"
-                  className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                  className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider"
                 >
                   New Password
                 </label>
                 <div className="relative flex items-center">
-                  <div className="absolute left-3.5 text-zinc-400 pointer-events-none">
+                  <div className="absolute left-3.5 text-sv-text-muted pointer-events-none">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -204,14 +204,14 @@ export default function ResetPassword() {
                       setPassword(e.target.value);
                       if (validationError) setValidationError('');
                     }}
-                    className="w-full bg-[#0E0E12] border border-[#23232C] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-white placeholder-zinc-500 text-sm rounded-xl pl-10 pr-11 py-3 transition-colors outline-none"
+                    className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-sv-text placeholder-sv-text-subtle text-sm rounded-xl pl-10 pr-11 py-3 transition-colors outline-none"
                     disabled={isLoading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     tabIndex={-1}
-                    className="absolute right-3 p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                    className="absolute right-3 p-1 rounded-lg text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -226,12 +226,12 @@ export default function ResetPassword() {
                         <div
                           key={step}
                           className={`h-full flex-1 rounded-full transition-colors duration-300 ${
-                            step <= passwordStrength.score ? passwordStrength.color : 'bg-zinc-800'
+                            step <= passwordStrength.score ? passwordStrength.color : 'bg-sv-skeleton'
                           }`}
                         />
                       ))}
                     </div>
-                    <div className="flex justify-between items-center text-[10px] text-zinc-400">
+                    <div className="flex justify-between items-center text-[10px] text-sv-text-muted">
                       <span>Strength: {passwordStrength.label}</span>
                       <span>Min 8 characters</span>
                     </div>
@@ -243,12 +243,12 @@ export default function ResetPassword() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="confirmNewPassword"
-                  className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                  className="block text-xs font-semibold text-sv-text-secondary uppercase tracking-wider"
                 >
                   Confirm New Password
                 </label>
                 <div className="relative flex items-center">
-                  <div className="absolute left-3.5 text-zinc-400 pointer-events-none">
+                  <div className="absolute left-3.5 text-sv-text-muted pointer-events-none">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -260,21 +260,21 @@ export default function ResetPassword() {
                       setConfirmPassword(e.target.value);
                       if (validationError) setValidationError('');
                     }}
-                    className="w-full bg-[#0E0E12] border border-[#23232C] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-white placeholder-zinc-500 text-sm rounded-xl pl-10 pr-11 py-3 transition-colors outline-none"
+                    className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-sv-text placeholder-sv-text-subtle text-sm rounded-xl pl-10 pr-11 py-3 transition-colors outline-none"
                     disabled={isLoading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
                     tabIndex={-1}
-                    className="absolute right-3 p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                    className="absolute right-3 p-1 rounded-lg text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
                     aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {confirmPassword && password === confirmPassword && (
-                  <p className="text-[11px] text-emerald-400 flex items-center gap-1 pl-1">
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 pl-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Passwords match
                   </p>
                 )}
@@ -296,7 +296,7 @@ export default function ResetPassword() {
               <div className="pt-3 text-center">
                 <Link
                   to="/login"
-                  className="text-xs text-zinc-400 hover:text-white transition-colors font-medium"
+                  className="text-xs text-sv-text-muted hover:text-sv-text transition-colors font-medium"
                 >
                   Cancel and return to Sign In
                 </Link>

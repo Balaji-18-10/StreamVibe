@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Eye, Flame } from 'lucide-react';
+import { Play, Flame } from 'lucide-react';
 import Badge from '../ui/Badge.jsx';
-import { formatViews, formatDuration } from '../../utils/formatters.js';
+import { formatViews, formatDuration, resolveMediaUrl } from '../../utils/formatters.js';
 
 export default function ChannelShortCard({ short }) {
   const [imageError, setImageError] = useState(false);
@@ -16,10 +16,8 @@ export default function ChannelShortCard({ short }) {
 
   const defaultThumbnail =
     'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80';
-  const thumbnailUrl =
-    !imageError && (short.thumbnail?.url || short.thumbnail)
-      ? short.thumbnail?.url || short.thumbnail
-      : defaultThumbnail;
+  const resolvedThumb = resolveMediaUrl(short.thumbnail);
+  const thumbnailUrl = !imageError && resolvedThumb ? resolvedThumb : defaultThumbnail;
 
   return (
     <Link
@@ -27,7 +25,7 @@ export default function ChannelShortCard({ short }) {
       className="group/short flex flex-col gap-2 w-full select-none cursor-pointer"
     >
       {/* ─── 9:16 Vertical Card ────────────────────────────────── */}
-      <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-[#17171D] border border-white/5 shadow-md shadow-black/40 transition-all duration-300 group-hover/short:shadow-xl group-hover/short:shadow-black/70 group-hover/short:border-[#FF3038]/40">
+      <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-sv-card border border-sv-border shadow-md shadow-black/15 dark:shadow-black/40 transition-all duration-300 group-hover/short:shadow-xl group-hover/short:shadow-black/25 dark:group-hover/short:shadow-black/70 group-hover/short:border-[#FF3038]/40">
         <img
           src={thumbnailUrl}
           alt={title}
@@ -59,10 +57,10 @@ export default function ChannelShortCard({ short }) {
 
       {/* ─── Title & Views ─────────────────────────────────────── */}
       <div className="px-0.5">
-        <h4 className="text-xs sm:text-sm font-semibold text-white group-hover/short:text-[#FF3038] line-clamp-2 leading-snug transition-colors mb-1">
+        <h4 className="text-xs sm:text-sm font-semibold text-sv-text group-hover/short:text-[#FF3038] line-clamp-2 leading-snug transition-colors mb-1">
           {title}
         </h4>
-        <p className="text-[11px] text-zinc-400 font-medium">
+        <p className="text-[11px] text-sv-text-muted font-medium">
           {formatViews(views)}
         </p>
       </div>

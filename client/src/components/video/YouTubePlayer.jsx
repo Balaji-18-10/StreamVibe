@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, AlertCircle, ExternalLink, RefreshCw, Loader2 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { AlertCircle, ExternalLink, RefreshCw, Loader2 } from 'lucide-react';
 import { useAudioStore } from '../../store/audioStore.js';
 
 let isScriptLoading = false;
@@ -326,7 +326,7 @@ export default function YouTubePlayer({
 
   return (
     <div
-      className={`relative w-full aspect-video bg-black rounded-2xl overflow-hidden select-none shadow-2xl shadow-black/80 border border-white/5 ${className}`}
+      className={`relative w-full aspect-video bg-black rounded-2xl overflow-hidden select-none shadow-2xl shadow-black/25 dark:shadow-black/80 border border-sv-border/60 ${className}`}
     >
       {/* ─── Poster & Initial Loading Indicator ─────────────────── */}
       {isBuffering && !hasError && (

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ThumbsUp,
@@ -11,15 +11,13 @@ import {
   Play,
   Pause,
   Music2,
-  Plus,
   Check,
   Loader2,
   AlertCircle,
 } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
-import Button from '../ui/Button.jsx';
 import ShortCommentsDrawer from './ShortCommentsDrawer.jsx';
-import { formatViews } from '../../utils/formatters.js';
+import { formatViews, resolveMediaUrl } from '../../utils/formatters.js';
 import { likeService, subscriptionService, videoService } from '../../services/index.js';
 import { useAuthStore } from '../../store/authStore.js';
 import { useAudioStore } from '../../store/audioStore.js';
@@ -56,7 +54,7 @@ export default function ShortCard({
 
   // Social states
   const [likes, setLikes] = useState(short.likeCount || 0);
-  const [dislikes, setDislikes] = useState(short.dislikeCount || 0);
+  const [_dislikes, setDislikes] = useState(short.dislikeCount || 0);
   const [userReaction, setUserReaction] = useState(null); // 'like' | 'dislike' | null
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -309,8 +307,8 @@ export default function ShortCard({
           isNearActive ? (
             <video
               ref={videoRef}
-              src={short.videoFile?.url || short.videoUrl}
-              poster={short.thumbnail?.url || short.thumbnail}
+              src={resolveMediaUrl(short.videoFile) || resolveMediaUrl(short.videoUrl)}
+              poster={resolveMediaUrl(short.thumbnail) || undefined}
               loop
               playsInline
               preload={isActive ? 'auto' : 'metadata'}
@@ -325,14 +323,14 @@ export default function ShortCard({
               }}
               className="w-full h-full object-cover cursor-pointer select-none"
             />
-          ) : (
+          ) : resolveMediaUrl(short.thumbnail) ? (
             <img
-              src={short.thumbnail?.url || short.thumbnail}
+              src={resolveMediaUrl(short.thumbnail)}
               alt={short.title}
               className="w-full h-full object-cover select-none"
               loading="lazy"
             />
-          )
+          ) : null
         ) : (
           <div className="flex flex-col items-center justify-center p-6 text-center text-zinc-500">
             <AlertCircle className="w-10 h-10 mb-2" />

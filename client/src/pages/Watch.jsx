@@ -4,13 +4,8 @@ import {
   ThumbsUp,
   ThumbsDown,
   Share2,
-  Bookmark,
-  Bell,
   Check,
-  Eye,
-  Calendar,
   Sparkles,
-  AlertCircle,
   Loader2,
   ListPlus,
   MessageSquare,
@@ -27,7 +22,7 @@ import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
-import { formatViews, formatTimeAgo } from '../utils/formatters.js';
+import { formatViews, formatTimeAgo, resolveMediaUrl } from '../utils/formatters.js';
 import { videoService, likeService, subscriptionService, downloadService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
 
@@ -46,7 +41,7 @@ export default function Watch() {
 
   // Likes & Dislikes state
   const [likeCount, setLikeCount] = useState(0);
-  const [dislikeCount, setDislikeCount] = useState(0);
+  const [_dislikeCount, setDislikeCount] = useState(0);
   const [reactionState, setReactionState] = useState({ isLiked: false, isDisliked: false });
   const [isLiking, setIsLiking] = useState(false);
 
@@ -278,7 +273,7 @@ export default function Watch() {
           throw new Error(errData?.message || 'Failed to stream video file');
         }
 
-        const filename = `${(video.title || 'video').replace(/[^a-zA-Z0-9_\-\. ]/g, '').trim() || 'video'}.mp4`;
+        const filename = `${(video.title || 'video').replace(/[^a-zA-Z0-9_\-. ]/g, '').trim() || 'video'}.mp4`;
         let downloadedBytes = 0;
         let savedDirectly = false;
 
@@ -354,7 +349,7 @@ export default function Watch() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <Loader2 className="w-10 h-10 text-[#FF3038] animate-spin" />
-        <p className="text-xs text-[#A1A1AA] font-medium">Loading video player...</p>
+        <p className="text-xs text-sv-text-muted font-medium">Loading video player...</p>
       </div>
     );
   }
@@ -384,8 +379,8 @@ export default function Watch() {
       <div className="flex-1 min-w-0 flex flex-col gap-4">
         {/* 1. Custom Video Player */}
         <CustomVideoPlayer
-          url={video.videoFile?.url || video.videoUrl}
-          thumbnail={video.thumbnail?.url || video.thumbnail}
+          url={resolveMediaUrl(video.videoFile) || resolveMediaUrl(video.videoUrl)}
+          thumbnail={resolveMediaUrl(video.thumbnail)}
           title={video.title}
           source={video.source || video.sourceType}
           youtubeVideoId={video.youtubeVideoId}
@@ -393,12 +388,12 @@ export default function Watch() {
         />
 
         {/* 2. Video Title */}
-        <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-tight leading-snug">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-sv-text tracking-tight leading-snug">
           {video.title}
         </h1>
 
         {/* 3. Creator Bar & Social Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-sv-border">
           {/* Creator Profile */}
           <div className="flex items-center gap-3">
             <Link to={`/@${owner.username}`} className="group">
@@ -414,17 +409,17 @@ export default function Watch() {
               <div className="flex items-center gap-2">
                 <Link
                   to={`/@${owner.username}`}
-                  className="text-sm font-bold text-white hover:text-[#FF3038] transition-colors truncate max-w-[200px]"
+                  className="text-sm font-bold text-sv-text hover:text-[#FF3038] transition-colors truncate max-w-[200px]"
                 >
                   {channelDisplayName}
                 </Link>
                 {isYouTube && (
-                  <span className="px-1.5 py-0.5 rounded bg-red-600/20 text-red-400 text-[10px] font-semibold border border-red-500/20">
+                  <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-500 text-[10px] font-semibold border border-red-500/25">
                     YouTube
                   </span>
                 )}
               </div>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-sv-text-subtle">
                 {subscriberCount} {subscriberCount === 1 ? 'subscriber' : 'subscribers'}
               </span>
             </div>
@@ -446,24 +441,24 @@ export default function Watch() {
           {/* Social Action Buttons */}
           <div className="flex items-center gap-2">
             {/* Like / Dislike Pill */}
-            <div className="flex items-center bg-[#17171D] border border-[#23232C] rounded-full overflow-hidden">
+            <div className="flex items-center bg-sv-card border border-sv-border rounded-full overflow-hidden">
               <button
                 type="button"
                 onClick={() => handleToggleReaction('like')}
-                className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold hover:bg-white/5 transition-colors cursor-pointer ${
-                  reactionState.isLiked ? 'text-[#FF3038]' : 'text-zinc-300'
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold hover:bg-sv-subtle transition-colors cursor-pointer ${
+                  reactionState.isLiked ? 'text-[#FF3038]' : 'text-sv-text-secondary'
                 }`}
                 title="I like this"
               >
                 <ThumbsUp className={`w-4 h-4 ${reactionState.isLiked ? 'fill-current' : ''}`} />
                 <span>{likeCount}</span>
               </button>
-              <div className="w-[1px] h-5 bg-[#23232C]" />
+              <div className="w-[1px] h-5 bg-sv-border" />
               <button
                 type="button"
                 onClick={() => handleToggleReaction('dislike')}
-                className={`px-3.5 py-2 text-xs hover:bg-white/5 transition-colors cursor-pointer ${
-                  reactionState.isDisliked ? 'text-[#FF3038]' : 'text-zinc-400 hover:text-white'
+                className={`px-3.5 py-2 text-xs hover:bg-sv-subtle transition-colors cursor-pointer ${
+                  reactionState.isDisliked ? 'text-[#FF3038]' : 'text-sv-text-muted hover:text-sv-text'
                 }`}
                 title="I dislike this"
               >
@@ -508,9 +503,9 @@ export default function Watch() {
               disabled={downloadState.loading}
               className={`rounded-full transition-all ${
                 downloadState.status === 'completed'
-                  ? 'text-emerald-400 border-emerald-800/40 bg-emerald-950/20'
+                  ? 'text-sv-success border-emerald-500/40 bg-emerald-500/10'
                   : downloadState.status === 'error'
-                  ? 'text-rose-400 border-rose-800/40'
+                  ? 'text-sv-danger border-rose-500/40'
                   : ''
               }`}
               title="Download video for offline viewing"
@@ -534,7 +529,7 @@ export default function Watch() {
                 }
                 setIsReportModalOpen(true);
               }}
-              className="rounded-full text-zinc-400 hover:text-red-400"
+              className="rounded-full text-sv-text-muted hover:text-red-500"
               title="Report this video"
             >
               Report
@@ -559,19 +554,19 @@ export default function Watch() {
           <div
             className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-3 animate-fade-in ${
               downloadState.status === 'error'
-                ? 'bg-rose-950/40 border-rose-800/60 text-rose-200'
-                : 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200'
+                ? 'bg-sv-danger-muted border-rose-500/40 text-sv-danger'
+                : 'bg-sv-success-muted border-emerald-500/40 text-sv-success'
             }`}
           >
             <span>{downloadState.message}</span>
             <div className="flex items-center gap-3 shrink-0">
-              <Link to="/downloads" className="underline font-semibold hover:text-white">
+              <Link to="/downloads" className="underline font-semibold hover:opacity-80">
                 View Downloads Page
               </Link>
               <button
                 type="button"
                 onClick={() => setDownloadState({ loading: false, status: null, message: '' })}
-                className="hover:opacity-75 cursor-pointer text-zinc-400 hover:text-white"
+                className="hover:opacity-75 cursor-pointer text-sv-text-muted hover:text-sv-text"
               >
                 ✕
               </button>
@@ -580,8 +575,8 @@ export default function Watch() {
         )}
 
         {/* 4. Description & Metadata Box */}
-        <div className="p-4 rounded-2xl bg-[#17171D] border border-[#23232C] flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-zinc-300">
+        <div className="p-4 rounded-2xl bg-sv-card border border-sv-border flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-sv-text-secondary">
             <span>{formatViews(video.views)}</span>
             <span>•</span>
             <span>{formatTimeAgo(video.createdAt)}</span>
@@ -594,7 +589,7 @@ export default function Watch() {
           </div>
 
           {/* Description Text */}
-          <div className="text-xs sm:text-sm text-zinc-300 whitespace-pre-line leading-relaxed">
+          <div className="text-xs sm:text-sm text-sv-text-secondary whitespace-pre-line leading-relaxed">
             {video.description ? (
               descriptionExpanded ? (
                 video.description
@@ -602,7 +597,7 @@ export default function Watch() {
                 <span className="line-clamp-3">{video.description}</span>
               )
             ) : (
-              <span className="text-zinc-500 italic">No description provided.</span>
+              <span className="text-sv-text-subtle italic">No description provided.</span>
             )}
           </div>
 
@@ -610,7 +605,7 @@ export default function Watch() {
             <button
               type="button"
               onClick={() => setDescriptionExpanded((prev) => !prev)}
-              className="self-start text-xs font-bold text-white hover:text-[#FF3038] mt-1 transition-colors cursor-pointer"
+              className="self-start text-xs font-bold text-sv-text hover:text-[#FF3038] mt-1 transition-colors cursor-pointer"
             >
               {descriptionExpanded ? 'Show less' : '...Show more'}
             </button>
@@ -618,7 +613,7 @@ export default function Watch() {
 
           {/* Tags */}
           {video.tags && video.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-sv-border">
               {video.tags.map((tag, idx) => (
                 <span key={idx} className="text-xs text-[#FF3038] hover:underline cursor-pointer">
                   #{tag}
@@ -662,9 +657,9 @@ export default function Watch() {
           </div>
         )}
 
-        <div className="flex items-center gap-2 pb-1 border-b border-white/5">
+        <div className="flex items-center gap-2 pb-1 border-b border-sv-border">
           <Sparkles className="w-4 h-4 text-[#FF3038]" />
-          <h3 className="text-sm font-bold text-white">Recommended Videos</h3>
+          <h3 className="text-sm font-bold text-sv-text">Recommended Videos</h3>
         </div>
 
         {recommended.length > 0 ? (
@@ -674,7 +669,7 @@ export default function Watch() {
             ))}
           </div>
         ) : (
-          <div className="py-12 text-center text-xs text-zinc-500">
+          <div className="py-12 text-center text-xs text-sv-text-subtle">
             No related videos found for this topic.
           </div>
         )}

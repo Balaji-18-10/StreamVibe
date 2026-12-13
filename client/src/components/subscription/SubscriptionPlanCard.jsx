@@ -25,14 +25,14 @@ export default function SubscriptionPlanCard({
   const PlanIcon = planIcons[plan.id] || Sparkles;
 
   const cardBorderClass = isCurrentPlan
-    ? 'border-emerald-500/60 ring-1 ring-emerald-500/40 bg-[#161B18]'
+    ? 'border-emerald-500/60 ring-1 ring-emerald-500/40 bg-emerald-500/[0.04] dark:bg-[#161B18]'
     : plan.isPopular
-    ? 'border-[#FF3038]/60 ring-1 ring-[#FF3038]/30 bg-[#1A1517]'
-    : 'border-[#23232C] bg-[#17171D] hover:border-[#32323E]';
+    ? 'border-[#FF3038]/60 ring-1 ring-[#FF3038]/30 bg-[#FF3038]/[0.03] dark:bg-[#1A1517]'
+    : 'border-sv-border bg-sv-card hover:border-sv-border-hover';
 
   return (
     <div
-      className={`relative rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 shadow-xl shadow-black/40 ${cardBorderClass} ${
+      className={`relative rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 shadow-xl shadow-black/5 dark:shadow-black/40 ${cardBorderClass} ${
         plan.colorScheme.highlightGlow
       }`}
     >
@@ -54,46 +54,46 @@ export default function SubscriptionPlanCard({
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
                 plan.id === 'gold'
-                  ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400'
+                  ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-600 dark:text-yellow-400'
                   : plan.id === 'silver'
-                  ? 'bg-slate-700/30 border-slate-500/40 text-slate-200'
+                  ? 'bg-slate-500/15 border-slate-400/40 text-slate-700 dark:text-slate-200'
                   : plan.id === 'bronze'
-                  ? 'bg-amber-950/60 border-amber-800/80 text-amber-400'
-                  : 'bg-zinc-800 border-zinc-700 text-zinc-400'
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400'
+                  : 'bg-sv-subtle border-sv-border text-sv-text-muted'
               }`}
             >
               <PlanIcon className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white tracking-tight">{plan.displayName}</h3>
-              <span className="text-[11px] text-zinc-400 font-medium">{plan.tagline}</span>
+              <h3 className="text-lg font-bold text-sv-text tracking-tight">{plan.displayName}</h3>
+              <span className="text-[11px] text-sv-text-muted font-medium">{plan.tagline}</span>
             </div>
           </div>
         </div>
 
         {/* Pricing Display */}
-        <div className="my-5 pb-5 border-b border-white/5">
+        <div className="my-5 pb-5 border-b border-sv-border/60">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            <span className="text-3xl md:text-4xl font-extrabold text-sv-text tracking-tight">
               {plan.price === 0 ? '₹0' : `₹${plan.price}`}
             </span>
-            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-sv-text-muted uppercase tracking-wider">
               / month
             </span>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">{plan.description}</p>
+          <p className="text-xs text-sv-text-muted mt-1">{plan.description}</p>
         </div>
 
         {/* Daily Download Quota Highlight Box */}
         <div
           className={`p-3.5 rounded-xl border mb-6 flex items-center justify-between ${
             plan.id === 'gold'
-              ? 'bg-yellow-500/5 border-yellow-500/20 text-yellow-300'
+              ? 'bg-yellow-500/10 border-yellow-500/25 text-yellow-800 dark:text-yellow-300'
               : plan.id === 'silver'
-              ? 'bg-slate-800/40 border-slate-600/40 text-slate-200'
+              ? 'bg-slate-500/10 border-slate-500/30 text-slate-800 dark:text-slate-200'
               : plan.id === 'bronze'
-              ? 'bg-amber-950/30 border-amber-800/40 text-amber-300'
-              : 'bg-zinc-800/40 border-zinc-700/50 text-zinc-300'
+              ? 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
+              : 'bg-sv-subtle border-sv-border text-sv-text-secondary'
           }`}
         >
           <div>
@@ -109,12 +109,12 @@ export default function SubscriptionPlanCard({
 
         {/* Feature List */}
         <div className="space-y-2.5 mb-6">
-          <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
+          <span className="text-[11px] font-semibold text-sv-text-subtle uppercase tracking-wider block">
             What's included:
           </span>
           {plan.features.map((feature, idx) => (
-            <div key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300">
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+            <div key={idx} className="flex items-start gap-2.5 text-xs text-sv-text-secondary">
+              <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
               <span>{feature}</span>
             </div>
           ))}
@@ -122,12 +122,12 @@ export default function SubscriptionPlanCard({
       </div>
 
       {/* Action Button */}
-      <div className="pt-4 border-t border-white/5">
+      <div className="pt-4 border-t border-sv-border/60">
         {isCurrentPlan ? (
           <button
             type="button"
             disabled
-            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 cursor-default flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 cursor-default flex items-center justify-center gap-1.5"
           >
             <ShieldCheck className="w-4 h-4" />
             <span>Active Plan</span>
@@ -136,7 +136,7 @@ export default function SubscriptionPlanCard({
           <button
             type="button"
             disabled
-            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-800/60 border border-zinc-700/50 text-zinc-400 cursor-default flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-sv-subtle border border-sv-border text-sv-text-muted cursor-default flex items-center justify-center gap-1.5"
           >
             <span>Included by Default</span>
           </button>

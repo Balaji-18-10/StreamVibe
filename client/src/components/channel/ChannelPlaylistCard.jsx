@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ListVideo, Play, Lock, Globe, EyeOff } from 'lucide-react';
-import Badge from '../ui/Badge.jsx';
+import { resolveMediaUrl } from '../../utils/formatters.js';
 
 export default function ChannelPlaylistCard({ playlist, isOwner = false }) {
   const [imageError, setImageError] = useState(false);
@@ -14,13 +14,10 @@ export default function ChannelPlaylistCard({ playlist, isOwner = false }) {
 
   // Determine thumbnail from playlist or its first video
   const firstVideo = playlist.videos?.[0]?.video || playlist.videos?.[0];
-  const firstVideoThumb = firstVideo?.thumbnail?.url || firstVideo?.thumbnail;
+  const resolvedThumb = resolveMediaUrl(playlist.thumbnail) || resolveMediaUrl(firstVideo?.thumbnail);
   const defaultThumbnail =
     'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60';
-  const thumbnailUrl =
-    !imageError && (playlist.thumbnail || firstVideoThumb)
-      ? playlist.thumbnail || firstVideoThumb
-      : defaultThumbnail;
+  const thumbnailUrl = !imageError && resolvedThumb ? resolvedThumb : defaultThumbnail;
 
   return (
     <Link
@@ -28,7 +25,7 @@ export default function ChannelPlaylistCard({ playlist, isOwner = false }) {
       className="group/playlist flex flex-col gap-2.5 w-full select-none cursor-pointer"
     >
       {/* ─── 16:9 Thumbnail with Playlist Bar ──────────────────── */}
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#17171D] border border-white/5 shadow-md shadow-black/40 transition-all duration-300 group-hover/playlist:shadow-xl group-hover/playlist:shadow-black/70 group-hover/playlist:border-[#FF3038]/30">
+      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-sv-card border border-sv-border shadow-md shadow-black/15 dark:shadow-black/40 transition-all duration-300 group-hover/playlist:shadow-xl group-hover/playlist:shadow-black/25 dark:group-hover/playlist:shadow-black/70 group-hover/playlist:border-[#FF3038]/30">
         <img
           src={thumbnailUrl}
           alt={name}
@@ -78,10 +75,10 @@ export default function ChannelPlaylistCard({ playlist, isOwner = false }) {
 
       {/* ─── Details ───────────────────────────────────────────── */}
       <div className="px-0.5">
-        <h4 className="text-sm font-bold text-white group-hover/playlist:text-[#FF3038] line-clamp-2 leading-snug transition-colors mb-1">
+        <h4 className="text-sm font-bold text-sv-text group-hover/playlist:text-[#FF3038] line-clamp-2 leading-snug transition-colors mb-1">
           {name}
         </h4>
-        <p className="text-xs font-semibold text-zinc-400 hover:text-white transition-colors">
+        <p className="text-xs font-semibold text-sv-text-muted group-hover/playlist:text-sv-text transition-colors">
           View full playlist
         </p>
       </div>

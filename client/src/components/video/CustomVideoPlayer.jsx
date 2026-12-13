@@ -9,7 +9,6 @@ import {
   Minimize,
   RotateCcw,
   RotateCw,
-  Settings,
   AlertCircle,
   Loader2,
 } from 'lucide-react';
@@ -24,7 +23,7 @@ export const extractYouTubeId = (url) => {
   const trimmed = url.trim();
   if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
   const match = trimmed.match(
-    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i
+    /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i
   );
   return match ? match[1] : '';
 };
@@ -60,6 +59,27 @@ export default function CustomVideoPlayer({
       />
     );
   }
+
+  return (
+    <NativeVideoPlayer
+      url={url}
+      thumbnail={thumbnail}
+      title={title}
+      onPlay={onPlay}
+      onEnded={onEnded}
+      className={className}
+    />
+  );
+}
+
+function NativeVideoPlayer({
+  url,
+  thumbnail,
+  title: _title = '',
+  onPlay,
+  onEnded,
+  className = '',
+}) {
 
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -198,18 +218,21 @@ export default function CustomVideoPlayer({
   };
 
   // ─── Volume Controls ───────────────────────────────────────
-  const handleVolumeChange = (newVolume) => {
-    const video = videoRef.current;
-    const clamped = Math.max(0, Math.min(newVolume, 1));
-    setVolume(clamped);
-    if (video) {
-      video.volume = clamped;
-      video.muted = clamped === 0;
-    }
-    setIsMuted(clamped === 0);
-  };
+  const handleVolumeChange = useCallback(
+    (newVolume) => {
+      const video = videoRef.current;
+      const clamped = Math.max(0, Math.min(newVolume, 1));
+      setVolume(clamped);
+      if (video) {
+        video.volume = clamped;
+        video.muted = clamped === 0;
+      }
+      setIsMuted(clamped === 0);
+    },
+    [setVolume, setIsMuted]
+  );
 
-  const toggleMute = () => {
+  const toggleMute = useCallback(() => {
     storeToggleMute();
     const video = videoRef.current;
     if (!video) return;
@@ -218,7 +241,7 @@ export default function CustomVideoPlayer({
     if (!nextMuted) {
       video.volume = volume > 0 ? volume : 1;
     }
-  };
+  }, [storeToggleMute, isMuted, volume]);
 
   // ─── Speed Controls ────────────────────────────────────────
   const changeSpeed = (rate) => {
@@ -231,7 +254,7 @@ export default function CustomVideoPlayer({
   };
 
   // ─── Fullscreen Controls ───────────────────────────────────
-  const toggleFullscreen = () => {
+  const toggleFullscreen = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
 
@@ -246,7 +269,7 @@ export default function CustomVideoPlayer({
         .then(() => setIsFullscreen(false))
         .catch((err) => console.warn('Exit fullscreen error:', err));
     }
-  };
+  }, []);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -257,7 +280,7 @@ export default function CustomVideoPlayer({
   }, []);
 
   // ─── Autohide Controls on Inactivity ───────────────────────
-  const showControlsTemporarily = () => {
+  const showControlsTemporarily = useCallback(() => {
     setControlsVisible(true);
     if (hideControlsTimerRef.current) {
       clearTimeout(hideControlsTimerRef.current);
@@ -268,7 +291,7 @@ export default function CustomVideoPlayer({
         setSpeedMenuOpen(false);
       }, 2500);
     }
-  };
+  }, [isPlaying]);
 
   const handleMouseMove = () => {
     showControlsTemporarily();
@@ -335,7 +358,16 @@ export default function CustomVideoPlayer({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [togglePlay, seekTo, currentTime, volume, toggleFullscreen]);
+  }, [
+    togglePlay,
+    seekTo,
+    currentTime,
+    volume,
+    toggleFullscreen,
+    toggleMute,
+    handleVolumeChange,
+    showControlsTemporarily,
+  ]);
 
   // ─── HTML5 Video Events ────────────────────────────────────
   const handleTimeUpdate = () => {
@@ -387,7 +419,7 @@ export default function CustomVideoPlayer({
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative w-full aspect-video bg-black rounded-2xl overflow-hidden select-none group shadow-2xl shadow-black/80 ${className}`}
+      className={`relative w-full aspect-video bg-black rounded-2xl overflow-hidden select-none group shadow-2xl shadow-black/25 dark:shadow-black/80 ${className}`}
     >
       {/* ─── Native Video Element ──────────────────────────────── */}
       {url ? (

@@ -29,23 +29,23 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0B0B0F] flex items-center justify-center p-6 text-white animate-fade-in">
-          <div className="max-w-md w-full bg-[#17171D] border border-[#23232C] rounded-2xl p-8 shadow-2xl flex flex-col items-center text-center gap-5">
+        <div className="min-h-screen bg-sv-bg flex items-center justify-center p-6 text-sv-text animate-fade-in">
+          <div className="max-w-md w-full bg-sv-card border border-sv-border rounded-2xl p-8 shadow-2xl flex flex-col items-center text-center gap-5">
             <div className="w-16 h-16 rounded-2xl bg-[#FF3038]/10 border border-[#FF3038]/20 flex items-center justify-center text-[#FF3038]">
               <AlertTriangle className="w-8 h-8" />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <h2 className="text-xl font-bold tracking-tight text-white">
+              <h2 className="text-xl font-bold tracking-tight text-sv-text">
                 Something went wrong
               </h2>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-sv-text-muted leading-relaxed">
                 An unexpected interface error occurred. You can reload this view or return to the home feed.
               </p>
             </div>
 
-            {this.state.error && process.env.NODE_ENV !== 'production' && (
-              <pre className="w-full max-h-32 overflow-y-auto p-3 rounded-xl bg-black/50 border border-white/5 text-[11px] text-red-400 text-left font-mono whitespace-pre-wrap">
+            {this.state.error && import.meta.env?.DEV && (
+              <pre className="w-full max-h-32 overflow-y-auto p-3 rounded-xl bg-sv-surface-secondary border border-sv-border text-[11px] text-red-600 dark:text-red-400 text-left font-mono whitespace-pre-wrap">
                 {this.state.error.message || String(this.state.error)}
               </pre>
             )}

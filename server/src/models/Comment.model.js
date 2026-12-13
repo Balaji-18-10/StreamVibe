@@ -98,13 +98,12 @@ const commentSchema = new mongoose.Schema(
 );
 
 // Synchronize author and user fields
-commentSchema.pre('save', function (next) {
+commentSchema.pre('save', function () {
   if (this.author && !this.user) {
     this.user = this.author;
   } else if (this.user && !this.author) {
     this.author = this.user;
   }
-  next();
 });
 
 // Virtual alias for text

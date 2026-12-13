@@ -101,7 +101,6 @@ export function buildRazorpaySubscriptionOptions(checkoutData, user = {}, callba
   const {
     onSuccess = () => {},
     onDismiss = () => {},
-    onFailure = () => {},
   } = callbacks;
 
   return {

@@ -29,7 +29,7 @@ export default function NotificationToast() {
 
   return (
     <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full animate-bounce-subtle">
-      <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4 shadow-2xl shadow-black/90 flex items-start gap-3 backdrop-blur-xl">
+      <div className="bg-sv-elevated border border-sv-border rounded-2xl p-4 shadow-2xl shadow-black/25 dark:shadow-black/90 flex items-start gap-3 backdrop-blur-xl">
         {/* Left icon / avatar */}
         <div className="relative shrink-0 mt-0.5">
           <Avatar
@@ -45,12 +45,12 @@ export default function NotificationToast() {
         {/* Content */}
         <div className="flex-1 min-w-0 cursor-pointer" onClick={handleClick}>
           <div className="flex items-center justify-between gap-2 mb-0.5">
-            <span className="text-xs font-bold text-white truncate">
+            <span className="text-xs font-bold text-sv-text truncate">
               {activeToast.sender?.displayName || activeToast.sender?.username || 'New Notification'}
             </span>
-            <span className="text-[10px] text-zinc-500 shrink-0">Just now</span>
+            <span className="text-[10px] text-sv-text-subtle shrink-0">Just now</span>
           </div>
-          <p className="text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-sv-text-secondary line-clamp-2 leading-relaxed">
             {activeToast.message}
           </p>
           <div className="flex items-center gap-1 text-[11px] text-[#FF3038] font-semibold mt-1.5 hover:underline">
@@ -63,7 +63,7 @@ export default function NotificationToast() {
         <button
           type="button"
           onClick={dismissToast}
-          className="text-zinc-500 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors shrink-0"
+          className="text-sv-text-subtle hover:text-sv-text p-1 rounded-lg hover:bg-sv-subtle transition-colors shrink-0"
           aria-label="Dismiss toast"
         >
           <X className="w-4 h-4" />

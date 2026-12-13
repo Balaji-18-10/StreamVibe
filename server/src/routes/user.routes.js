@@ -4,6 +4,7 @@ import {
   updateProfile,
   updateAvatar,
   updateBanner,
+  requestDeleteAccountOtp,
   deleteAccount,
   getWatchHistory,
   removeFromWatchHistory,
@@ -19,6 +20,7 @@ const router = Router();
 router.patch('/me/profile', protect, updateProfile);
 router.patch('/me/avatar', protect, avatarUpload, updateAvatar);
 router.patch('/me/banner', protect, bannerUpload, updateBanner);
+router.post('/me/delete-otp', protect, requestDeleteAccountOtp);
 router.delete('/me', protect, deleteAccount);
 router.get('/me/history', protect, getWatchHistory);
 router.delete('/me/history/:videoId', protect, removeFromWatchHistory);

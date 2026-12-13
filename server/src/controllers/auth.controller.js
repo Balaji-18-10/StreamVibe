@@ -1,10 +1,39 @@
 import User from '../models/User.model.js';
 import Playlist from '../models/Playlist.model.js';
-import { asyncHandler, sendSuccess } from '../utils/apiHelpers.js';
-import { verifyRefreshToken, generateTokenPair as tokenPair } from '../utils/jwt.js';
+import TrustedDevice from '../models/TrustedDevice.model.js';
+import LoginAttempt from '../models/LoginAttempt.model.js';
+import { asyncHandler, sendSuccess, getPagination, buildPaginationMeta } from '../utils/apiHelpers.js';
+import {
+  createUserSession,
+  rotateSessionRefreshToken,
+  revokeSessionBySid,
+  revokeSessionByRefreshToken,
+  revokeAllUserSessions,
+  listActiveUserSessions,
+} from '../services/session.service.js';
+import {
+  completeOrChallengeLogin,
+  verifyOtpChallenge,
+  resendOtpChallenge,
+  issueTrustedDevice,
+  recordLoginAttempt,
+  resolveTrustedDeviceDays,
+} from '../services/loginSecurity.service.js';
+import { extractDeviceContext } from '../services/deviceContext.service.js';
 import { OAuth2Client } from 'google-auth-library';
-import { getGoogleClientId } from '../config/env.js';
+import { getGoogleClientId, getPrimaryClientUrl } from '../config/env.js';
+import { verifyRefreshToken } from '../utils/jwt.js';
 import crypto from 'crypto';
+
+function attachTrustedDeviceCookie(res, trustedCookie) {
+  if (trustedCookie?.rawTrustToken && trustedCookie?.cookieName) {
+    res.cookie(
+      trustedCookie.cookieName,
+      trustedCookie.rawTrustToken,
+      trustedCookie.cookieOptions
+    );
+  }
+}
 
 // ─── Helper: Set refresh token in httpOnly cookie ──────────
 const getCookieOptions = (maxAge = 0) => ({
@@ -28,7 +57,7 @@ export const register = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'All fields are required.' });
   }
 
-  const user = await User.create({ username, email, password, displayName });
+  const user = await User.create({ username, email, password, displayName, hasLocalPassword: true });
 
   // Create system playlists for new user
   await Promise.all([
@@ -36,13 +65,26 @@ export const register = asyncHandler(async (req, res) => {
     Playlist.create({ name: 'Liked Videos', owner: user._id, visibility: 'private', isSystem: true, systemType: 'liked_videos' }),
   ]);
 
-  const { accessToken, refreshToken } = tokenPair(user);
-  user.refreshToken = refreshToken;
-  await user.save({ validateBeforeSave: false });
+  const deviceContext = extractDeviceContext(req);
+  const { accessToken, refreshToken, sid } = await createUserSession({ user, req });
+  const trustedCookie = await issueTrustedDevice({ user, deviceContext });
+  await recordLoginAttempt({
+    userId: user._id,
+    attemptedIdentifier: user.email,
+    authMethod: 'password',
+    outcome: 'success',
+    deviceContext,
+  });
 
   setRefreshCookie(res, refreshToken);
+  attachTrustedDeviceCookie(res, trustedCookie);
 
-  return sendSuccess(res, { accessToken, user: user.toPublicProfile() }, 'Account created successfully', 201);
+  return sendSuccess(
+    res,
+    { otpRequired: false, accessToken, sid, user: user.toPublicProfile() },
+    'Account created successfully',
+    201
+  );
 });
 
 // POST /api/v1/auth/login
@@ -54,6 +96,8 @@ export const login = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Email or username and password are required.' });
   }
 
+  const deviceContext = extractDeviceContext(req);
+
   // Support login via either email or username (case-insensitive)
   const user = await User.findOne({
     $or: [
@@ -63,16 +107,52 @@ export const login = asyncHandler(async (req, res) => {
   }).select('+password');
 
   if (!user || !(await user.comparePassword(password))) {
+    await recordLoginAttempt({
+      userId: user?._id || null,
+      attemptedIdentifier: identifier,
+      authMethod: 'password',
+      outcome: 'failed_credentials',
+      deviceContext,
+    });
     return res.status(401).json({ success: false, message: 'Invalid email/username or password.' });
   }
 
-  const { accessToken, refreshToken } = tokenPair(user);
-  user.refreshToken = refreshToken;
-  await user.save({ validateBeforeSave: false });
+  const securityResult = await completeOrChallengeLogin({
+    user,
+    req,
+    authMethod: 'password',
+    rememberMe: rememberMe !== false,
+    deviceContext,
+  });
 
-  setRefreshCookie(res, refreshToken, rememberMe);
+  if (securityResult.otpRequired) {
+    return sendSuccess(
+      res,
+      {
+        otpRequired: true,
+        challengeToken: securityResult.challengeToken,
+        channel: securityResult.channel,
+        maskedDestination: securityResult.maskedDestination,
+        expiresInSeconds: securityResult.expiresInSeconds,
+        resendCooldownSeconds: securityResult.resendCooldownSeconds,
+      },
+      'Additional verification required. Please enter the verification code sent to your email.'
+    );
+  }
 
-  return sendSuccess(res, { accessToken, user: user.toPublicProfile() }, 'Logged in successfully');
+  setRefreshCookie(res, securityResult.refreshToken, rememberMe);
+  attachTrustedDeviceCookie(res, securityResult.trustedCookie);
+
+  return sendSuccess(
+    res,
+    {
+      otpRequired: false,
+      accessToken: securityResult.accessToken,
+      sid: securityResult.sid,
+      user: user.toPublicProfile(),
+    },
+    'Logged in successfully'
+  );
 });
 
 // POST /api/v1/auth/google
@@ -90,6 +170,7 @@ export const googleAuth = asyncHandler(async (req, res) => {
     });
   }
 
+  const deviceContext = extractDeviceContext(req);
   const client = new OAuth2Client(googleClientId);
 
   let payload;
@@ -100,6 +181,12 @@ export const googleAuth = asyncHandler(async (req, res) => {
     });
     payload = ticket.getPayload();
   } catch (err) {
+    await recordLoginAttempt({
+      attemptedIdentifier: 'google_oauth',
+      authMethod: 'google',
+      outcome: 'failed_credentials',
+      deviceContext,
+    });
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired Google authentication token. ' + (err.message || ''),
@@ -129,6 +216,7 @@ export const googleAuth = asyncHandler(async (req, res) => {
   let user = await User.findOne({
     $or: [{ googleId }, { email }],
   });
+  let isNewGoogleUser = false;
 
   if (user) {
     // If user was registered with email/password, link Google ID
@@ -143,6 +231,7 @@ export const googleAuth = asyncHandler(async (req, res) => {
       user.isVerified = true;
     }
   } else {
+    isNewGoogleUser = true;
     // Generate unique username from email prefix or name
     let baseUsername = (email.split('@')[0] || name)
       .toLowerCase()
@@ -167,6 +256,7 @@ export const googleAuth = asyncHandler(async (req, res) => {
       displayName: name,
       password: randomPassword,
       googleId,
+      hasLocalPassword: false,
       avatar: picture ? { url: picture, publicId: '' } : { url: '', publicId: '' },
       isVerified: true,
     });
@@ -190,45 +280,329 @@ export const googleAuth = asyncHandler(async (req, res) => {
     ]);
   }
 
-  const { accessToken, refreshToken: newRefreshToken } = tokenPair(user);
-  user.refreshToken = newRefreshToken;
   await user.save({ validateBeforeSave: false });
 
-  setRefreshCookie(res, newRefreshToken);
+  if (isNewGoogleUser) {
+    const { accessToken, refreshToken: newRefreshToken, sid } = await createUserSession({ user, req });
+    const trustedCookie = await issueTrustedDevice({ user, deviceContext });
+    await recordLoginAttempt({
+      userId: user._id,
+      attemptedIdentifier: user.email,
+      authMethod: 'google',
+      outcome: 'success',
+      deviceContext,
+    });
+
+    setRefreshCookie(res, newRefreshToken);
+    attachTrustedDeviceCookie(res, trustedCookie);
+
+    return sendSuccess(
+      res,
+      { otpRequired: false, accessToken, sid, user: user.toPublicProfile() },
+      'Google authentication successful'
+    );
+  }
+
+  const securityResult = await completeOrChallengeLogin({
+    user,
+    req,
+    authMethod: 'google',
+    rememberMe: true,
+    deviceContext,
+  });
+
+  if (securityResult.otpRequired) {
+    return sendSuccess(
+      res,
+      {
+        otpRequired: true,
+        challengeToken: securityResult.challengeToken,
+        channel: securityResult.channel,
+        maskedDestination: securityResult.maskedDestination,
+        expiresInSeconds: securityResult.expiresInSeconds,
+        resendCooldownSeconds: securityResult.resendCooldownSeconds,
+      },
+      'Additional verification required. Please enter the verification code sent to your email.'
+    );
+  }
+
+  setRefreshCookie(res, securityResult.refreshToken);
+  attachTrustedDeviceCookie(res, securityResult.trustedCookie);
 
   return sendSuccess(
     res,
-    { accessToken, user: user.toPublicProfile() },
+    {
+      otpRequired: false,
+      accessToken: securityResult.accessToken,
+      sid: securityResult.sid,
+      user: user.toPublicProfile(),
+    },
     'Google authentication successful'
   );
 });
 
+// POST /api/v1/auth/otp/verify
+export const verifyLoginOtp = asyncHandler(async (req, res) => {
+  const { challengeToken, otp, trustDevice = false } = req.body || {};
+  const result = await verifyOtpChallenge({
+    challengeToken,
+    otp,
+    trustDevice: Boolean(trustDevice),
+    req,
+  });
+
+  setRefreshCookie(res, result.refreshToken, result.rememberMe);
+  attachTrustedDeviceCookie(res, result.trustedCookie);
+
+  return sendSuccess(
+    res,
+    {
+      otpRequired: false,
+      accessToken: result.accessToken,
+      sid: result.sid,
+      trustedDeviceAdded: Boolean(result.trustedCookie),
+      user: result.user.toPublicProfile(),
+    },
+    'Verification successful. Logged in securely.'
+  );
+});
+
+// POST /api/v1/auth/otp/resend
+export const resendLoginOtp = asyncHandler(async (req, res) => {
+  const { challengeToken } = req.body || {};
+  try {
+    const result = await resendOtpChallenge({ challengeToken, req });
+    return sendSuccess(res, result, 'A new verification code has been sent to your email.');
+  } catch (err) {
+    const status = err.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: err.message || 'Failed to resend verification code.',
+      ...(err.code ? { code: err.code } : {}),
+      ...(err.retryAfterSeconds ? { retryAfterSeconds: err.retryAfterSeconds } : {}),
+    });
+  }
+});
+
+// GET /api/v1/auth/trusted-devices
+export const getMyTrustedDevices = asyncHandler(async (req, res) => {
+  const now = new Date();
+  const maxTrustedDeviceDays = Math.min(
+    90,
+    Math.max(1, Number.parseInt(process.env.MAX_TRUSTED_DEVICE_DAYS || '90', 10) || 90)
+  );
+  const devices = await TrustedDevice.find({
+    userId: req.user._id,
+    revokedAt: null,
+    trustedUntil: { $gt: now },
+  })
+    .sort({ lastSeenAt: -1 })
+    .lean();
+
+  const sanitized = devices.map((d) => ({
+    id: d._id,
+    deviceLabel: d.deviceLabel,
+    browser: d.browser,
+    os: d.os,
+    device: d.device,
+    trustedIp: d.trustedIp,
+    location: d.location,
+    trustedUntil: d.trustedUntil,
+    lastSeenAt: d.lastSeenAt,
+    createdAt: d.createdAt,
+  }));
+
+  return sendSuccess(res, {
+    devices: sanitized,
+    total: sanitized.length,
+    trustedDeviceDurationDays: resolveTrustedDeviceDays(req.user),
+    maxTrustedDeviceDays,
+  });
+});
+
+// PATCH /api/v1/auth/trusted-devices/preferences
+export const updateTrustedDevicePreferences = asyncHandler(async (req, res) => {
+  const maxTrustedDeviceDays = Math.min(
+    90,
+    Math.max(1, Number.parseInt(process.env.MAX_TRUSTED_DEVICE_DAYS || '90', 10) || 90)
+  );
+  const raw = req.body?.trustedDeviceDurationDays;
+
+  if (
+    raw === undefined ||
+    raw === null ||
+    typeof raw === 'boolean' ||
+    (typeof raw === 'string' && !/^\d+$/.test(raw.trim())) ||
+    typeof raw === 'object'
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: `Trusted device duration must be a whole integer between 1 and ${maxTrustedDeviceDays} days.`,
+    });
+  }
+
+  const parsedDays = Number(raw);
+  if (!Number.isInteger(parsedDays) || parsedDays < 1 || parsedDays > maxTrustedDeviceDays) {
+    return res.status(400).json({
+      success: false,
+      message: `Trusted device duration must be between 1 and ${maxTrustedDeviceDays} days.`,
+    });
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: { trustedDeviceDurationDays: parsedDays } },
+    { returnDocument: 'after', runValidators: true }
+  );
+
+  if (!updatedUser) {
+    return res.status(404).json({ success: false, message: 'User not found.' });
+  }
+
+  return sendSuccess(
+    res,
+    {
+      trustedDeviceDurationDays: resolveTrustedDeviceDays(updatedUser),
+      maxTrustedDeviceDays,
+    },
+    'Trusted device duration preference updated. Future trusted devices will use this duration.'
+  );
+});
+
+// DELETE /api/v1/auth/trusted-devices/:deviceId
+export const revokeMyTrustedDevice = asyncHandler(async (req, res) => {
+  const { deviceId } = req.params;
+  const revoked = await TrustedDevice.findOneAndUpdate(
+    { _id: deviceId, userId: req.user._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+    { returnDocument: 'after' }
+  );
+
+  if (!revoked) {
+    return res.status(404).json({ success: false, message: 'Active trusted device not found.' });
+  }
+
+  return sendSuccess(res, { id: deviceId, revoked: true }, 'Trusted device revoked successfully');
+});
+
+// GET /api/v1/auth/login-history
+export const getMyLoginHistory = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = getPagination(req.query || {});
+  const filter = { userId: req.user._id };
+
+  const [items, total] = await Promise.all([
+    LoginAttempt.find(filter).sort({ timestamp: -1 }).skip(skip).limit(limit).lean(),
+    LoginAttempt.countDocuments(filter),
+  ]);
+
+  return sendSuccess(res, {
+    history: items,
+    pagination: buildPaginationMeta(total, page, limit),
+  });
+});
+
 // POST /api/v1/auth/logout
 export const logout = asyncHandler(async (req, res) => {
+  const { allSessions = false } = req.body || {};
+
   if (req.user?._id) {
-    await User.findByIdAndUpdate(req.user._id, { refreshToken: '' });
+    if (allSessions === true) {
+      await revokeAllUserSessions(req.user._id);
+    } else if (req.sessionId) {
+      await revokeSessionBySid(req.user._id, req.sessionId);
+    } else {
+      const rawRefresh = req.cookies?.refreshToken || req.body?.refreshToken;
+      if (rawRefresh) {
+        await revokeSessionByRefreshToken(req.user._id, rawRefresh);
+      } else {
+        await User.findByIdAndUpdate(req.user._id, { refreshToken: '' });
+      }
+    }
+  } else {
+    // Allow clean logout even when the short-lived accessToken has already expired
+    const rawRefresh = req.cookies?.refreshToken || req.body?.refreshToken;
+    if (rawRefresh && typeof rawRefresh === 'string') {
+      try {
+        const decoded = verifyRefreshToken(rawRefresh);
+        if (decoded?._id) {
+          if (allSessions === true) {
+            await revokeAllUserSessions(decoded._id);
+          } else if (decoded.sid) {
+            await revokeSessionBySid(decoded._id, decoded.sid);
+          } else {
+            await revokeSessionByRefreshToken(decoded._id, rawRefresh);
+          }
+        }
+      } catch {
+        // Expired or invalid refresh cookie — still clear the client cookie safely
+      }
+    }
   }
+
   res.clearCookie('refreshToken', getCookieOptions(0));
-  return sendSuccess(res, {}, 'Logged out successfully');
+  return sendSuccess(
+    res,
+    { revokedAll: allSessions === true, revokedSid: allSessions === true ? null : req.sessionId || null },
+    allSessions === true ? 'Logged out of all sessions successfully' : 'Logged out successfully'
+  );
+});
+
+// POST /api/v1/auth/logout-all
+export const logoutAllSessions = asyncHandler(async (req, res) => {
+  const { exceptCurrent = false } = req.body || {};
+  const result = await revokeAllUserSessions(req.user._id, {
+    exceptSid: exceptCurrent && req.sessionId ? req.sessionId : null,
+  });
+
+  if (!exceptCurrent) {
+    res.clearCookie('refreshToken', getCookieOptions(0));
+  }
+
+  return sendSuccess(
+    res,
+    { revokedCount: result.revokedCount, exceptCurrent: Boolean(exceptCurrent) },
+    exceptCurrent
+      ? 'All other sessions have been revoked'
+      : 'All active sessions have been revoked'
+  );
+});
+
+// GET /api/v1/auth/sessions
+export const getMySessions = asyncHandler(async (req, res) => {
+  const sessions = await listActiveUserSessions(req.user._id, req.sessionId);
+  return sendSuccess(res, { sessions, total: sessions.length });
+});
+
+// DELETE /api/v1/auth/sessions/:sid
+export const revokeMySession = asyncHandler(async (req, res) => {
+  const targetSid = String(req.params.sid || '').trim();
+  if (!targetSid) {
+    return res.status(400).json({ success: false, message: 'Session identifier is required.' });
+  }
+
+  const revoked = await revokeSessionBySid(req.user._id, targetSid);
+  if (!revoked) {
+    return res.status(404).json({ success: false, message: 'Active session not found.' });
+  }
+
+  if (req.sessionId && targetSid === req.sessionId) {
+    res.clearCookie('refreshToken', getCookieOptions(0));
+  }
+
+  return sendSuccess(res, { sid: targetSid, revoked: true }, 'Session revoked successfully');
 });
 
 // POST /api/v1/auth/refresh
 export const refreshToken = asyncHandler(async (req, res) => {
-  const token = req.cookies?.refreshToken || req.body.refreshToken;
-  if (!token) return res.status(401).json({ success: false, message: 'No refresh token provided.' });
+  const token = req.cookies?.refreshToken || req.body?.refreshToken;
+  const result = await rotateSessionRefreshToken(token, req);
 
-  const decoded = verifyRefreshToken(token);
-  const user = await User.findById(decoded._id).select('+refreshToken');
-  if (!user || user.refreshToken !== token) {
-    return res.status(401).json({ success: false, message: 'Invalid refresh token.' });
-  }
-
-  const { accessToken, refreshToken: newRefreshToken } = tokenPair(user);
-  user.refreshToken = newRefreshToken;
-  await user.save({ validateBeforeSave: false });
-
-  setRefreshCookie(res, newRefreshToken);
-  return sendSuccess(res, { accessToken }, 'Token refreshed');
+  setRefreshCookie(res, result.refreshToken);
+  return sendSuccess(
+    res,
+    { accessToken: result.accessToken, sid: result.sid, user: result.user.toPublicProfile() },
+    'Token refreshed'
+  );
 });
 
 // GET /api/v1/auth/me
@@ -238,17 +612,48 @@ export const getMe = asyncHandler(async (req, res) => {
 
 // PATCH /api/v1/auth/change-password
 export const changePassword = asyncHandler(async (req, res) => {
-  const { currentPassword, newPassword } = req.body;
+  const { currentPassword, newPassword } = req.body || {};
+  if (
+    typeof currentPassword !== 'string' ||
+    !currentPassword ||
+    typeof newPassword !== 'string' ||
+    newPassword.length < 8
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Current password and a new password of at least 8 characters are required.',
+    });
+  }
+
   const user = await User.findById(req.user._id).select('+password');
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'User not found.' });
+  }
+
+  if (user.hasLocalPassword === false) {
+    return res.status(400).json({
+      success: false,
+      message: 'Google-only accounts do not use a local password. Sign in with Google instead.',
+    });
+  }
 
   if (!(await user.comparePassword(currentPassword))) {
     return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
   }
 
   user.password = newPassword;
+  user.hasLocalPassword = true;
   await user.save();
 
-  return sendSuccess(res, {}, 'Password changed successfully');
+  // Security policy: revoke all active sessions & clear refresh cookie on password change
+  await revokeAllUserSessions(user._id);
+  res.clearCookie('refreshToken', getCookieOptions(0));
+
+  return sendSuccess(
+    res,
+    { sessionsRevoked: true },
+    'Password changed successfully. All active sessions have been signed out.'
+  );
 });
 
 // POST /api/v1/auth/forgot-password
@@ -269,7 +674,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const resetToken = user.getResetPasswordToken();
   await user.save({ validateBeforeSave: false });
 
-  const clientBaseUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientBaseUrl = getPrimaryClientUrl();
   const resetUrl = `${clientBaseUrl}/reset-password/${resetToken}`;
 
   // Log audit info safely without leaking credentials
@@ -309,16 +714,16 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
   // Set new password
   user.password = password;
+  user.hasLocalPassword = true;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpire = undefined;
   await user.save(); // triggers bcrypt hash in pre-save
 
-  // Issue new token pair
-  const { accessToken, refreshToken: newRefreshToken } = tokenPair(user);
-  user.refreshToken = newRefreshToken;
-  await user.save({ validateBeforeSave: false });
+  // Invalidate prior sessions on password reset before creating a fresh recovery session
+  await revokeAllUserSessions(user._id);
+  const { accessToken, refreshToken: newRefreshToken, sid } = await createUserSession({ user, req });
 
   setRefreshCookie(res, newRefreshToken);
 
-  return sendSuccess(res, { accessToken, user: user.toPublicProfile() }, 'Password reset successfully');
+  return sendSuccess(res, { accessToken, sid, user: user.toPublicProfile() }, 'Password reset successfully');
 });

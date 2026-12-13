@@ -7,7 +7,6 @@ import {
   MoreVertical,
   Edit2,
   Trash2,
-  Send,
   Loader2,
   ChevronDown,
   ChevronUp,
@@ -21,7 +20,6 @@ import {
   Reply as ReplyIcon,
   Languages,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
@@ -249,12 +247,12 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
   return (
     <div className="flex flex-col gap-6 pt-4">
       {/* Header & Sort */}
-      <div className="flex items-center justify-between pb-2 border-b border-white/5">
+      <div className="flex items-center justify-between pb-2 border-b border-sv-border/60">
         <div className="flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-[#FF3038]" />
-          <h3 className="text-base font-bold text-white">
+          <h3 className="text-base font-bold text-sv-text">
             <span>Comments</span>
-            <span className="text-xs font-normal text-zinc-500 ml-2">
+            <span className="text-xs font-normal text-sv-text-subtle ml-2">
               ({pagination?.total ?? comments.length ?? totalComments})
             </span>
           </h3>
@@ -265,16 +263,16 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
           <button
             type="button"
             onClick={() => setSortMenuOpen((prev) => !prev)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#17171D] border border-[#23232C] text-xs font-medium text-white hover:border-[#FF3038] transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sv-card border border-sv-border text-xs font-medium text-sv-text hover:border-[#FF3038] transition-colors"
             aria-label="Sort comments"
           >
             <ArrowUpDown className="w-3.5 h-3.5 text-[#FF3038]" />
             <span>{activeSortLabel}</span>
-            <ChevronDown className="w-3 h-3 text-zinc-400" />
+            <ChevronDown className="w-3 h-3 text-sv-text-muted" />
           </button>
 
           {sortMenuOpen && (
-            <div className="absolute right-0 top-full mt-1.5 w-44 bg-[#17171D] border border-[#23232C] rounded-xl p-1 shadow-2xl z-40 flex flex-col gap-0.5 backdrop-blur-xl animate-fade-in">
+            <div className="absolute right-0 top-full mt-1.5 w-44 bg-sv-elevated border border-sv-border rounded-xl p-1 shadow-2xl z-40 flex flex-col gap-0.5 backdrop-blur-xl animate-fade-in">
               {SORT_OPTIONS.map((opt) => (
                 <button
                   key={opt.key}
@@ -286,7 +284,7 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
                   className={`w-full px-3 py-1.5 text-xs text-left rounded-lg transition-colors ${
                     sort === opt.key
                       ? 'bg-[#FF3038]/10 text-[#FF3038] font-bold'
-                      : 'text-zinc-300 hover:text-white hover:bg-white/5 font-medium'
+                      : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle font-medium'
                   }`}
                 >
                   {opt.label}
@@ -299,25 +297,25 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
 
       {/* Notices: Held for review, rate limit cooldown, account restriction */}
       {heldNotice && (
-        <div className="flex items-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-300 rounded-xl text-xs animate-fade-in">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
+        <div className="flex items-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 rounded-xl text-xs animate-fade-in">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" />
           <span>{heldNotice}</span>
         </div>
       )}
 
       {cooldownSeconds > 0 && (
-        <div className="flex items-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-300 rounded-xl text-xs animate-fade-in">
-          <Clock className="w-4 h-4 shrink-0 text-amber-400" />
+        <div className="flex items-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 rounded-xl text-xs animate-fade-in">
+          <Clock className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" />
           <span>
             {rateLimitNotice || 'Rapid posting detected.'} Please wait{' '}
-            <strong className="text-white font-mono">{cooldownSeconds}s</strong> before posting another comment.
+            <strong className="text-sv-text font-mono">{cooldownSeconds}s</strong> before posting another comment.
           </span>
         </div>
       )}
 
       {user?.isCommentRestricted && (
-        <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 text-red-300 rounded-xl text-xs animate-fade-in">
-          <ShieldAlert className="w-4 h-4 shrink-0 text-red-400" />
+        <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-300 rounded-xl text-xs animate-fade-in">
+          <ShieldAlert className="w-4 h-4 shrink-0 text-red-500 dark:text-red-400" />
           <span>Your account is temporarily restricted from posting comments due to community policy violations.</span>
         </div>
       )}
@@ -348,36 +346,36 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
               placeholder="Add a comment... (Type @ to mention creators)"
               maxLength={2000}
               disabled={Boolean(user?.isCommentRestricted || cooldownSeconds > 0)}
-              className="w-full bg-[#17171D] border border-[#23232C] rounded-2xl p-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-sv-input border border-sv-border rounded-2xl p-3 text-sm text-sv-text placeholder-sv-text-subtle outline-none focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
 
             {/* Layered CAPTCHA Challenge Box */}
             {captchaChallenge && (
-              <div className="p-3 bg-[#1F1F27] border border-[#FF3038]/40 rounded-xl flex flex-col gap-2 animate-fade-in text-xs">
-                <div className="flex items-center justify-between text-white font-semibold">
-                  <span className="flex items-center gap-1.5 text-zinc-200">
+              <div className="p-3 bg-sv-surface-secondary border border-[#FF3038]/40 rounded-xl flex flex-col gap-2 animate-fade-in text-xs">
+                <div className="flex items-center justify-between text-sv-text font-semibold">
+                  <span className="flex items-center gap-1.5 text-sv-text-secondary">
                     <ShieldAlert className="w-4 h-4 text-[#FF3038]" />
                     <span>Security Verification</span>
                   </span>
-                  <span className="text-[10px] text-zinc-400">Layered Spam Protection</span>
+                  <span className="text-[10px] text-sv-text-muted">Layered Spam Protection</span>
                 </div>
-                <p className="text-zinc-300 font-medium">{captchaChallenge.question}</p>
+                <p className="text-sv-text-secondary font-medium">{captchaChallenge.question}</p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={captchaAnswer}
                     onChange={(e) => setCaptchaAnswer(e.target.value)}
                     placeholder="Enter answer"
-                    className="w-28 bg-black/40 border border-[#23232C] rounded-lg px-2.5 py-1 text-xs text-white outline-none focus:border-[#FF3038]"
+                    className="w-28 bg-sv-input border border-sv-border rounded-lg px-2.5 py-1 text-xs text-sv-text outline-none focus:border-[#FF3038]"
                   />
-                  <span className="text-[10px] text-zinc-500">Solve challenge to post your comment</span>
+                  <span className="text-[10px] text-sv-text-subtle">Solve challenge to post your comment</span>
                 </div>
               </div>
             )}
 
             {/* Optional Location Input Toggle */}
             {showLocationInput && (
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-[#17171D] border border-[#23232C] rounded-xl text-xs text-white">
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-sv-input border border-sv-border rounded-xl text-xs text-sv-text">
                 <MapPin className="w-3.5 h-3.5 text-[#FF3038]" />
                 <input
                   type="text"
@@ -385,7 +383,7 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
                   onChange={(e) => setNewLocation(e.target.value)}
                   placeholder="Your location (optional, e.g. Tokyo, JP)"
                   maxLength={100}
-                  className="w-full bg-transparent outline-none placeholder-zinc-500 text-xs"
+                  className="w-full bg-transparent outline-none placeholder-sv-text-subtle text-xs"
                 />
                 <button
                   type="button"
@@ -393,7 +391,7 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
                     setNewLocation('');
                     setShowLocationInput(false);
                   }}
-                  className="text-zinc-500 hover:text-white"
+                  className="text-sv-text-subtle hover:text-sv-text"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -408,13 +406,13 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
                     <button
                       type="button"
                       onClick={() => setShowLocationInput(true)}
-                      className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors px-2.5 py-1 rounded-lg hover:bg-white/5"
+                      className="flex items-center gap-1.5 text-xs text-sv-text-muted hover:text-sv-text transition-colors px-2.5 py-1 rounded-lg hover:bg-sv-subtle"
                     >
                       <MapPin className="w-3.5 h-3.5 text-[#FF3038]" />
                       <span>Add location</span>
                     </button>
                   )}
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-[11px] text-sv-text-subtle">
                     {2000 - newCommentText.length} characters left
                   </span>
                 </div>
@@ -447,7 +445,7 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
           </div>
         </form>
       ) : (
-        <div className="p-4 rounded-2xl bg-[#17171D]/60 border border-[#23232C] text-center text-xs text-zinc-400">
+        <div className="p-4 rounded-2xl bg-sv-card border border-sv-border text-center text-xs text-sv-text-muted">
           <span>Please </span>
           <a href="/login" className="text-[#FF3038] font-semibold hover:underline">
             sign in
@@ -462,9 +460,9 @@ export default function CommentsSection({ videoId, videoOwnerId, totalComments =
           <Loader2 className="w-6 h-6 text-[#FF3038] animate-spin" />
         </div>
       ) : error ? (
-        <div className="py-6 text-center text-xs text-red-400">{error}</div>
+        <div className="py-6 text-center text-xs text-red-600 dark:text-red-400">{error}</div>
       ) : comments.length === 0 ? (
-        <div className="py-12 text-center text-xs text-zinc-500">
+        <div className="py-12 text-center text-xs text-sv-text-subtle">
           No comments yet. Be the first to share your thoughts!
         </div>
       ) : (
@@ -888,31 +886,31 @@ function CommentItem({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {!comment.isDeleted ? (
               <>
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-sv-text">
                   {author.displayName || author.username}
                 </span>
                 {author.username && (
-                  <span className="text-[11px] text-zinc-500 font-normal">
+                  <span className="text-[11px] text-sv-text-subtle font-normal">
                     @{author.username}
                   </span>
                 )}
                 {String(videoOwnerId) === String(author._id) && (
-                  <span className="px-1.5 py-0.2 bg-[#FF3038]/20 text-[#FF3038] text-[10px] font-bold rounded">
+                  <span className="px-1.5 py-0.2 bg-[#FF3038]/15 text-[#FF3038] text-[10px] font-bold rounded">
                     Creator
                   </span>
                 )}
                 {comment.location && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 bg-white/5 px-2 py-0.5 rounded-full border border-white/5">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-sv-text-muted bg-sv-subtle px-2 py-0.5 rounded-full border border-sv-border">
                     <MapPin className="w-3 h-3 text-[#FF3038]" />
                     <span>{comment.location}</span>
                   </span>
                 )}
-                <span className="text-zinc-500 text-[11px]" title={new Date(comment.createdAt).toLocaleString()}>
+                <span className="text-sv-text-subtle text-[11px]" title={new Date(comment.createdAt).toLocaleString()}>
                   {formatTimeAgo(comment.createdAt)}
                 </span>
                 {comment.isEdited && (
                   <span
-                    className="text-zinc-500 text-[10px] cursor-help"
+                    className="text-sv-text-subtle text-[10px] cursor-help"
                     title={comment.editedAt ? `Edited ${formatTimeAgo(comment.editedAt)}` : 'Edited'}
                   >
                     (edited)
@@ -925,14 +923,14 @@ function CommentItem({
                   </span>
                 )}
                 {comment.isHeldForReview && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/25 px-2 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/15 border border-amber-500/25 px-2 py-0.5 rounded-full">
                     <AlertTriangle className="w-2.5 h-2.5" />
                     Pending Review
                   </span>
                 )}
               </>
             ) : (
-              <span className="text-zinc-500 text-xs italic">[Deleted Comment]</span>
+              <span className="text-sv-text-subtle text-xs italic">[Deleted Comment]</span>
             )}
           </div>
 
@@ -942,19 +940,19 @@ function CommentItem({
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="p-1 rounded-lg text-zinc-500 hover:text-white opacity-0 group-hover/comment:opacity-100 transition-opacity"
+                className="p-1 rounded-lg text-sv-text-subtle hover:text-sv-text opacity-0 group-hover/comment:opacity-100 transition-opacity"
                 aria-label="Comment options"
               >
                 <MoreVertical className="w-3.5 h-3.5" />
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 top-6 w-44 bg-[#17171D] border border-[#23232C] rounded-xl p-1 shadow-2xl z-20 flex flex-col gap-0.5 animate-fade-in backdrop-blur-md">
+                <div className="absolute right-0 top-6 w-44 bg-sv-elevated border border-sv-border rounded-xl p-1 shadow-2xl z-20 flex flex-col gap-0.5 animate-fade-in backdrop-blur-md">
                   {isVideoOwner && (
                     <button
                       type="button"
                       onClick={handlePin}
-                      className="px-2.5 py-1.5 text-xs text-left font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-lg flex items-center gap-2"
+                      className="px-2.5 py-1.5 text-xs text-left font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-lg flex items-center gap-2"
                     >
                       <Pin className="w-3 h-3 text-[#FF3038]" />
                       <span>{comment.isPinned ? 'Unpin' : 'Pin comment'}</span>
@@ -969,9 +967,9 @@ function CommentItem({
                         setEditLocation(comment.location || '');
                         setMenuOpen(false);
                       }}
-                      className="px-2.5 py-1.5 text-xs text-left font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-lg flex items-center gap-2"
+                      className="px-2.5 py-1.5 text-xs text-left font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-lg flex items-center gap-2"
                     >
-                      <Edit2 className="w-3 h-3 text-zinc-400" />
+                      <Edit2 className="w-3 h-3 text-sv-text-muted" />
                       <span>Edit (15m window)</span>
                     </button>
                   )}
@@ -982,7 +980,7 @@ function CommentItem({
                         setMenuOpen(false);
                         setIsDeleteModalOpen(true);
                       }}
-                      className="px-2.5 py-1.5 text-xs text-left font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg flex items-center gap-2"
+                      className="px-2.5 py-1.5 text-xs text-left font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-lg flex items-center gap-2"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete</span>
@@ -995,9 +993,9 @@ function CommentItem({
                         setMenuOpen(false);
                         setIsHistoryModalOpen(true);
                       }}
-                      className="px-2.5 py-1.5 text-xs text-left font-medium text-zinc-300 hover:text-white hover:bg-white/10 rounded-lg flex items-center gap-2"
+                      className="px-2.5 py-1.5 text-xs text-left font-medium text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle rounded-lg flex items-center gap-2"
                     >
-                      <History className="w-3 h-3 text-zinc-400" />
+                      <History className="w-3 h-3 text-sv-text-muted" />
                       <span>Edit history</span>
                     </button>
                   )}
@@ -1008,7 +1006,7 @@ function CommentItem({
                         setMenuOpen(false);
                         setIsReportModalOpen(true);
                       }}
-                      className="px-2.5 py-1.5 text-xs text-left font-medium text-zinc-400 hover:text-red-400 hover:bg-white/10 rounded-lg flex items-center gap-2"
+                      className="px-2.5 py-1.5 text-xs text-left font-medium text-sv-text-muted hover:text-red-500 hover:bg-sv-subtle rounded-lg flex items-center gap-2"
                     >
                       <Flag className="w-3 h-3" />
                       <span>Report</span>
@@ -1022,7 +1020,7 @@ function CommentItem({
 
         {/* Comment Body / Inline Edit Form */}
         {comment.isDeleted ? (
-          <p className="text-xs text-zinc-500 italic py-1">[This comment has been deleted]</p>
+          <p className="text-xs text-sv-text-subtle italic py-1">[This comment has been deleted]</p>
         ) : isEditing ? (
           <form onSubmit={handleUpdate} className="flex flex-col gap-2 mt-1 relative">
             {editMentionQuery !== null && (
@@ -1038,10 +1036,10 @@ function CommentItem({
               value={editText}
               onChange={handleEditTextChange}
               maxLength={2000}
-              className="w-full bg-[#17171D] border border-[#23232C] rounded-xl p-2.5 text-xs text-white outline-none focus:border-[#FF3038]"
+              className="w-full bg-sv-input border border-sv-border rounded-xl p-2.5 text-xs text-sv-text outline-none focus:border-[#FF3038]"
             />
             {/* Optional Location field in edit mode */}
-            <div className="flex items-center gap-2 px-2.5 py-1 bg-[#17171D] border border-[#23232C] rounded-lg text-xs text-white">
+            <div className="flex items-center gap-2 px-2.5 py-1 bg-sv-input border border-sv-border rounded-lg text-xs text-sv-text">
               <MapPin className="w-3 h-3 text-[#FF3038]" />
               <input
                 type="text"
@@ -1049,18 +1047,18 @@ function CommentItem({
                 onChange={(e) => setEditLocation(e.target.value)}
                 placeholder="Location (optional)"
                 maxLength={100}
-                className="w-full bg-transparent outline-none placeholder-zinc-500 text-xs"
+                className="w-full bg-transparent outline-none placeholder-sv-text-subtle text-xs"
               />
             </div>
 
             {editError && (
-              <div className="text-[11px] text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg">
+              <div className="text-[11px] text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg">
                 {editError}
               </div>
             )}
 
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-[10px] text-sv-text-subtle">
                 {2000 - editText.length} chars left
               </span>
               <div className="flex items-center gap-2">
@@ -1079,18 +1077,18 @@ function CommentItem({
 
         {/* Translation Output Card (Displayed below original text) */}
         {!comment.isDeleted && translationData && (
-          <div className="mt-1.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/5 flex flex-col gap-1.5 animate-fade-in">
-            <div className="flex items-center justify-between text-[11px] text-zinc-400 border-b border-white/5 pb-1">
-              <span className="flex items-center gap-1.5 text-zinc-300 font-medium">
+          <div className="mt-1.5 p-2.5 rounded-xl bg-sv-surface-secondary border border-sv-border flex flex-col gap-1.5 animate-fade-in">
+            <div className="flex items-center justify-between text-[11px] text-sv-text-muted border-b border-sv-border/60 pb-1">
+              <span className="flex items-center gap-1.5 text-sv-text-secondary font-medium">
                 <Languages className="w-3.5 h-3.5 text-[#FF3038]" />
                 <span>
                   Translated to{' '}
-                  <strong className="text-white">
+                  <strong className="text-sv-text">
                     {TRANSLATION_LANGUAGES[translationData.targetLanguage] || translationData.targetLanguage}
                   </strong>
                 </span>
                 {translationData.fromCache && (
-                  <span className="text-[9px] text-zinc-500 bg-white/5 px-1.5 py-0.2 rounded font-normal">
+                  <span className="text-[9px] text-sv-text-subtle bg-sv-subtle px-1.5 py-0.2 rounded font-normal">
                     cached
                   </span>
                 )}
@@ -1104,7 +1102,7 @@ function CommentItem({
               </button>
             </div>
 
-            <div className="text-xs text-zinc-200">
+            <div className="text-xs text-sv-text">
               {showTranslation ? (
                 <FormattedCommentText content={translationData.translatedText} />
               ) : (
@@ -1116,7 +1114,7 @@ function CommentItem({
 
         {/* Translation Error Banner with Retry */}
         {!comment.isDeleted && translationError && (
-          <div className="flex items-center justify-between gap-2 text-[11px] text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg mt-1">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-lg mt-1">
             <span>{translationError}</span>
             <button
               type="button"
@@ -1130,11 +1128,11 @@ function CommentItem({
 
         {/* Reaction, Reply and Translation Bar (Only for active comments) */}
         {!comment.isDeleted && (
-          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400 pt-1">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-sv-text-muted pt-1">
             <button
               type="button"
               onClick={() => handleReaction('like')}
-              className={`flex items-center gap-1.5 transition-colors p-1 rounded-lg hover:text-white hover:bg-white/5 ${
+              className={`flex items-center gap-1.5 transition-colors p-1 rounded-lg hover:text-sv-text hover:bg-sv-subtle ${
                 myReaction === 'like' ? 'text-[#FF3038] font-bold' : ''
               }`}
               title="Like comment"
@@ -1146,7 +1144,7 @@ function CommentItem({
             <button
               type="button"
               onClick={() => handleReaction('dislike')}
-              className={`flex items-center gap-1.5 transition-colors p-1 rounded-lg hover:text-white hover:bg-white/5 ${
+              className={`flex items-center gap-1.5 transition-colors p-1 rounded-lg hover:text-sv-text hover:bg-sv-subtle ${
                 myReaction === 'dislike' ? 'text-[#FF3038] font-bold' : ''
               }`}
               title="Dislike comment"
@@ -1158,15 +1156,15 @@ function CommentItem({
               <button
                 type="button"
                 onClick={() => handleReplyToUser(null)}
-                className="flex items-center gap-1 hover:text-white transition-colors font-medium text-[11px] p-1 rounded-lg hover:bg-white/5"
+                className="flex items-center gap-1 hover:text-sv-text transition-colors font-medium text-[11px] p-1 rounded-lg hover:bg-sv-subtle"
               >
-                <ReplyIcon className="w-3 h-3 text-zinc-400" />
+                <ReplyIcon className="w-3 h-3 text-sv-text-muted" />
                 <span>Reply</span>
               </button>
             )}
 
             {/* Translation Control */}
-            <div className="flex items-center gap-1 ml-auto sm:ml-0 bg-white/[0.02] border border-white/5 rounded-lg px-1.5 py-0.5">
+            <div className="flex items-center gap-1 ml-auto sm:ml-0 bg-sv-surface-secondary border border-sv-border rounded-lg px-1.5 py-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -1177,7 +1175,7 @@ function CommentItem({
                   }
                 }}
                 disabled={isTranslating}
-                className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white transition-colors"
+                className="flex items-center gap-1 text-[11px] text-sv-text-muted hover:text-sv-text transition-colors"
                 title="Translate comment"
               >
                 {isTranslating ? (
@@ -1205,11 +1203,11 @@ function CommentItem({
                   handleTranslate(newLang);
                 }}
                 disabled={isTranslating}
-                className="bg-transparent text-[10px] text-zinc-400 hover:text-white outline-none cursor-pointer py-0.5 px-1 rounded hover:bg-white/5 border-none font-medium"
+                className="bg-transparent text-[10px] text-sv-text-muted hover:text-sv-text outline-none cursor-pointer py-0.5 px-1 rounded hover:bg-sv-subtle border-none font-medium"
                 title="Select target translation language"
               >
                 {Object.entries(TRANSLATION_LANGUAGES).map(([code, name]) => (
-                  <option key={code} value={code} className="bg-[#17171D] text-white">
+                  <option key={code} value={code} className="bg-sv-card text-sv-text">
                     {name}
                   </option>
                 ))}
@@ -1236,12 +1234,12 @@ function CommentItem({
                 onChange={handleReplyTextChange}
                 placeholder="Write a reply... (Type @ to mention)"
                 maxLength={2000}
-                className="flex-1 bg-[#17171D] border border-[#23232C] rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#FF3038]"
+                className="flex-1 bg-sv-input border border-sv-border rounded-xl px-3 py-1.5 text-xs text-sv-text placeholder-sv-text-subtle outline-none focus:border-[#FF3038]"
               />
               <button
                 type="button"
                 onClick={() => setShowReplyLocation((prev) => !prev)}
-                className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/5"
+                className="p-1.5 text-sv-text-muted hover:text-sv-text rounded-lg hover:bg-sv-subtle"
                 title="Add location to reply"
               >
                 <MapPin className="w-3.5 h-3.5 text-[#FF3038]" />
@@ -1268,7 +1266,7 @@ function CommentItem({
               </Button>
             </div>
             {showReplyLocation && (
-              <div className="flex items-center gap-2 px-3 py-1 bg-[#17171D] border border-[#23232C] rounded-xl text-xs text-white">
+              <div className="flex items-center gap-2 px-3 py-1 bg-sv-input border border-sv-border rounded-xl text-xs text-sv-text">
                 <MapPin className="w-3.5 h-3.5 text-[#FF3038]" />
                 <input
                   type="text"
@@ -1276,7 +1274,7 @@ function CommentItem({
                   onChange={(e) => setReplyLocation(e.target.value)}
                   placeholder="Your location (optional)"
                   maxLength={100}
-                  className="w-full bg-transparent outline-none placeholder-zinc-500 text-xs"
+                  className="w-full bg-transparent outline-none placeholder-sv-text-subtle text-xs"
                 />
               </div>
             )}
@@ -1307,7 +1305,7 @@ function CommentItem({
 
             {/* Replies List */}
             {repliesOpen && (
-              <div className="pl-4 mt-3 border-l-2 border-white/10 flex flex-col gap-3">
+              <div className="pl-4 mt-3 border-l-2 border-sv-border flex flex-col gap-3">
                 {loadingReplies ? (
                   <div className="py-2">
                     <Loader2 className="w-4 h-4 text-[#FF3038] animate-spin" />
@@ -1457,7 +1455,7 @@ function ReplyItem({
         const isDisliked = Boolean(res.data.data.disliked ?? res.data.data.isDisliked);
         setMyReaction(isLiked ? 'like' : isDisliked ? 'dislike' : null);
       }
-    } catch (err) {
+    } catch (_err) {
       setMyReaction(prevReaction);
       setLikes(prevLikes);
       setDislikes(prevDislikes);
@@ -1476,34 +1474,34 @@ function ReplyItem({
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             {!reply.isDeleted ? (
               <>
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-sv-text">
                   {replyAuthor.displayName || replyAuthor.username}
                 </span>
                 {replyAuthor.username && (
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-[10px] text-sv-text-subtle">
                     @{replyAuthor.username}
                   </span>
                 )}
                 {reply.location && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] text-zinc-400 bg-white/5 px-1.5 py-0.2 rounded-full">
+                  <span className="inline-flex items-center gap-0.5 text-[10px] text-sv-text-muted bg-sv-subtle px-1.5 py-0.2 rounded-full">
                     <MapPin className="w-2.5 h-2.5 text-[#FF3038]" />
                     <span>{reply.location}</span>
                   </span>
                 )}
-                <span className="text-zinc-500 text-[10px]">
+                <span className="text-sv-text-subtle text-[10px]">
                   {formatTimeAgo(reply.createdAt)}
                 </span>
                 {reply.isEdited && (
-                  <span className="text-zinc-500 text-[9px]">(edited)</span>
+                  <span className="text-sv-text-subtle text-[9px]">(edited)</span>
                 )}
                 {reply.isHeldForReview && (
-                  <span className="text-amber-400 text-[9px] bg-amber-500/15 border border-amber-500/25 px-1.5 py-0.2 rounded-full font-semibold">
+                  <span className="text-amber-700 dark:text-amber-400 text-[9px] bg-amber-500/15 border border-amber-500/25 px-1.5 py-0.2 rounded-full font-semibold">
                     Pending Review
                   </span>
                 )}
               </>
             ) : (
-              <span className="text-zinc-500 text-[10px] italic">[Deleted reply]</span>
+              <span className="text-sv-text-subtle text-[10px] italic">[Deleted reply]</span>
             )}
           </div>
 
@@ -1520,7 +1518,7 @@ function ReplyItem({
                   alert(err.response?.data?.message || 'Failed to delete reply');
                 }
               }}
-              className="opacity-0 group-hover/reply:opacity-100 text-zinc-500 hover:text-red-400 transition-opacity p-0.5"
+              className="opacity-0 group-hover/reply:opacity-100 text-sv-text-subtle hover:text-red-500 transition-opacity p-0.5"
               title="Delete reply"
             >
               <Trash2 className="w-3 h-3" />
@@ -1529,16 +1527,16 @@ function ReplyItem({
         </div>
 
         {reply.isDeleted ? (
-          <p className="text-xs text-zinc-500 italic py-0.5">[This comment has been deleted]</p>
+          <p className="text-xs text-sv-text-subtle italic py-0.5">[This comment has been deleted]</p>
         ) : (
           <FormattedCommentText content={reply.content} />
         )}
 
         {/* Translation Output for Reply */}
         {!reply.isDeleted && translationData && (
-          <div className="mt-1 p-2 rounded-xl bg-white/[0.03] border border-white/5 flex flex-col gap-1 text-[11px] animate-fade-in">
-            <div className="flex items-center justify-between text-zinc-400 border-b border-white/5 pb-0.5">
-              <span className="flex items-center gap-1 text-zinc-300">
+          <div className="mt-1 p-2 rounded-xl bg-sv-surface-secondary border border-sv-border flex flex-col gap-1 text-[11px] animate-fade-in">
+            <div className="flex items-center justify-between text-sv-text-muted border-b border-sv-border/60 pb-0.5">
+              <span className="flex items-center gap-1 text-sv-text-secondary">
                 <Languages className="w-3 h-3 text-[#FF3038]" />
                 <span>
                   Translated to {TRANSLATION_LANGUAGES[translationData.targetLanguage] || translationData.targetLanguage}
@@ -1552,7 +1550,7 @@ function ReplyItem({
                 {showTranslation ? 'Show original' : 'See translation'}
               </button>
             </div>
-            <div className="text-zinc-200 text-xs">
+            <div className="text-sv-text text-xs">
               {showTranslation ? (
                 <FormattedCommentText content={translationData.translatedText} />
               ) : (
@@ -1564,7 +1562,7 @@ function ReplyItem({
 
         {/* Translation Error for Reply */}
         {!reply.isDeleted && translationError && (
-          <div className="flex items-center justify-between gap-1 text-[10px] text-red-400 bg-red-500/10 px-2 py-0.5 rounded mt-0.5">
+          <div className="flex items-center justify-between gap-1 text-[10px] text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded mt-0.5">
             <span>{translationError}</span>
             <button
               type="button"
@@ -1578,11 +1576,11 @@ function ReplyItem({
 
         {/* Reaction and Reply Bar for Replies */}
         {!reply.isDeleted && (
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 pt-0.5">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-sv-text-muted pt-0.5">
             <button
               type="button"
               onClick={() => handleReaction('like')}
-              className={`flex items-center gap-1 transition-colors p-0.5 hover:text-white ${
+              className={`flex items-center gap-1 transition-colors p-0.5 hover:text-sv-text ${
                 myReaction === 'like' ? 'text-[#FF3038] font-bold' : ''
               }`}
               title="Like reply"
@@ -1594,7 +1592,7 @@ function ReplyItem({
             <button
               type="button"
               onClick={() => handleReaction('dislike')}
-              className={`flex items-center gap-1 transition-colors p-0.5 hover:text-white ${
+              className={`flex items-center gap-1 transition-colors p-0.5 hover:text-sv-text ${
                 myReaction === 'dislike' ? 'text-[#FF3038] font-bold' : ''
               }`}
               title="Dislike reply"
@@ -1606,14 +1604,14 @@ function ReplyItem({
               <button
                 type="button"
                 onClick={() => onReplyToUser(replyAuthor.username)}
-                className="hover:text-white transition-colors font-medium text-[10px] ml-1"
+                className="hover:text-sv-text transition-colors font-medium text-[10px] ml-1"
               >
                 Reply
               </button>
             )}
 
             {/* Translate reply */}
-            <div className="flex items-center gap-1 ml-auto sm:ml-0 bg-white/[0.02] border border-white/5 rounded px-1 py-0.2">
+            <div className="flex items-center gap-1 ml-auto sm:ml-0 bg-sv-surface-secondary border border-sv-border rounded px-1 py-0.2">
               <button
                 type="button"
                 onClick={() => {
@@ -1624,7 +1622,7 @@ function ReplyItem({
                   }
                 }}
                 disabled={isTranslating}
-                className="flex items-center gap-1 text-[10px] text-zinc-400 hover:text-white transition-colors"
+                className="flex items-center gap-1 text-[10px] text-sv-text-muted hover:text-sv-text transition-colors"
                 title="Translate reply"
               >
                 {isTranslating ? (
@@ -1651,10 +1649,10 @@ function ReplyItem({
                   handleTranslate(newLang);
                 }}
                 disabled={isTranslating}
-                className="bg-transparent text-[9px] text-zinc-400 hover:text-white outline-none cursor-pointer py-0.2 px-0.5 rounded border-none font-medium"
+                className="bg-transparent text-[9px] text-sv-text-muted hover:text-sv-text outline-none cursor-pointer py-0.2 px-0.5 rounded border-none font-medium"
               >
                 {Object.entries(TRANSLATION_LANGUAGES).map(([code, name]) => (
-                  <option key={code} value={code} className="bg-[#17171D] text-white">
+                  <option key={code} value={code} className="bg-sv-card text-sv-text">
                     {name}
                   </option>
                 ))}
@@ -1666,7 +1664,7 @@ function ReplyItem({
               <button
                 type="button"
                 onClick={() => setIsReportModalOpen(true)}
-                className="flex items-center gap-1 text-[10px] text-zinc-500 hover:text-red-400 transition-colors p-0.5 ml-1"
+                className="flex items-center gap-1 text-[10px] text-sv-text-subtle hover:text-red-500 transition-colors p-0.5 ml-1"
                 title="Report reply"
               >
                 <Flag className="w-2.5 h-2.5" />
@@ -1715,7 +1713,7 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm, hasReplies }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isDeleting) onClose();
       }}
@@ -1723,14 +1721,14 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm, hasReplies }) {
       aria-modal="true"
       aria-labelledby="delete-dialog-title"
     >
-      <div className="w-full max-w-sm bg-[#17171D] border border-[#23232C] rounded-2xl p-5 shadow-2xl flex flex-col gap-4">
+      <div className="w-full max-w-sm bg-sv-elevated border border-sv-border rounded-2xl p-5 shadow-2xl flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center shrink-0">
-            <Trash2 className="w-5 h-5 text-red-400" />
+            <Trash2 className="w-5 h-5 text-red-500 dark:text-red-400" />
           </div>
           <div>
-            <h4 id="delete-dialog-title" className="text-sm font-bold text-white">Delete Comment?</h4>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <h4 id="delete-dialog-title" className="text-sm font-bold text-sv-text">Delete Comment?</h4>
+            <p className="text-xs text-sv-text-muted mt-0.5">
               {hasReplies
                 ? 'This comment has replies. The text will be replaced with a deleted placeholder to preserve the reply thread.'
                 : 'Are you sure you want to delete this comment? This action cannot be undone.'}
@@ -1738,7 +1736,7 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm, hasReplies }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-white/5">
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-sv-border/60">
           <Button variant="ghost" size="xs" onClick={onClose} disabled={isDeleting}>
             Cancel
           </Button>
@@ -1795,7 +1793,7 @@ function CommentHistoryModal({ isOpen, onClose, commentId }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -1803,17 +1801,17 @@ function CommentHistoryModal({ isOpen, onClose, commentId }) {
       aria-modal="true"
       aria-labelledby="history-dialog-title"
     >
-      <div className="w-full max-w-md bg-[#17171D] border border-[#23232C] rounded-2xl p-5 shadow-2xl flex flex-col gap-4 max-h-[80vh]">
+      <div className="w-full max-w-md bg-sv-elevated border border-sv-border rounded-2xl p-5 shadow-2xl flex flex-col gap-4 max-h-[80vh]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/5">
-          <div className="flex items-center gap-2 text-white font-bold text-sm">
+        <div className="flex items-center justify-between pb-3 border-b border-sv-border/60">
+          <div className="flex items-center gap-2 text-sv-text font-bold text-sm">
             <History className="w-4 h-4 text-[#FF3038]" />
             <span id="history-dialog-title">Comment Version History</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-zinc-400 hover:text-white p-1 rounded-lg"
+            className="text-sv-text-muted hover:text-sv-text p-1 rounded-lg"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -1827,44 +1825,44 @@ function CommentHistoryModal({ isOpen, onClose, commentId }) {
               <Loader2 className="w-6 h-6 text-[#FF3038] animate-spin" />
             </div>
           ) : error ? (
-            <div className="text-xs text-red-400 py-4 text-center">{error}</div>
+            <div className="text-xs text-red-600 dark:text-red-400 py-4 text-center">{error}</div>
           ) : history.length === 0 ? (
-            <div className="text-xs text-zinc-500 py-4 text-center">No history records found.</div>
+            <div className="text-xs text-sv-text-subtle py-4 text-center">No history records found.</div>
           ) : (
             history.map((item, idx) => (
               <div
                 key={item._id || idx}
-                className="p-3 bg-white/[0.02] border border-white/5 rounded-xl flex flex-col gap-1.5 text-xs"
+                className="p-3 bg-sv-surface-secondary border border-sv-border rounded-xl flex flex-col gap-1.5 text-xs"
               >
-                <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <div className="flex items-center justify-between text-[11px] text-sv-text-muted">
                   <div className="flex items-center gap-1.5">
-                    <span className="capitalize font-semibold text-white px-1.5 py-0.2 rounded bg-white/10">
+                    <span className="capitalize font-semibold text-sv-text px-1.5 py-0.2 rounded bg-sv-subtle">
                       {item.action}
                     </span>
                     {item.location && (
-                      <span className="flex items-center gap-0.5 text-zinc-400">
+                      <span className="flex items-center gap-0.5 text-sv-text-muted">
                         <MapPin className="w-2.5 h-2.5 text-[#FF3038]" />
                         {item.location}
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-[10px] text-sv-text-subtle">
                     {formatTimeAgo(item.createdAt)}
                   </span>
                 </div>
 
                 {item.previousContent && (
                   <div className="mt-1">
-                    <span className="text-[10px] text-zinc-500 font-semibold block">Previous:</span>
-                    <p className="text-zinc-400 text-[11px] line-through bg-black/30 p-1.5 rounded">
+                    <span className="text-[10px] text-sv-text-subtle font-semibold block">Previous:</span>
+                    <p className="text-sv-text-muted text-[11px] line-through bg-sv-input p-1.5 rounded border border-sv-border/60">
                       {item.previousContent}
                     </p>
                   </div>
                 )}
 
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-semibold block">Content:</span>
-                  <p className="text-zinc-200 text-xs bg-black/40 p-1.5 rounded font-medium">
+                  <span className="text-[10px] text-sv-text-subtle font-semibold block">Content:</span>
+                  <p className="text-sv-text text-xs bg-sv-input p-1.5 rounded border border-sv-border/60 font-medium">
                     {item.updatedContent}
                   </p>
                 </div>
@@ -1874,7 +1872,7 @@ function CommentHistoryModal({ isOpen, onClose, commentId }) {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end pt-2 border-t border-white/5">
+        <div className="flex justify-end pt-2 border-t border-sv-border/60">
           <Button variant="ghost" size="xs" onClick={onClose}>
             Close
           </Button>

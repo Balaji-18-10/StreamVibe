@@ -255,7 +255,7 @@ class SubmissionRateLimiterService {
           $set: { lastSubmission: now, expiresAt: new Date(Date.now() + 15 * 60 * 1000) },
           $push: { history: { $each: [now], $slice: -20 } },
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
     } catch (e) {
       // In-memory already recorded

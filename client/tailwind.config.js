@@ -8,7 +8,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        // StreamVibe Design System — Dark Theme & Accent
+        // StreamVibe Semantic Theme Tokens (Light & Dark CSS Variables)
+        sv: {
+          bg: 'rgb(var(--sv-bg) / <alpha-value>)',
+          surface: 'rgb(var(--sv-surface) / <alpha-value>)',
+          'surface-secondary': 'rgb(var(--sv-surface-secondary) / <alpha-value>)',
+          card: 'rgb(var(--sv-card) / <alpha-value>)',
+          'card-hover': 'rgb(var(--sv-card-hover) / <alpha-value>)',
+          elevated: 'rgb(var(--sv-elevated) / <alpha-value>)',
+          input: 'rgb(var(--sv-input) / <alpha-value>)',
+          subtle: 'rgb(var(--sv-subtle) / <alpha-value>)',
+          'subtle-hover': 'rgb(var(--sv-subtle-hover) / <alpha-value>)',
+          text: 'rgb(var(--sv-text) / <alpha-value>)',
+          'text-secondary': 'rgb(var(--sv-text-secondary) / <alpha-value>)',
+          'text-muted': 'rgb(var(--sv-text-muted) / <alpha-value>)',
+          'text-subtle': 'rgb(var(--sv-text-subtle) / <alpha-value>)',
+          border: 'rgb(var(--sv-border) / <alpha-value>)',
+          'border-hover': 'rgb(var(--sv-border-hover) / <alpha-value>)',
+          skeleton: 'rgb(var(--sv-skeleton) / <alpha-value>)',
+          tooltip: 'rgb(var(--sv-tooltip) / <alpha-value>)',
+          success: 'rgb(var(--sv-success) / <alpha-value>)',
+          warning: 'rgb(var(--sv-warning) / <alpha-value>)',
+          danger: 'rgb(var(--sv-danger) / <alpha-value>)',
+        },
+        // Legacy Dark Palette Preserved for Intentional Dark Overlays & Video Surfaces
         dark: {
           base: '#0B0B0F', // Primary dark background
           card: '#17171D', // Card background

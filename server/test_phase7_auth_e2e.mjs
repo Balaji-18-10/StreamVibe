@@ -43,6 +43,7 @@ async function runTests() {
 
   let accessToken = null;
   let refreshCookie = null;
+  let trustedDeviceCookie = null;
   let resetToken = null;
 
   // -----------------------------------------------------------------
@@ -67,10 +68,14 @@ async function runTests() {
     assert(setCookie && setCookie.includes('refreshToken'), 'Refresh token cookie is set');
 
     accessToken = data.data.accessToken;
-    // Extract refreshToken cookie for manual forwarding
+    // Extract refreshToken and trusted-device cookies for manual forwarding
     const match = setCookie.match(/refreshToken=([^;]+)/);
     if (match) {
       refreshCookie = `refreshToken=${match[1]}`;
+    }
+    const trustMatch = setCookie.match(/sv_trusted_device=([^;]+)/);
+    if (trustMatch) {
+      trustedDeviceCookie = `sv_trusted_device=${trustMatch[1]}`;
     }
   }
 
@@ -117,7 +122,10 @@ async function runTests() {
   {
     const res = await fetch(`${BASE_URL}/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(trustedDeviceCookie ? { Cookie: trustedDeviceCookie } : {}),
+      },
       body: JSON.stringify({
         identifier: testUser.email,
         password: testUser.password,
@@ -141,7 +149,10 @@ async function runTests() {
   {
     const res = await fetch(`${BASE_URL}/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(trustedDeviceCookie ? { Cookie: trustedDeviceCookie } : {}),
+      },
       body: JSON.stringify({
         identifier: testUser.username,
         password: testUser.password,
@@ -326,7 +337,10 @@ async function runTests() {
   {
     const res = await fetch(`${BASE_URL}/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(trustedDeviceCookie ? { Cookie: trustedDeviceCookie } : {}),
+      },
       body: JSON.stringify({
         identifier: testUser.email,
         password: newPassword, // new password

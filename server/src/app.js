@@ -1,4 +1,5 @@
-import { isGoogleAuthConfigured } from './config/env.js';
+import { isGoogleAuthConfigured, isOriginAllowed } from './config/env.js';
+import { isOtpEmailConfigured } from './services/otpDelivery.service.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -56,21 +57,9 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim().replace(/\/$/, ''))
-  .filter(Boolean);
-
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow non-browser requests (mobile, server-to-server, curl)
-    if (!origin) return callback(null, true);
-
-    const isExplicitlyAllowed = allowedOrigins.includes(origin) || allowedOrigins.includes('*');
-    const isLocalhost = process.env.NODE_ENV !== 'production' && /^https?:\/\/localhost(:\d+)?$/.test(origin);
-    const isVercelPreview = /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin);
-
-    if (isExplicitlyAllowed || isLocalhost || isVercelPreview) {
+    if (isOriginAllowed(origin)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS Error: Origin ${origin} is not allowed`));
@@ -115,6 +104,8 @@ app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);
 app.use('/api/v1/auth/forgot-password', authLimiter);
 app.use('/api/v1/auth/google', authLimiter);
+app.use('/api/v1/auth/otp/verify', authLimiter);
+app.use('/api/v1/auth/otp/resend', authLimiter);
 
 // ─── Webhook Routes (MUST run before global express.json() for raw-body signature verification) ─
 app.use('/api/v1/webhooks', webhookRoutes);
@@ -146,6 +137,7 @@ app.get('/api/health', (req, res) => {
     },
     authProviders: {
       google: isGoogleAuthConfigured(),
+      emailOtp: isOtpEmailConfigured(),
     },
     timestamp: new Date().toISOString(),
   });

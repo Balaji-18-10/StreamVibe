@@ -20,7 +20,7 @@ export default function LoadingSpinner({
         role="status"
         aria-label={label}
       />
-      {label && <span className="text-xs text-zinc-400 font-medium">{label}</span>}
+      {label && <span className="text-xs text-sv-text-muted font-medium">{label}</span>}
     </div>
   );
 }

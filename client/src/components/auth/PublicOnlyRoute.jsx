@@ -13,7 +13,7 @@ export default function PublicOnlyRoute() {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-[#0B0B0F] flex items-center justify-center">
+      <div className="min-h-screen bg-sv-bg flex items-center justify-center">
         <LoadingSpinner size="lg" text="Loading..." />
       </div>
     );

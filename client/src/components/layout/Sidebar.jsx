@@ -13,7 +13,6 @@ import {
   UserSquare2,
   LayoutDashboard,
   Settings,
-  Compass,
   Sparkles,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore.js';
@@ -55,9 +54,9 @@ export default function Sidebar() {
   };
 
   const renderExpandedSection = (title, items) => (
-    <div className="py-2.5 border-b border-white/5 last:border-b-0">
+    <div className="py-2.5 border-b border-sv-border/60 last:border-b-0">
       {title && (
-        <h4 className="px-3.5 mb-1.5 text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
+        <h4 className="px-3.5 mb-1.5 text-[11px] font-bold text-sv-text-subtle uppercase tracking-wider">
           {title}
         </h4>
       )}
@@ -78,13 +77,13 @@ export default function Sidebar() {
               }}
               className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group ${
                 active
-                  ? 'bg-white/10 text-white font-semibold'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-sv-subtle text-sv-text font-semibold shadow-sm'
+                  : 'text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle/70'
               }`}
             >
               <Icon
                 className={`w-4 h-4 shrink-0 transition-colors ${
-                  active ? 'text-[#FF3038]' : 'text-zinc-400 group-hover:text-white'
+                  active ? 'text-[#FF3038]' : 'text-sv-text-muted group-hover:text-sv-text'
                 }`}
               />
               <span className="truncate">{item.name}</span>
@@ -107,14 +106,14 @@ export default function Sidebar() {
             to={item.path}
             className={`flex flex-col items-center justify-center p-2 rounded-xl text-[10px] font-medium transition-all group ${
               active
-                ? 'bg-white/10 text-white font-semibold'
-                : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                ? 'bg-sv-subtle text-sv-text font-semibold'
+                : 'text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle/70'
             }`}
             title={item.name}
           >
             <Icon
               className={`w-5 h-5 mb-1 transition-colors ${
-                active ? 'text-[#FF3038]' : 'text-zinc-400 group-hover:text-white'
+                active ? 'text-[#FF3038]' : 'text-sv-text-muted group-hover:text-sv-text'
               }`}
             />
             <span className="truncate max-w-[56px] text-center">{item.name}</span>
@@ -130,47 +129,45 @@ export default function Sidebar() {
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden animate-fade-in"
+          className="fixed top-16 inset-x-0 bottom-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden animate-fade-in"
         />
       )}
 
       {/* ─── Sidebar Container ───────────────────────────────────── */}
       <aside
-        className={`fixed top-16 bottom-0 left-0 bg-[#0B0B0F] border-r border-[#23232C]/80 z-40 overflow-y-auto transition-all duration-300 ease-in-out select-none ${
+        className={`fixed top-16 bottom-0 left-0 bg-sv-bg border-r border-sv-border/80 z-40 overflow-y-auto transition-all duration-300 ease-in-out select-none ${
           // Mobile: slide in/out
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        } ${
+        } w-64 px-3 ${
           // Desktop: expanded or mini
-          sidebarCollapsed ? 'lg:w-[72px] px-1' : 'w-60 lg:w-64 px-3'
+          sidebarCollapsed ? 'lg:w-[72px] lg:px-1' : 'lg:w-64 lg:px-3'
         }`}
       >
         <div className="py-2">
-          {sidebarCollapsed ? (
-            // Collapsed view (icons + small label)
-            <>
+          {sidebarCollapsed && (
+            <div className="hidden lg:block">
               {renderCollapsedSection(mainNav)}
-              <div className="w-8 mx-auto my-1 border-t border-white/5" />
+              <div className="w-8 mx-auto my-1 border-t border-sv-border/60" />
               {renderCollapsedSection([
                 libraryNav[0], // Library
                 libraryNav[1], // Downloads
                 libraryNav[2], // History
                 creatorNav[1], // Studio
               ])}
-            </>
-          ) : (
-            // Expanded view
-            <>
-              {renderExpandedSection(null, mainNav)}
-              {renderExpandedSection('Library', libraryNav)}
-              {renderExpandedSection('Explore & Creator', creatorNav)}
-
-              {/* Footer info in sidebar */}
-              <div className="pt-6 pb-4 px-3 text-[11px] text-zinc-500 leading-relaxed border-t border-white/5 mt-4">
-                <p className="font-semibold text-zinc-400 mb-1">StreamVibe © 2026</p>
-                <p>Next-Gen Video Platform</p>
-              </div>
-            </>
+            </div>
           )}
+
+          <div className={sidebarCollapsed ? 'lg:hidden' : ''}>
+            {renderExpandedSection(null, mainNav)}
+            {renderExpandedSection('Library', libraryNav)}
+            {renderExpandedSection('Explore & Creator', creatorNav)}
+
+            {/* Footer info in sidebar */}
+            <div className="pt-6 pb-4 px-3 text-[11px] text-sv-text-subtle leading-relaxed border-t border-sv-border/60 mt-4">
+              <p className="font-semibold text-sv-text-muted mb-1">StreamVibe © 2026</p>
+              <p>Next-Gen Video Platform</p>
+            </div>
+          </div>
         </div>
       </aside>
     </>

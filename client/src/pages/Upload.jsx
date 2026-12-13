@@ -14,9 +14,7 @@ import {
   Globe,
   EyeOff,
   Lock,
-  ArrowRight,
   RefreshCw,
-  Clock,
   Layers,
   FileVideo,
 } from 'lucide-react';
@@ -25,7 +23,7 @@ import Badge from '../components/ui/Badge.jsx';
 import { videoService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
 import { useAudioStore } from '../store/audioStore.js';
-import { formatDuration } from '../utils/formatters.js';
+import { formatDuration, resolveMediaUrl } from '../utils/formatters.js';
 
 const ALLOWED_VIDEO_TYPES = [
   'video/mp4',
@@ -382,18 +380,18 @@ export default function Upload() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-sv-bg text-sv-text p-4 sm:p-6 lg:p-8">
       <div className="max-w-5xl mx-auto">
         {/* Header Breadcrumb */}
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#23232C]">
+        <div className="flex items-center justify-between mb-8 pb-4 border-b border-sv-border">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-black text-sv-text flex items-center gap-3">
               <span className="p-2 rounded-xl bg-[#FF3038]/10 text-[#FF3038] border border-[#FF3038]/20">
                 <UploadIcon className="w-6 h-6" />
               </span>
               Creator Studio — Upload
             </h1>
-            <p className="text-sm text-zinc-400 mt-1">
+            <p className="text-sm text-sv-text-muted mt-1">
               Upload, optimize, and publish high-definition videos or shorts to StreamVibe.
             </p>
           </div>
@@ -408,30 +406,30 @@ export default function Upload() {
 
         {/* ─── SUCCESS SCREEN (When Uploaded) ────────────────── */}
         {uploadedVideo ? (
-          <div className="bg-[#17171D] border border-green-500/20 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden animate-fade-in">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-green-500/5 rounded-full blur-3xl -z-0 pointer-events-none" />
+          <div className="bg-sv-card border border-emerald-500/25 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden animate-fade-in">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl -z-0 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col items-center text-center max-w-xl mx-auto">
-              <div className="w-20 h-20 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400 mb-6 shadow-lg shadow-green-500/10">
+              <div className="w-20 h-20 rounded-full bg-sv-success-muted border border-emerald-500/30 flex items-center justify-center text-sv-success mb-6 shadow-lg shadow-emerald-500/10">
                 <CheckCircle2 className="w-10 h-10" />
               </div>
 
-              <span className="text-xs font-bold uppercase tracking-wider text-green-400 bg-green-500/10 px-3 py-1 rounded-full border border-green-500/20 mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-sv-success bg-sv-success-muted px-3 py-1 rounded-full border border-emerald-500/25 mb-3">
                 Successfully Published
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-sv-text mb-2">
                 Your video is now live!
               </h2>
-              <p className="text-zinc-400 text-sm mb-8">
+              <p className="text-sv-text-muted text-sm mb-8">
                 Your video has been encoded, verified on Cloudinary, and saved with complete metadata.
               </p>
 
               {/* Uploaded Video Card Preview */}
-              <div className="w-full bg-[#1F1F28] border border-[#2A2A38] rounded-2xl p-4 mb-8 text-left flex flex-col sm:flex-row gap-4 items-center">
+              <div className="w-full bg-sv-elevated border border-sv-border rounded-2xl p-4 mb-8 text-left flex flex-col sm:flex-row gap-4 items-center">
                 <div className="relative w-full sm:w-48 aspect-video rounded-xl overflow-hidden bg-black shrink-0">
                   <img
                     src={
-                      uploadedVideo.thumbnail?.url ||
+                      resolveMediaUrl(uploadedVideo.thumbnail) ||
                       'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                     }
                     alt={uploadedVideo.title}
@@ -458,18 +456,18 @@ export default function Upload() {
                       </span>
                     )}
                   </div>
-                  <h3 className="font-bold text-white text-base truncate mb-1">
+                  <h3 className="font-bold text-sv-text text-base truncate mb-1">
                     {uploadedVideo.title}
                   </h3>
-                  <p className="text-xs text-zinc-400 line-clamp-2">
+                  <p className="text-xs text-sv-text-muted line-clamp-2">
                     {uploadedVideo.description || 'No description provided.'}
                   </p>
                 </div>
               </div>
 
               {/* Shareable Link Box */}
-              <div className="w-full bg-[#0B0B0F] border border-[#23232C] rounded-xl p-3 flex items-center justify-between gap-3 mb-8">
-                <span className="text-xs text-zinc-400 truncate text-left select-all font-mono">
+              <div className="w-full bg-sv-input border border-sv-border rounded-xl p-3 flex items-center justify-between gap-3 mb-8">
+                <span className="text-xs text-sv-text-muted truncate text-left select-all font-mono">
                   {videoWatchUrl}
                 </span>
                 <Button
@@ -478,7 +476,7 @@ export default function Upload() {
                   onClick={handleCopyLink}
                   className="shrink-0 flex items-center gap-1.5"
                 >
-                  {copiedLink ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedLink ? <Check className="w-3.5 h-3.5 text-sv-success" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedLink ? 'Copied' : 'Copy'}
                 </Button>
               </div>
@@ -506,7 +504,7 @@ export default function Upload() {
                   variant="outline"
                   size="md"
                   onClick={handleReset}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 text-zinc-300"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 text-sv-text-secondary"
                 >
                   <UploadIcon className="w-4 h-4" />
                   Upload Another Video
@@ -518,13 +516,13 @@ export default function Upload() {
           <div>
             {/* ─── ERROR ALERTS ─────────────────────────────────── */}
             {validationError && (
-              <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center gap-3">
+              <div className="mb-6 p-4 rounded-2xl bg-sv-danger-muted border border-red-500/30 text-sv-danger flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 shrink-0" />
                 <span className="text-sm">{validationError}</span>
                 <button
                   type="button"
                   onClick={() => setValidationError('')}
-                  className="ml-auto text-zinc-400 hover:text-white"
+                  className="ml-auto text-sv-text-muted hover:text-sv-text"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -532,16 +530,16 @@ export default function Upload() {
             )}
 
             {uploadError && (
-              <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center gap-3">
+              <div className="mb-6 p-4 rounded-2xl bg-sv-danger-muted border border-red-500/30 text-sv-danger flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 shrink-0" />
                 <div className="text-sm">
                   <p className="font-bold">Upload Failed</p>
-                  <p className="text-xs text-red-300/80 mt-0.5">{uploadError}</p>
+                  <p className="text-xs opacity-85 mt-0.5">{uploadError}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setUploadError('')}
-                  className="ml-auto text-zinc-400 hover:text-white"
+                  className="ml-auto text-sv-text-muted hover:text-sv-text"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -558,7 +556,7 @@ export default function Upload() {
                 className={`relative border-2 border-dashed rounded-3xl p-12 sm:p-20 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center group ${
                   isDraggingVideo
                     ? 'border-[#FF3038] bg-[#FF3038]/5 scale-[0.99]'
-                    : 'border-[#27272A] hover:border-zinc-500 bg-[#17171D]'
+                    : 'border-sv-border-hover hover:border-[#FF3038]/60 bg-sv-card'
                 }`}
               >
                 <input
@@ -573,14 +571,14 @@ export default function Upload() {
                   }}
                 />
 
-                <div className="w-24 h-24 rounded-full bg-[#1F1F28] border border-[#2A2A38] group-hover:border-[#FF3038]/50 flex items-center justify-center text-[#FF3038] mb-6 transition-all duration-300 group-hover:scale-110 shadow-xl">
+                <div className="w-24 h-24 rounded-full bg-sv-elevated border border-sv-border group-hover:border-[#FF3038]/50 flex items-center justify-center text-[#FF3038] mb-6 transition-all duration-300 group-hover:scale-110 shadow-xl">
                   <UploadIcon className="w-10 h-10" />
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-sv-text mb-2">
                   Select video to upload or drag & drop
                 </h2>
-                <p className="text-sm text-zinc-400 max-w-md mb-6">
+                <p className="text-sm text-sv-text-muted max-w-md mb-6">
                   Share your high-definition video or vertical Short with the StreamVibe community.
                 </p>
 
@@ -593,12 +591,12 @@ export default function Upload() {
                   Browse Files
                 </Button>
 
-                <div className="mt-8 pt-6 border-t border-[#23232C] flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-500">
+                <div className="mt-8 pt-6 border-t border-sv-border flex flex-wrap items-center justify-center gap-6 text-xs text-sv-text-subtle">
                   <span className="flex items-center gap-1.5">
-                    <FileVideo className="w-4 h-4 text-zinc-400" /> MP4, WebM, MOV, MKV
+                    <FileVideo className="w-4 h-4 text-sv-text-muted" /> MP4, WebM, MOV, MKV
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-zinc-400" /> Up to 500 MB
+                    <Layers className="w-4 h-4 text-sv-text-muted" /> Up to 500 MB
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-[#FF3038]" /> Auto-detects Shorts (&lt;60s)
@@ -612,12 +610,12 @@ export default function Upload() {
                   {/* Left Column: Form Details (2 cols) */}
                   <div className="lg:col-span-2 space-y-6">
                     {/* Title */}
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-2">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <label className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary">
                           Title <span className="text-[#FF3038]">*</span>
                         </label>
-                        <span className={`text-xs ${title.length > 90 ? 'text-[#FF3038]' : 'text-zinc-500'}`}>
+                        <span className={`text-xs ${title.length > 90 ? 'text-[#FF3038]' : 'text-sv-text-subtle'}`}>
                           {title.length}/100
                         </span>
                       </div>
@@ -627,18 +625,18 @@ export default function Upload() {
                         onChange={(e) => setTitle(e.target.value.slice(0, 100))}
                         placeholder="Add a title that catches your audience's attention"
                         disabled={isUploading}
-                        className="w-full bg-[#111116] border border-[#23232C] focus:border-[#FF3038] rounded-xl px-4 py-3 text-white text-sm outline-none transition-colors"
+                        className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl px-4 py-3 text-sv-text placeholder:text-sv-text-subtle text-sm outline-none transition-colors"
                         required
                       />
                     </div>
 
                     {/* Description */}
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-2">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <label className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary">
                           Description
                         </label>
-                        <span className={`text-xs ${description.length > 4500 ? 'text-[#FF3038]' : 'text-zinc-500'}`}>
+                        <span className={`text-xs ${description.length > 4500 ? 'text-[#FF3038]' : 'text-sv-text-subtle'}`}>
                           {description.length}/5000
                         </span>
                       </div>
@@ -648,17 +646,17 @@ export default function Upload() {
                         onChange={(e) => setDescription(e.target.value.slice(0, 5000))}
                         placeholder="Tell viewers about your video, include timestamps, links, or context..."
                         disabled={isUploading}
-                        className="w-full bg-[#111116] border border-[#23232C] focus:border-[#FF3038] rounded-xl px-4 py-3 text-white text-sm outline-none transition-colors resize-y min-h-[120px]"
+                        className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl px-4 py-3 text-sv-text placeholder:text-sv-text-subtle text-sm outline-none transition-colors resize-y min-h-[120px]"
                       />
                     </div>
 
                     {/* Thumbnail Selection */}
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-4">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-4">
                       <div>
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary">
                           Custom Thumbnail
                         </h3>
-                        <p className="text-xs text-zinc-500 mt-1">
+                        <p className="text-xs text-sv-text-subtle mt-1">
                           Select or upload a picture that shows what's in your video. A good thumbnail stands out.
                         </p>
                       </div>
@@ -676,17 +674,17 @@ export default function Upload() {
                       />
 
                       {thumbnailPreviewUrl ? (
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 bg-[#111116] rounded-xl border border-[#23232C]">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 bg-sv-input rounded-xl border border-sv-border">
                           <img
                             src={thumbnailPreviewUrl}
                             alt="Thumbnail preview"
-                            className="w-40 aspect-video rounded-lg object-cover bg-black border border-zinc-700"
+                            className="w-40 aspect-video rounded-lg object-cover bg-black border border-sv-border"
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">
+                            <p className="text-sm font-semibold text-sv-text truncate">
                               {thumbnailFile?.name}
                             </p>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-sv-text-subtle">
                               {formatFileSize(thumbnailFile?.size)}
                             </p>
                             <div className="flex items-center gap-3 mt-3">
@@ -709,7 +707,7 @@ export default function Upload() {
                                   setThumbnailFile(null);
                                   setThumbnailPreviewUrl(null);
                                 }}
-                                className="text-red-400 hover:text-red-300 border-red-500/20"
+                                className="text-red-500 hover:text-red-400 border-red-500/25"
                               >
                                 Remove
                               </Button>
@@ -725,14 +723,14 @@ export default function Upload() {
                           className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors flex flex-col items-center justify-center ${
                             isDraggingThumb
                               ? 'border-[#FF3038] bg-[#FF3038]/5'
-                              : 'border-[#2A2A38] hover:border-zinc-500 bg-[#111116]'
+                              : 'border-sv-border-hover hover:border-[#FF3038]/60 bg-sv-input'
                           }`}
                         >
-                          <ImageIcon className="w-8 h-8 text-zinc-500 mb-2" />
-                          <p className="text-xs font-semibold text-zinc-300">
+                          <ImageIcon className="w-8 h-8 text-sv-text-subtle mb-2" />
+                          <p className="text-xs font-semibold text-sv-text-secondary">
                             Click or drag an image here to upload custom thumbnail
                           </p>
-                          <span className="text-[11px] text-zinc-500 mt-1">
+                          <span className="text-[11px] text-sv-text-subtle mt-1">
                             JPG, PNG, WebP or GIF up to 10 MB
                           </span>
                         </div>
@@ -742,18 +740,18 @@ export default function Upload() {
                     {/* Category & Tags */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Category */}
-                      <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                      <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-2">
+                        <label className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary">
                           Category
                         </label>
                         <select
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
                           disabled={isUploading}
-                          className="w-full bg-[#111116] border border-[#23232C] focus:border-[#FF3038] rounded-xl px-4 py-3 text-white text-sm outline-none"
+                          className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl px-4 py-3 text-sv-text text-sm outline-none"
                         >
                           {CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat}>
+                            <option key={cat} value={cat} className="bg-sv-card text-sv-text">
                               {cat}
                             </option>
                           ))}
@@ -761,11 +759,11 @@ export default function Upload() {
                       </div>
 
                       {/* Video Type: Regular vs Short */}
-                      <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-between">
+                      <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-2">
+                        <label className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary flex items-center justify-between">
                           <span>Video Format</span>
                           {videoDuration > 0 && videoDuration <= 60 && (
-                            <span className="text-[10px] text-emerald-400 font-normal">
+                            <span className="text-[10px] text-sv-success font-normal">
                               &lt; 60s detected
                             </span>
                           )}
@@ -777,8 +775,8 @@ export default function Upload() {
                             disabled={isUploading}
                             className={`px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                               type === 'video'
-                                ? 'bg-[#FF3038]/10 border-[#FF3038] text-white shadow-sm'
-                                : 'bg-[#111116] border-[#23232C] text-zinc-400 hover:text-white'
+                                ? 'bg-[#FF3038]/10 border-[#FF3038] text-sv-text shadow-sm'
+                                : 'bg-sv-input border-sv-border text-sv-text-muted hover:text-sv-text'
                             }`}
                           >
                             <Film className="w-3.5 h-3.5" />
@@ -790,8 +788,8 @@ export default function Upload() {
                             disabled={isUploading}
                             className={`px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                               type === 'short'
-                                ? 'bg-[#FF3038]/10 border-[#FF3038] text-white shadow-sm'
-                                : 'bg-[#111116] border-[#23232C] text-zinc-400 hover:text-white'
+                                ? 'bg-[#FF3038]/10 border-[#FF3038] text-sv-text shadow-sm'
+                                : 'bg-sv-input border-sv-border text-sv-text-muted hover:text-sv-text'
                             }`}
                           >
                             <Sparkles className="w-3.5 h-3.5 text-[#FF3038]" />
@@ -802,12 +800,12 @@ export default function Upload() {
                     </div>
 
                     {/* Tags Input */}
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-3">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-3">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        <label className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary">
                           Tags ({tags.length}/20)
                         </label>
-                        <span className="text-xs text-zinc-500">
+                        <span className="text-xs text-sv-text-subtle">
                           Press Enter or comma to add
                         </span>
                       </div>
@@ -820,7 +818,7 @@ export default function Upload() {
                           onKeyDown={handleTagKeyDown}
                           placeholder="gaming, gameplay, review..."
                           disabled={isUploading || tags.length >= 20}
-                          className="flex-1 bg-[#111116] border border-[#23232C] focus:border-[#FF3038] rounded-xl px-4 py-2.5 text-white text-sm outline-none"
+                          className="flex-1 bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl px-4 py-2.5 text-sv-text placeholder:text-sv-text-subtle text-sm outline-none"
                         />
                         <Button
                           type="button"
@@ -838,14 +836,14 @@ export default function Upload() {
                           {tags.map((tag, idx) => (
                             <span
                               key={idx}
-                              className="inline-flex items-center gap-1.5 bg-[#23232C] text-zinc-200 text-xs px-2.5 py-1 rounded-lg border border-zinc-700"
+                              className="inline-flex items-center gap-1.5 bg-sv-subtle text-sv-text-secondary text-xs px-2.5 py-1 rounded-lg border border-sv-border"
                             >
                               #{tag}
                               <button
                                 type="button"
                                 onClick={() => handleRemoveTag(idx)}
                                 disabled={isUploading}
-                                className="text-zinc-400 hover:text-white"
+                                className="text-sv-text-muted hover:text-sv-text"
                               >
                                 <X className="w-3 h-3" />
                               </button>
@@ -856,16 +854,16 @@ export default function Upload() {
                     </div>
 
                     {/* Visibility Selection */}
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 space-y-3">
-                      <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-5 space-y-3">
+                      <label className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary">
                         Visibility
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label
                           className={`p-3.5 rounded-xl border cursor-pointer flex flex-col gap-1 transition-all ${
                             visibility === 'public'
-                              ? 'bg-[#FF3038]/10 border-[#FF3038] text-white shadow-sm'
-                              : 'bg-[#111116] border-[#23232C] text-zinc-400 hover:border-zinc-600'
+                              ? 'bg-[#FF3038]/10 border-[#FF3038] text-sv-text shadow-sm'
+                              : 'bg-sv-input border-sv-border text-sv-text-muted hover:border-sv-border-hover'
                           }`}
                         >
                           <input
@@ -877,11 +875,11 @@ export default function Upload() {
                             disabled={isUploading}
                             className="hidden"
                           />
-                          <div className="flex items-center gap-2 font-bold text-xs text-white">
-                            <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                          <div className="flex items-center gap-2 font-bold text-xs text-sv-text">
+                            <Globe className="w-3.5 h-3.5 text-sv-success" />
                             Public
                           </div>
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-[11px] text-sv-text-muted">
                             Everyone can watch
                           </span>
                         </label>
@@ -889,8 +887,8 @@ export default function Upload() {
                         <label
                           className={`p-3.5 rounded-xl border cursor-pointer flex flex-col gap-1 transition-all ${
                             visibility === 'unlisted'
-                              ? 'bg-[#FF3038]/10 border-[#FF3038] text-white shadow-sm'
-                              : 'bg-[#111116] border-[#23232C] text-zinc-400 hover:border-zinc-600'
+                              ? 'bg-[#FF3038]/10 border-[#FF3038] text-sv-text shadow-sm'
+                              : 'bg-sv-input border-sv-border text-sv-text-muted hover:border-sv-border-hover'
                           }`}
                         >
                           <input
@@ -902,11 +900,11 @@ export default function Upload() {
                             disabled={isUploading}
                             className="hidden"
                           />
-                          <div className="flex items-center gap-2 font-bold text-xs text-white">
-                            <EyeOff className="w-3.5 h-3.5 text-amber-400" />
+                          <div className="flex items-center gap-2 font-bold text-xs text-sv-text">
+                            <EyeOff className="w-3.5 h-3.5 text-amber-500" />
                             Unlisted
                           </div>
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-[11px] text-sv-text-muted">
                             Anyone with the link
                           </span>
                         </label>
@@ -914,8 +912,8 @@ export default function Upload() {
                         <label
                           className={`p-3.5 rounded-xl border cursor-pointer flex flex-col gap-1 transition-all ${
                             visibility === 'private'
-                              ? 'bg-[#FF3038]/10 border-[#FF3038] text-white shadow-sm'
-                              : 'bg-[#111116] border-[#23232C] text-zinc-400 hover:border-zinc-600'
+                              ? 'bg-[#FF3038]/10 border-[#FF3038] text-sv-text shadow-sm'
+                              : 'bg-sv-input border-sv-border text-sv-text-muted hover:border-sv-border-hover'
                           }`}
                         >
                           <input
@@ -927,11 +925,11 @@ export default function Upload() {
                             disabled={isUploading}
                             className="hidden"
                           />
-                          <div className="flex items-center gap-2 font-bold text-xs text-white">
-                            <Lock className="w-3.5 h-3.5 text-zinc-400" />
+                          <div className="flex items-center gap-2 font-bold text-xs text-sv-text">
+                            <Lock className="w-3.5 h-3.5 text-sv-text-muted" />
                             Private
                           </div>
-                          <span className="text-[11px] text-zinc-400">
+                          <span className="text-[11px] text-sv-text-muted">
                             Only you can watch
                           </span>
                         </label>
@@ -941,8 +939,8 @@ export default function Upload() {
 
                   {/* Right Column: Live Player Preview & File Details */}
                   <div className="space-y-6">
-                    <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-5 sticky top-20 space-y-4">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-between">
+                    <div className="bg-sv-card border border-sv-border rounded-2xl p-5 sticky top-20 space-y-4">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-sv-text-secondary flex items-center justify-between">
                         <span>Video Preview</span>
                         <Badge variant="primary" size="sm">
                           {type === 'short' ? 'Short' : 'Standard'}
@@ -950,7 +948,7 @@ export default function Upload() {
                       </h3>
 
                       {/* Video Player */}
-                      <div className="relative rounded-xl overflow-hidden bg-black border border-[#2A2A38] aspect-video flex items-center justify-center">
+                      <div className="relative rounded-xl overflow-hidden bg-black border border-sv-border aspect-video flex items-center justify-center">
                         <video
                           ref={previewVideoRef}
                           src={videoPreviewUrl}
@@ -963,31 +961,31 @@ export default function Upload() {
                       </div>
 
                       {/* File Details */}
-                      <div className="bg-[#111116] rounded-xl p-3 border border-[#23232C] space-y-2 text-xs">
-                        <div className="flex items-center justify-between text-zinc-400">
+                      <div className="bg-sv-input rounded-xl p-3 border border-sv-border space-y-2 text-xs">
+                        <div className="flex items-center justify-between text-sv-text-muted">
                           <span>File Name</span>
-                          <span className="text-white font-mono truncate max-w-[150px]">
+                          <span className="text-sv-text font-mono truncate max-w-[150px]">
                             {videoFile.name}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-zinc-400">
+                        <div className="flex items-center justify-between text-sv-text-muted">
                           <span>File Size</span>
-                          <span className="text-white">
+                          <span className="text-sv-text">
                             {formatFileSize(videoFile.size)}
                           </span>
                         </div>
                         {videoDuration > 0 && (
-                          <div className="flex items-center justify-between text-zinc-400">
+                          <div className="flex items-center justify-between text-sv-text-muted">
                             <span>Duration</span>
-                            <span className="text-white font-mono">
+                            <span className="text-sv-text font-mono">
                               {formatDuration(videoDuration)}
                             </span>
                           </div>
                         )}
                         {videoResolution && (
-                          <div className="flex items-center justify-between text-zinc-400">
+                          <div className="flex items-center justify-between text-sv-text-muted">
                             <span>Dimensions</span>
-                            <span className="text-white font-mono">
+                            <span className="text-sv-text font-mono">
                               {videoResolution.width} × {videoResolution.height}
                             </span>
                           </div>
@@ -1011,19 +1009,19 @@ export default function Upload() {
                 </div>
 
                 {/* ─── UPLOAD PROGRESS & SUBMISSION ACTIONS ───── */}
-                <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-6 shadow-xl">
+                <div className="bg-sv-card border border-sv-border rounded-2xl p-6 shadow-xl">
                   {/* Inline Error Banner if upload fails */}
                   {uploadError && (
-                    <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-start gap-3">
-                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
+                    <div className="mb-6 p-4 rounded-xl bg-sv-danger-muted border border-red-500/30 text-sv-danger flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-sv-danger" />
                       <div className="text-sm">
                         <p className="font-bold">Upload Error</p>
-                        <p className="text-xs text-red-300 mt-0.5 leading-relaxed">{uploadError}</p>
+                        <p className="text-xs opacity-85 mt-0.5 leading-relaxed">{uploadError}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setUploadError('')}
-                        className="ml-auto text-zinc-400 hover:text-white"
+                        className="ml-auto text-sv-text-muted hover:text-sv-text"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1033,15 +1031,15 @@ export default function Upload() {
                   {isUploading && (
                     <div className="space-y-3 mb-6">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-zinc-300 font-medium flex items-center gap-2">
+                        <span className="text-sv-text-secondary font-medium flex items-center gap-2">
                           <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#FF3038]" />
                           {uploadStatusText}
                         </span>
-                        <span className="font-bold text-white font-mono text-sm">
+                        <span className="font-bold text-sv-text font-mono text-sm">
                           {uploadProgress}%
                         </span>
                       </div>
-                      <div className="w-full bg-[#111116] h-2.5 rounded-full overflow-hidden border border-[#23232C]">
+                      <div className="w-full bg-sv-input h-2.5 rounded-full overflow-hidden border border-sv-border">
                         <div
                           className="h-full bg-gradient-to-r from-[#FF3038] to-[#FF6B6B] transition-all duration-300 rounded-full"
                           style={{ width: `${uploadProgress}%` }}
@@ -1057,7 +1055,7 @@ export default function Upload() {
                       size="md"
                       disabled={isUploading}
                       onClick={handleReset}
-                      className="w-full sm:w-auto text-zinc-400 hover:text-white"
+                      className="w-full sm:w-auto text-sv-text-muted hover:text-sv-text"
                     >
                       Discard & Start Over
                     </Button>

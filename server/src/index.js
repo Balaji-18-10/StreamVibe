@@ -8,6 +8,7 @@ import logger from './utils/logger.js';
 import { cleanupAbandonedDownloads } from './services/downloadWorkflow.service.js';
 import { runSubscriptionReconciliation } from './services/subscriptionReconciliation.service.js';
 import { recoverRetryableWebhookEvents } from './services/razorpayWebhook.service.js';
+import { logStartupOtpReadiness } from './services/otpDelivery.service.js';
 
 const PORT = process.env.PORT || 5000;
 let httpServer;
@@ -30,6 +31,7 @@ connectDB()
       } else {
         logger.warn(`⚠️ Google OAuth Client ID not configured in server/.env`);
       }
+      logStartupOtpReadiness();
 
       // Phase 5: Startup recovery of abandoned/interrupted download reservations
       cleanupAbandonedDownloads()

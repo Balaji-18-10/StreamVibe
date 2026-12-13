@@ -7,13 +7,11 @@ import {
   Check,
   Plus,
   Share2,
-  ExternalLink,
   Globe,
   Twitter,
   Instagram,
   Settings,
   LayoutDashboard,
-  Calendar,
   ChevronRight,
   ShieldCheck,
 } from 'lucide-react';
@@ -28,7 +26,7 @@ export default function ChannelHeader({
   isOwner = false,
   onOpenAboutTab,
 }) {
-  const { user, isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
 
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subCount, setSubCount] = useState(channel.subscriberCount || 0);
@@ -148,14 +146,14 @@ export default function ChannelHeader({
   return (
     <div className="w-full flex flex-col mb-4">
       {/* ─── Channel Banner ────────────────────────────────────── */}
-      <div className="relative w-full h-36 sm:h-52 md:h-64 lg:h-72 rounded-2xl sm:rounded-3xl overflow-hidden bg-[#17171D] border border-white/5 shadow-inner">
+      <div className="relative w-full h-36 sm:h-52 md:h-64 lg:h-72 rounded-2xl sm:rounded-3xl overflow-hidden bg-sv-card border border-sv-border shadow-inner">
         <img
           src={bannerUrl}
           alt={`${channel.displayName} banner`}
           onError={() => setBannerError(true)}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0F]/70 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
       </div>
 
       {/* ─── Profile Info Bar ──────────────────────────────────── */}
@@ -168,21 +166,21 @@ export default function ChannelHeader({
               src={channel.avatar?.url || channel.avatar}
               name={channel.displayName || channel.username}
               size="xl"
-              className="w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full ring-4 sm:ring-8 ring-[#0B0B0F] shadow-2xl bg-[#17171D] object-cover"
+              className="w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full ring-4 sm:ring-8 ring-sv-bg shadow-2xl bg-sv-card object-cover"
             />
           </div>
 
           {/* Titles & Meta */}
           <div className="flex flex-col gap-1 sm:gap-1.5 pt-2">
             <div className="flex items-center justify-center sm:justify-start gap-2">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-sv-text tracking-tight">
                 {channel.displayName || channel.username}
               </h1>
               <ShieldCheck className="w-5 h-5 text-[#FF3038] shrink-0" title="Verified Creator" />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-xs sm:text-sm text-zinc-400 font-medium">
-              <span className="text-white font-semibold">@{channel.username}</span>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-xs sm:text-sm text-sv-text-muted font-medium">
+              <span className="text-sv-text font-semibold">@{channel.username}</span>
               <span>•</span>
               <span>{formatViews(subCount).replace('views', 'subscribers')}</span>
               <span>•</span>
@@ -192,13 +190,13 @@ export default function ChannelHeader({
             {/* Expandable Bio Snippet */}
             {channel.bio && (
               <div className="mt-1 flex items-center justify-center sm:justify-start gap-1 max-w-xl">
-                <p className="text-xs text-zinc-400 line-clamp-1 leading-relaxed">
+                <p className="text-xs text-sv-text-muted line-clamp-1 leading-relaxed">
                   {channel.bio}
                 </p>
                 <button
                   type="button"
                   onClick={onOpenAboutTab}
-                  className="text-xs font-semibold text-white hover:text-[#FF3038] transition-colors shrink-0 flex items-center"
+                  className="text-xs font-semibold text-sv-text hover:text-[#FF3038] transition-colors shrink-0 flex items-center"
                 >
                   more <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -207,7 +205,7 @@ export default function ChannelHeader({
 
             {/* Links preview row */}
             {channel.links && Object.values(channel.links).some(Boolean) && (
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-1.5 text-xs text-zinc-400">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-1.5 text-xs text-sv-text-muted">
                 {channel.links.website && (
                   <a
                     href={channel.links.website.startsWith('http') ? channel.links.website : `https://${channel.links.website}`}
@@ -273,7 +271,7 @@ export default function ChannelHeader({
                 leftIcon={isSubscribed ? Check : Plus}
                 className={
                   isSubscribed
-                    ? 'bg-white/10 hover:bg-white/20 text-white rounded-full'
+                    ? 'rounded-full'
                     : 'rounded-full shadow-lg shadow-[#FF3038]/30 px-6'
                 }
               >
@@ -286,23 +284,23 @@ export default function ChannelHeader({
                   <button
                     type="button"
                     onClick={() => setBellDropdownOpen((prev) => !prev)}
-                    className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all flex items-center justify-center"
+                    className="p-2.5 rounded-full bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text border border-sv-border transition-all flex items-center justify-center"
                     title="Notification preferences"
                     aria-label="Notification preferences"
                   >
                     {notificationLevel === 'all' ? (
                       <BellRing className="w-4 h-4 text-[#FF3038]" />
                     ) : notificationLevel === 'none' ? (
-                      <BellOff className="w-4 h-4 text-zinc-400" />
+                      <BellOff className="w-4 h-4 text-sv-text-muted" />
                     ) : (
-                      <Bell className="w-4 h-4 text-white" />
+                      <Bell className="w-4 h-4 text-sv-text" />
                     )}
                   </button>
 
                   {/* Dropdown Menu */}
                   {bellDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-[#17171D] border border-[#23232C] rounded-2xl shadow-2xl shadow-black/80 py-1.5 z-50 animate-fade-in backdrop-blur-xl">
-                      <div className="px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-white/5">
+                    <div className="absolute right-0 mt-2 w-48 bg-sv-elevated border border-sv-border rounded-2xl shadow-2xl shadow-black/20 dark:shadow-black/80 py-1.5 z-50 animate-fade-in backdrop-blur-xl">
+                      <div className="px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-sv-text-subtle border-b border-sv-border/60">
                         Notifications
                       </div>
                       <button
@@ -310,8 +308,8 @@ export default function ChannelHeader({
                         onClick={() => handleUpdateNotification('all')}
                         className={`w-full px-3.5 py-2.5 text-xs flex items-center justify-between text-left transition-colors ${
                           notificationLevel === 'all'
-                            ? 'text-[#FF3038] font-bold bg-white/5'
-                            : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                            ? 'text-[#FF3038] font-bold bg-sv-subtle'
+                            : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle/70'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -326,8 +324,8 @@ export default function ChannelHeader({
                         onClick={() => handleUpdateNotification('highlights')}
                         className={`w-full px-3.5 py-2.5 text-xs flex items-center justify-between text-left transition-colors ${
                           notificationLevel === 'highlights'
-                            ? 'text-[#FF3038] font-bold bg-white/5'
-                            : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                            ? 'text-[#FF3038] font-bold bg-sv-subtle'
+                            : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle/70'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -342,8 +340,8 @@ export default function ChannelHeader({
                         onClick={() => handleUpdateNotification('none')}
                         className={`w-full px-3.5 py-2.5 text-xs flex items-center justify-between text-left transition-colors ${
                           notificationLevel === 'none'
-                            ? 'text-[#FF3038] font-bold bg-white/5'
-                            : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                            ? 'text-[#FF3038] font-bold bg-sv-subtle'
+                            : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle/70'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -363,12 +361,12 @@ export default function ChannelHeader({
           <button
             type="button"
             onClick={handleShare}
-            className="p-2.5 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-colors"
+            className="p-2.5 rounded-full bg-sv-subtle hover:bg-sv-subtle-hover border border-sv-border text-sv-text-secondary hover:text-sv-text transition-colors"
             title={shareCopied ? 'Copied link!' : 'Share Channel'}
             aria-label="Share Channel"
           >
             {shareCopied ? (
-              <Check className="w-4 h-4 text-emerald-400" />
+              <Check className="w-4 h-4 text-emerald-500" />
             ) : (
               <Share2 className="w-4 h-4" />
             )}

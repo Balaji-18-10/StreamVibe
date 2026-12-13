@@ -11,7 +11,6 @@ import {
   Loader2,
   Sparkles,
   Crown,
-  CornerDownLeft,
   ArrowDown,
   Clock,
   Radio,
@@ -20,7 +19,6 @@ import {
 } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
-import Badge from '../ui/Badge.jsx';
 import { useAuthStore } from '../../store/authStore.js';
 import { useSocketStore } from '../../store/socketStore.js';
 import { chatService } from '../../services/index.js';
@@ -28,7 +26,6 @@ import { chatService } from '../../services/index.js';
 export default function LiveChat({
   videoId,
   videoOwnerId,
-  isLive = false,
   isOpen = true,
   onToggleOpen,
   className = '',
@@ -37,7 +34,6 @@ export default function LiveChat({
   const { user, accessToken, isAuthenticated } = useAuthStore();
   const {
     socket,
-    isConnected,
     connect,
     joinChat,
     leaveChat,
@@ -86,17 +82,15 @@ export default function LiveChat({
 
     // Fallback REST fetch if history hasn't loaded in 2 seconds
     const fallbackTimer = setTimeout(async () => {
-      if (messages.length === 0) {
-        try {
-          const res = await chatService.getHistory(videoId, { limit: 50 });
-          if (res.data?.success && Array.isArray(res.data.data?.messages)) {
-            setMessages(res.data.data.messages);
-          }
-        } catch {
-          // Ignore fallback error
-        } finally {
-          setIsLoadingHistory(false);
+      try {
+        const res = await chatService.getHistory(videoId, { limit: 50 });
+        if (res.data?.success && Array.isArray(res.data.data?.messages)) {
+          setMessages((prev) => (prev.length === 0 ? res.data.data.messages : prev));
         }
+      } catch {
+        // Ignore fallback error
+      } finally {
+        setIsLoadingHistory(false);
       }
     }, 2000);
 
@@ -346,19 +340,19 @@ export default function LiveChat({
 
   return (
     <div
-      className={`bg-[#17171D] border border-[#23232C] rounded-3xl overflow-hidden flex flex-col shadow-2xl transition-all duration-300 ${
+      className={`bg-sv-card border border-sv-border rounded-3xl overflow-hidden flex flex-col shadow-2xl transition-all duration-300 ${
         isOpen ? 'h-[520px] sm:h-[580px] lg:h-[620px]' : 'h-14'
       } ${className}`}
     >
       {/* ─── Header ────────────────────────────────────────────── */}
-      <div className="h-14 px-4 sm:px-5 border-b border-white/5 flex items-center justify-between bg-[#17171D] shrink-0 select-none">
+      <div className="h-14 px-4 sm:px-5 border-b border-sv-border/60 flex items-center justify-between bg-sv-card shrink-0 select-none">
         <div className="flex items-center gap-2.5">
           <div className="relative flex items-center justify-center">
             <Radio className="w-4 h-4 text-[#FF3038] animate-pulse" />
           </div>
-          <h3 className="text-sm font-bold text-white tracking-wide">Live Chat</h3>
-          <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/5 border border-white/5 text-[11px] font-semibold text-zinc-400">
-            <Users className="w-3 h-3 text-zinc-400" />
+          <h3 className="text-sm font-bold text-sv-text tracking-wide">Live Chat</h3>
+          <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-sv-subtle border border-sv-border text-[11px] font-semibold text-sv-text-muted">
+            <Users className="w-3 h-3 text-sv-text-muted" />
             <span>{viewerCount}</span>
           </span>
         </div>
@@ -370,8 +364,8 @@ export default function LiveChat({
             onClick={() => setShowTimestamps((prev) => !prev)}
             className={`p-1.5 rounded-lg text-xs transition-colors ${
               showTimestamps
-                ? 'text-zinc-300 hover:text-white bg-white/5'
-                : 'text-zinc-500 hover:text-zinc-300'
+                ? 'text-sv-text bg-sv-subtle'
+                : 'text-sv-text-subtle hover:text-sv-text-secondary'
             }`}
             title={showTimestamps ? 'Hide timestamps' : 'Show timestamps'}
             aria-label="Toggle timestamps"
@@ -384,7 +378,7 @@ export default function LiveChat({
             <button
               type="button"
               onClick={onToggleOpen}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+              className="p-1.5 rounded-lg text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
               title={isOpen ? 'Collapse Chat' : 'Expand Chat'}
               aria-label={isOpen ? 'Collapse Chat' : 'Expand Chat'}
             >
@@ -398,15 +392,15 @@ export default function LiveChat({
         <>
           {/* Error Banner */}
           {errorMessage && (
-            <div className="px-4 py-2 bg-red-500/10 border-b border-red-500/20 text-xs text-red-300 flex items-center justify-between animate-fade-in shrink-0">
+            <div className="px-4 py-2 bg-red-500/10 border-b border-red-500/20 text-xs text-red-700 dark:text-red-300 flex items-center justify-between animate-fade-in shrink-0">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />
                 <span className="font-medium">{errorMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setErrorMessage('')}
-                className="text-red-400 hover:text-red-200"
+                className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-200"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -417,27 +411,27 @@ export default function LiveChat({
           <div
             ref={chatScrollContainerRef}
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 relative scrollbar-thin scrollbar-thumb-zinc-700"
+            className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 relative"
           >
             {/* Community Notice */}
-            <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/5 text-[11px] text-zinc-400 text-center leading-relaxed mb-3">
+            <div className="p-3 rounded-2xl bg-sv-surface-secondary border border-sv-border/60 text-[11px] text-sv-text-muted text-center leading-relaxed mb-3">
               <Sparkles className="w-3.5 h-3.5 text-[#FF3038] inline mr-1" />
               Welcome to the live chat! Remember to keep comments respectful and abide by our
               community guidelines.
             </div>
 
             {isLoadingHistory ? (
-              <div className="h-48 flex flex-col items-center justify-center gap-2 text-xs text-zinc-500">
+              <div className="h-48 flex flex-col items-center justify-center gap-2 text-xs text-sv-text-subtle">
                 <Loader2 className="w-5 h-5 animate-spin text-[#FF3038]" />
                 <span>Connecting to live chat stream...</span>
               </div>
             ) : messages.length === 0 ? (
               <div className="h-48 flex flex-col items-center justify-center text-center px-4">
-                <div className="w-10 h-10 rounded-2xl bg-white/5 flex items-center justify-center text-zinc-500 mb-2">
+                <div className="w-10 h-10 rounded-2xl bg-sv-subtle flex items-center justify-center text-sv-text-subtle mb-2">
                   <MessageSquare className="w-5 h-5" />
                 </div>
-                <p className="text-xs font-semibold text-zinc-300">No messages yet</p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">
+                <p className="text-xs font-semibold text-sv-text-secondary">No messages yet</p>
+                <p className="text-[11px] text-sv-text-subtle mt-0.5">
                   Be the first to say something in live chat!
                 </p>
               </div>
@@ -450,8 +444,8 @@ export default function LiveChat({
                 return (
                   <div
                     key={msg._id || idx}
-                    className={`flex items-start gap-2.5 py-1 px-1.5 rounded-xl transition-colors hover:bg-white/[0.04] text-xs leading-relaxed group ${
-                      isSelf ? 'bg-white/[0.02]' : ''
+                    className={`flex items-start gap-2.5 py-1 px-1.5 rounded-xl transition-colors hover:bg-sv-subtle/70 text-xs leading-relaxed group ${
+                      isSelf ? 'bg-sv-subtle/40' : ''
                     }`}
                   >
                     {/* User Avatar */}
@@ -473,10 +467,10 @@ export default function LiveChat({
                           to={msg.user?.username ? `/@${msg.user.username}` : '#'}
                           className={`font-bold hover:underline truncate max-w-[140px] ${
                             isCreator
-                              ? 'text-amber-400'
+                              ? 'text-amber-600 dark:text-amber-400'
                               : isSelf
                               ? 'text-[#FF3038]'
-                              : 'text-zinc-300'
+                              : 'text-sv-text-secondary'
                           }`}
                         >
                           {msg.user?.displayName || msg.user?.username || 'User'}
@@ -484,7 +478,7 @@ export default function LiveChat({
 
                         {/* Creator Badge */}
                         {isCreator && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
                             <Crown className="w-2.5 h-2.5" />
                             <span>Host</span>
                           </span>
@@ -492,24 +486,24 @@ export default function LiveChat({
 
                         {/* Timestamp */}
                         {showTimestamps && msg.createdAt && (
-                          <span className="text-[10px] text-zinc-500 ml-auto font-mono">
+                          <span className="text-[10px] text-sv-text-subtle ml-auto font-mono">
                             {formatMsgTime(msg.createdAt)}
                           </span>
                         )}
                       </div>
 
                       {/* Message Text */}
-                      <p className="text-zinc-200 mt-0.5 break-words whitespace-pre-wrap selection:bg-[#FF3038]/30">
+                      <p className="text-sv-text mt-0.5 break-words whitespace-pre-wrap selection:bg-[#FF3038]/30">
                         {msg.message}
                       </p>
 
                       {/* Moderation Actions (video creator or admin) */}
                       {canModerate && msg._id && !isSelf && (
-                        <div className="hidden group-hover:flex items-center gap-2 mt-1 pt-1 border-t border-white/5 animate-fade-in">
+                        <div className="hidden group-hover:flex items-center gap-2 mt-1 pt-1 border-t border-sv-border/60 animate-fade-in">
                           <button
                             type="button"
                             onClick={() => handleDeleteMessage(msg._id)}
-                            className="text-[10px] text-zinc-400 hover:text-red-400 flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors cursor-pointer"
+                            className="text-[10px] text-sv-text-muted hover:text-red-500 flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-sv-subtle transition-colors cursor-pointer"
                             title="Delete this message"
                           >
                             <Trash2 className="w-2.5 h-2.5" />
@@ -523,7 +517,7 @@ export default function LiveChat({
                                 msg.user?.displayName || msg.user?.username
                               )
                             }
-                            className="text-[10px] text-zinc-400 hover:text-amber-400 flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors cursor-pointer"
+                            className="text-[10px] text-sv-text-muted hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-sv-subtle transition-colors cursor-pointer"
                             title="Timeout user for 5 minutes"
                           >
                             <UserX className="w-2.5 h-2.5" />
@@ -546,7 +540,7 @@ export default function LiveChat({
               <button
                 type="button"
                 onClick={() => scrollToBottom(true)}
-                className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#FF3038] hover:bg-[#E0222A] text-white text-[11px] font-bold rounded-full shadow-lg shadow-black/80 flex items-center gap-1.5 transition-transform active:scale-95 z-20 cursor-pointer animate-bounce-subtle"
+                className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-[#FF3038] hover:bg-[#E0222A] text-white text-[11px] font-bold rounded-full shadow-lg shadow-black/30 dark:shadow-black/80 flex items-center gap-1.5 transition-transform active:scale-95 z-20 cursor-pointer animate-bounce-subtle"
               >
                 <span>Latest messages</span>
                 <ArrowDown className="w-3 h-3" />
@@ -556,7 +550,7 @@ export default function LiveChat({
 
           {/* ─── Typing Indicators ─────────────────────────────── */}
           {typingList.length > 0 && (
-            <div className="px-4 py-1 text-[11px] text-zinc-400 italic bg-[#17171D] border-t border-white/5 flex items-center gap-1.5 shrink-0">
+            <div className="px-4 py-1 text-[11px] text-sv-text-muted italic bg-sv-card border-t border-sv-border/60 flex items-center gap-1.5 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF3038] animate-ping" />
               <span>
                 {typingList.length === 1
@@ -567,7 +561,7 @@ export default function LiveChat({
           )}
 
           {/* ─── Message Input Area ────────────────────────────── */}
-          <div className="p-3 bg-[#131318] border-t border-white/5 shrink-0">
+          <div className="p-3 bg-sv-surface border-t border-sv-border/60 shrink-0">
             {isAuthenticated ? (
               <form onSubmit={handleSendMessage} className="space-y-2">
                 <div className="flex items-center gap-2.5">
@@ -588,7 +582,7 @@ export default function LiveChat({
                       placeholder="Say something in live chat... (Enter to send)"
                       maxLength={500}
                       disabled={isSending}
-                      className="w-full bg-[#1C1C24] border border-[#2B2B36] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-white placeholder-zinc-500 text-xs rounded-xl px-3.5 py-2.5 outline-none transition-colors resize-none overflow-hidden leading-normal"
+                      className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-sv-text placeholder-sv-text-subtle text-xs rounded-xl px-3.5 py-2.5 outline-none transition-colors resize-none overflow-hidden leading-normal"
                     />
                   </div>
 
@@ -606,14 +600,14 @@ export default function LiveChat({
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] text-zinc-500 px-1">
+                <div className="flex items-center justify-between text-[10px] text-sv-text-subtle px-1">
                   <span>Shift + Enter for new line</span>
                   <span>{inputText.length} / 500</span>
                 </div>
               </form>
             ) : (
-              <div className="p-3 rounded-2xl bg-white/[0.02] border border-white/5 flex items-center justify-between gap-3">
-                <p className="text-xs text-zinc-400">Sign in to join the conversation</p>
+              <div className="p-3 rounded-2xl bg-sv-surface-secondary border border-sv-border/60 flex items-center justify-between gap-3">
+                <p className="text-xs text-sv-text-muted">Sign in to join the conversation</p>
                 <Button
                   to={`/login?redirect=/watch/${videoId}`}
                   variant="primary"

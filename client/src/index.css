@@ -5,10 +5,71 @@
 /* ─── Google Fonts are loaded via <link> in index.html ── */
 
 @layer base {
-  :root {
-    --scrollbar-track: #18181b;
-    --scrollbar-thumb: #3f3f46;
-    --scrollbar-thumb-hover: #52525b;
+  /* Default / Cinematic Dark Theme Tokens (Preserved StreamVibe Baseline) */
+  :root,
+  .dark,
+  [data-theme='dark'] {
+    --sv-bg: 11 11 15;                  /* #0B0B0F */
+    --sv-surface: 18 18 23;             /* #121217 */
+    --sv-surface-secondary: 20 20 26;   /* #14141A */
+    --sv-card: 23 23 29;                /* #17171D */
+    --sv-card-hover: 32 32 39;          /* #202027 */
+    --sv-elevated: 24 24 31;            /* #18181F */
+    --sv-input: 24 24 31;               /* #18181F */
+    --sv-subtle: 32 32 40;              /* #202028 */
+    --sv-subtle-hover: 44 44 54;        /* #2C2C36 */
+    --sv-text: 255 255 255;             /* #FFFFFF */
+    --sv-text-secondary: 212 212 216;   /* #D4D4D8 */
+    --sv-text-muted: 161 161 170;       /* #A1A1AA */
+    --sv-text-subtle: 113 113 122;      /* #71717A */
+    --sv-border: 35 35 44;              /* #23232C */
+    --sv-border-hover: 51 51 63;        /* #33333F */
+    --sv-skeleton: 31 31 38;            /* #1F1F26 */
+    --sv-tooltip: 31 31 40;             /* #1F1F28 */
+    --sv-success: 52 211 153;           /* #34D399 */
+    --sv-warning: 251 191 36;           /* #FBBF24 */
+    --sv-danger: 248 113 113;           /* #F87171 */
+    --sv-backdrop: rgba(0, 0, 0, 0.75);
+    --sv-glass-bg: rgba(255, 255, 255, 0.05);
+    --sv-glass-border: rgba(255, 255, 255, 0.1);
+    --sv-hover-tint: rgba(255, 255, 255, 0.08);
+    --sv-active-tint: rgba(255, 255, 255, 0.14);
+    --scrollbar-track: #121217;
+    --scrollbar-thumb: #272732;
+    --scrollbar-thumb-hover: #3a3a48;
+  }
+
+  /* Clean High-Contrast Light Theme Tokens */
+  .light,
+  [data-theme='light'] {
+    --sv-bg: 248 250 252;               /* #F8FAFC */
+    --sv-surface: 255 255 255;          /* #FFFFFF */
+    --sv-surface-secondary: 241 245 249;/* #F1F5F9 */
+    --sv-card: 255 255 255;             /* #FFFFFF */
+    --sv-card-hover: 241 245 249;       /* #F1F5F9 */
+    --sv-elevated: 255 255 255;         /* #FFFFFF */
+    --sv-input: 255 255 255;            /* #FFFFFF */
+    --sv-subtle: 241 245 249;           /* #F1F5F9 */
+    --sv-subtle-hover: 226 232 240;     /* #E2E8F0 */
+    --sv-text: 15 23 42;                /* #0F172A */
+    --sv-text-secondary: 51 65 85;      /* #334155 */
+    --sv-text-muted: 71 85 105;         /* #475569 */
+    --sv-text-subtle: 100 116 139;      /* #64748B */
+    --sv-border: 226 232 240;           /* #E2E8F0 */
+    --sv-border-hover: 203 213 225;     /* #CBD5E1 */
+    --sv-skeleton: 226 232 240;         /* #E2E8F0 */
+    --sv-tooltip: 15 23 42;             /* #0F172A */
+    --sv-success: 5 150 105;            /* #059669 */
+    --sv-warning: 217 119 6;            /* #D97706 */
+    --sv-danger: 220 38 38;             /* #DC2626 */
+    --sv-backdrop: rgba(15, 23, 42, 0.5);
+    --sv-glass-bg: rgba(255, 255, 255, 0.85);
+    --sv-glass-border: rgba(15, 23, 42, 0.1);
+    --sv-hover-tint: rgba(15, 23, 42, 0.06);
+    --sv-active-tint: rgba(15, 23, 42, 0.12);
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: #cbd5e1;
+    --scrollbar-thumb-hover: #94a3b8;
   }
 
   * {
@@ -21,10 +82,11 @@
 
   body {
     font-family: 'Inter', system-ui, sans-serif;
-    background-color: #0B0B0F;
-    color: #ffffff;
+    background-color: rgb(var(--sv-bg));
+    color: rgb(var(--sv-text));
     min-height: 100vh;
     overflow-x: hidden;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   /* Custom scrollbar — webkit */
@@ -33,14 +95,14 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #121217;
+    background: var(--scrollbar-track);
   }
   ::-webkit-scrollbar-thumb {
-    background: #272732;
+    background: var(--scrollbar-thumb);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a48;
+    background: var(--scrollbar-thumb-hover);
   }
 
   /* Focus visible ring */
@@ -51,8 +113,8 @@
 
   /* Selection color */
   ::selection {
-    background-color: rgba(255, 48, 56, 0.35);
-    color: #ffffff;
+    background-color: rgba(255, 48, 56, 0.25);
+    color: rgb(var(--sv-text));
   }
 }
 
@@ -67,32 +129,45 @@
   }
 
   .btn-secondary {
-    @apply bg-surface-800 hover:bg-surface-700 active:bg-surface-600
-           text-white font-medium px-5 py-2.5 rounded-full
-           transition-all duration-200 ease-out;
+    @apply bg-sv-subtle hover:bg-sv-subtle-hover active:bg-sv-border-hover
+           text-sv-text font-medium px-5 py-2.5 rounded-full
+           border border-sv-border
+           transition-all duration-200 ease-out
+           disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-ghost {
-    @apply hover:bg-white/10 active:bg-white/20
-           text-white font-medium px-4 py-2 rounded-full
+    @apply text-sv-text font-medium px-4 py-2 rounded-full
            transition-all duration-200 ease-out;
+  }
+  .btn-ghost:hover {
+    background-color: var(--sv-hover-tint);
+  }
+  .btn-ghost:active {
+    background-color: var(--sv-active-tint);
   }
 
   .btn-icon {
-    @apply p-2 rounded-full hover:bg-white/10 active:bg-white/20
-           transition-all duration-200 ease-out text-zinc-300 hover:text-white;
+    @apply p-2 rounded-full transition-all duration-200 ease-out
+           text-sv-text-muted hover:text-sv-text;
+  }
+  .btn-icon:hover {
+    background-color: var(--sv-hover-tint);
+  }
+  .btn-icon:active {
+    background-color: var(--sv-active-tint);
   }
 
   /* ─── Cards ───────────────────────────────────────────── */
   .card {
-    @apply bg-surface-900 rounded-xl overflow-hidden
-           hover:bg-surface-850 transition-colors duration-200;
+    @apply bg-sv-card rounded-xl overflow-hidden border border-sv-border/60
+           hover:bg-sv-card-hover transition-colors duration-200;
   }
 
   /* ─── Form Inputs ─────────────────────────────────────── */
   .input {
-    @apply w-full bg-surface-800 border border-zinc-700
-           text-white placeholder-zinc-500
+    @apply w-full bg-sv-input border border-sv-border
+           text-sv-text placeholder-sv-text-subtle
            px-4 py-2.5 rounded-lg
            focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500
            transition-colors duration-200;
@@ -110,26 +185,32 @@
 
   /* ─── Skeleton Loader ─────────────────────────────────── */
   .skeleton {
-    @apply bg-surface-800 rounded animate-pulse;
+    @apply bg-sv-skeleton rounded animate-pulse;
   }
 
   /* ─── Glass Effect ────────────────────────────────────── */
   .glass {
-    @apply bg-white/5 backdrop-blur-md border border-white/10;
+    background-color: var(--sv-glass-bg);
+    border: 1px solid var(--sv-glass-border);
+    @apply backdrop-blur-md;
   }
 
   /* ─── Sidebar Items ───────────────────────────────────── */
   .sidebar-item {
     @apply flex items-center gap-4 px-3 py-2.5 rounded-xl
-           text-zinc-400 hover:text-white hover:bg-white/10
+           text-sv-text-muted hover:text-sv-text
            transition-all duration-200 cursor-pointer text-sm font-medium;
+  }
+  .sidebar-item:hover {
+    background-color: var(--sv-hover-tint);
   }
 
   .sidebar-item.active {
-    @apply text-white bg-white/10;
+    @apply text-sv-text font-semibold;
+    background-color: var(--sv-active-tint);
   }
 
-  /* ─── Video Thumbnail Overlay ─────────────────────────── */
+  /* ─── Video Thumbnail Overlay (Preserved Dark Media Overlay) ─ */
   .thumbnail-overlay {
     @apply absolute inset-0 bg-black/0 hover:bg-black/20
            transition-colors duration-300 flex items-center justify-center;
@@ -152,4 +233,17 @@
   .line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
   .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

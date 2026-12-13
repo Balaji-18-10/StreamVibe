@@ -47,49 +47,49 @@ function formatShortDate(dateInput) {
 const SUB_STATUS_STYLES = {
   active: {
     label: 'Active',
-    className: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+    className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
   },
   cancel_scheduled: {
     label: 'Cancels at Period End',
-    className: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    className: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
   pending: {
     label: 'Pending Renewal / Auth',
-    className: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+    className: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
   authenticated: {
     label: 'Authorized (Pending Charge)',
-    className: 'bg-blue-500/10 text-blue-300 border-blue-500/30',
+    className: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
   },
   halted: {
     label: 'Halted (Payment Failed)',
-    className: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
+    className: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
   },
   cancelled: {
     label: 'Cancelled',
-    className: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+    className: 'bg-sv-subtle text-sv-text-secondary border-sv-border',
   },
   completed: {
     label: 'Completed',
-    className: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+    className: 'bg-sv-subtle text-sv-text-secondary border-sv-border',
   },
   expired: {
     label: 'Expired',
-    className: 'bg-zinc-800 text-zinc-400 border-zinc-700',
+    className: 'bg-sv-subtle text-sv-text-muted border-sv-border',
   },
   free: {
     label: 'Free Tier',
-    className: 'bg-zinc-800 text-zinc-300 border-zinc-700',
+    className: 'bg-sv-subtle text-sv-text-secondary border-sv-border',
   },
 };
 
 const PAYMENT_STATUS_STYLES = {
-  captured: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  authorized: 'bg-blue-500/10 text-blue-300 border-blue-500/30',
-  pending: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
-  created: 'bg-zinc-800 text-zinc-400 border-zinc-700',
-  failed: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-  refunded: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
+  captured: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+  authorized: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30',
+  pending: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+  created: 'bg-sv-subtle text-sv-text-muted border-sv-border',
+  failed: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
+  refunded: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
 };
 
 /**
@@ -251,14 +251,14 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
   return (
     <div id="manage" className="space-y-8 mb-12">
       {/* ─── Subscription Status Dashboard ─────────────────────────────────── */}
-      <div className="bg-[#121217] border border-[#23232C] rounded-3xl p-6 sm:p-8 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/5">
+      <div className="bg-sv-surface border border-sv-border rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-sv-border/60">
           <div>
-            <h3 className="text-xl font-bold text-white tracking-tight flex items-center gap-2.5">
+            <h3 className="text-xl font-bold text-sv-text tracking-tight flex items-center gap-2.5">
               <CreditCard className="w-5 h-5 text-[#FF3038]" />
               <span>Manage Your Subscription</span>
             </h3>
-            <p className="text-xs text-zinc-400 mt-1">
+            <p className="text-xs text-sv-text-muted mt-1">
               Live billing cycle, renewal status, download quota, and cancellation controls.
             </p>
           </div>
@@ -271,7 +271,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                 fetchHistory(pagination.page);
               }}
               disabled={isLoadingSummary}
-              className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-2 rounded-xl border border-white/5 transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs font-medium text-sv-text-secondary hover:text-sv-text bg-sv-subtle hover:bg-sv-subtle-hover px-3 py-2 rounded-xl border border-sv-border transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSummary ? 'animate-spin text-[#FF3038]' : ''}`} />
               <span>Refresh Status</span>
@@ -287,7 +287,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                   setActionFeedback(null);
                   setShowCancelModal(true);
                 }}
-                className="border-rose-500/40 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
+                className="border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300"
               >
                 Cancel Subscription
               </Button>
@@ -300,22 +300,22 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
           <div
             className={`mt-5 p-3.5 rounded-xl border text-xs flex items-start justify-between gap-3 ${
               actionFeedback.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                : 'bg-rose-950/40 border-rose-800/60 text-rose-200'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-200'
             }`}
           >
             <div className="flex items-start gap-2.5">
               {actionFeedback.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <ShieldAlert className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
               )}
               <span>{actionFeedback.text}</span>
             </div>
             <button
               type="button"
               onClick={() => setActionFeedback(null)}
-              className="text-zinc-400 hover:text-white p-0.5"
+              className="text-sv-text-muted hover:text-sv-text p-0.5"
               aria-label="Dismiss message"
             >
               <X className="w-3.5 h-3.5" />
@@ -327,16 +327,16 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
         {isLoadingSummary ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
             {[1, 2, 3, 4].map((idx) => (
-              <div key={idx} className="h-24 rounded-2xl bg-[#17171D] animate-pulse border border-[#23232C]" />
+              <div key={idx} className="h-24 rounded-2xl bg-sv-skeleton animate-pulse border border-sv-border" />
             ))}
           </div>
         ) : summaryError ? (
-          <div className="mt-6 p-4 rounded-2xl bg-rose-950/30 border border-rose-800/50 text-xs text-rose-300 flex items-center justify-between">
+          <div className="mt-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
             <span>{summaryError}</span>
             <button
               type="button"
               onClick={fetchSummary}
-              className="underline text-white font-semibold ml-3"
+              className="underline text-sv-text font-semibold ml-3"
             >
               Retry
             </button>
@@ -345,28 +345,28 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
           <>
             {/* Failed Payment / Pending / Recovery Status Alert */}
             {isFailedOrPendingRenewal && (
-              <div className="mt-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div className="mt-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-bold text-white text-sm">
+                  <p className="font-bold text-sv-text text-sm">
                     {summary.subscriptionStatus === 'halted'
                       ? 'Subscription Halted – Action Required'
                       : summary.subscriptionStatus === 'pending'
                       ? 'Subscription Payment Pending Retry'
                       : 'Latest Payment Attempt Failed'}
                   </p>
-                  <p className="text-amber-200/90 leading-relaxed">
+                  <p className="text-amber-800 dark:text-amber-200/90 leading-relaxed">
                     {summary.lastFailureReason ||
                       summary.latestPayment?.failureReason ||
                       'A recurring payment could not be captured. While unresolved, paid download entitlements remain paused on the Free tier (1/day).'}
                   </p>
                   {summary.subscriptionStatus === 'pending' && (
-                    <p className="text-amber-300/80">
+                    <p className="text-amber-700 dark:text-amber-300/80">
                       Razorpay will retry automatically according to your mandate schedule. Once a retry succeeds, your elevated download quota restores automatically.
                     </p>
                   )}
                   {summary.subscriptionStatus === 'halted' && (
-                    <p className="text-amber-300/80">
+                    <p className="text-amber-700 dark:text-amber-300/80">
                       Automatic retries were exhausted. You can select a plan above to start a new recurring subscription.
                     </p>
                   )}
@@ -376,13 +376,13 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
 
             {/* Cancel-At-Cycle-End Notice */}
             {summary.cancelAtCycleEnd && summary.effectiveExpiryDate && (
-              <div className="mt-5 p-4 rounded-2xl bg-zinc-800/70 border border-zinc-700 text-zinc-200 text-xs flex items-start gap-3">
-                <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="mt-5 p-4 rounded-2xl bg-sv-subtle border border-sv-border text-sv-text-secondary text-xs flex items-start gap-3">
+                <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-white block">
+                  <span className="font-bold text-sv-text block">
                     Scheduled Cancellation Confirmed
                   </span>
-                  <span className="text-zinc-300">
+                  <span className="text-sv-text-secondary">
                     Your {summary.planName} plan will not auto-renew. You retain full access until{' '}
                     <strong>{formatDate(summary.effectiveExpiryDate)}</strong>, after which your account transitions to Free (1 download/day).
                   </span>
@@ -393,35 +393,35 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
             {/* Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
               {/* Current Plan & Monthly Price */}
-              <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
+              <div className="bg-sv-card border border-sv-border rounded-2xl p-4">
+                <span className="text-[11px] font-semibold text-sv-text-muted uppercase tracking-wider block mb-1.5">
                   Current Plan
                 </span>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xl font-extrabold text-white">{summary.planName}</span>
+                  <span className="text-xl font-extrabold text-sv-text">{summary.planName}</span>
                   <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${statusMeta.className}`}>
                     {statusMeta.label}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 mt-1.5">
+                <p className="text-xs text-sv-text-muted mt-1.5">
                   {summary.monthlyPrice === 0 ? 'Free (₹0 / month)' : `₹${summary.monthlyPrice} / month`}
                 </p>
               </div>
 
               {/* Daily Download Quota */}
-              <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
+              <div className="bg-sv-card border border-sv-border rounded-2xl p-4">
+                <span className="text-[11px] font-semibold text-sv-text-muted uppercase tracking-wider block mb-1.5">
                   Daily Download Limit
                 </span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-xl font-extrabold text-white">
+                  <span className="text-xl font-extrabold text-sv-text">
                     {summary.isUnlimited ? 'Unlimited' : summary.dailyDownloadLimit}
                   </span>
                   {!summary.isUnlimited && (
-                    <span className="text-xs text-zinc-400">videos / day</span>
+                    <span className="text-xs text-sv-text-muted">videos / day</span>
                   )}
                 </div>
-                <p className="text-xs text-zinc-400 mt-1.5 flex items-center gap-1">
+                <p className="text-xs text-sv-text-muted mt-1.5 flex items-center gap-1">
                   <Download className="w-3.5 h-3.5 text-[#FF3038]" />
                   <span>
                     {summary.isUnlimited
@@ -432,11 +432,11 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
               </div>
 
               {/* Billing Period / Next Billing Date */}
-              <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
+              <div className="bg-sv-card border border-sv-border rounded-2xl p-4">
+                <span className="text-[11px] font-semibold text-sv-text-muted uppercase tracking-wider block mb-1.5">
                   {summary.cancelAtCycleEnd ? 'Paid Access Ends' : 'Next Billing Date'}
                 </span>
-                <div className="flex items-center gap-1.5 text-sm font-bold text-white mt-0.5">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-sv-text mt-0.5">
                   <Calendar className="w-4 h-4 text-[#FF3038] shrink-0" />
                   <span>
                     {summary.cancelAtCycleEnd
@@ -444,7 +444,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                       : formatShortDate(summary.nextBillingDate)}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 mt-1.5">
+                <p className="text-xs text-sv-text-muted mt-1.5">
                   {summary.cancelledAt
                     ? `Cancelled ${formatShortDate(summary.cancelledAt)}`
                     : summary.successfulRenewalCount > 0
@@ -456,14 +456,14 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
               </div>
 
               {/* Latest Payment Status */}
-              <div className="bg-[#17171D] border border-[#23232C] rounded-2xl p-4">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
+              <div className="bg-sv-card border border-sv-border rounded-2xl p-4">
+                <span className="text-[11px] font-semibold text-sv-text-muted uppercase tracking-wider block mb-1.5">
                   Latest Payment
                 </span>
                 {summary.latestPayment ? (
                   <>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-base font-bold text-white">
+                      <span className="text-base font-bold text-sv-text">
                         ₹{Math.round((summary.latestPayment.amount || 0) / 100)}
                       </span>
                       <span
@@ -475,7 +475,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                         {summary.latestPayment.status}
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-400 mt-1.5 truncate">
+                    <p className="text-xs text-sv-text-muted mt-1.5 truncate">
                       {formatShortDate(summary.latestPayment.timestamp)}
                       {summary.latestPayment.paymentMethod
                         ? ` • ${summary.latestPayment.paymentMethod.toUpperCase()}`
@@ -483,7 +483,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                     </p>
                   </>
                 ) : (
-                  <p className="text-xs text-zinc-500 mt-2">No payment transactions recorded yet.</p>
+                  <p className="text-xs text-sv-text-subtle mt-2">No payment transactions recorded yet.</p>
                 )}
               </div>
             </div>
@@ -492,19 +492,19 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
       </div>
 
       {/* ─── Subscription & Payment History ─────────────────────────────────── */}
-      <div className="bg-[#121217] border border-[#23232C] rounded-3xl p-6 sm:p-8 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/5">
+      <div className="bg-sv-surface border border-sv-border rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-sv-border/60">
           <div>
-            <h3 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
+            <h3 className="text-lg font-bold text-sv-text tracking-tight flex items-center gap-2">
               <Receipt className="w-5 h-5 text-[#FF3038]" />
               <span>Billing & Renewal History</span>
             </h3>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-sv-text-muted mt-0.5">
               Complete record of subscription charges, renewals, and payment attempts.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {['all', 'captured', 'failed', 'authorized', 'created'].map((st) => (
               <button
                 key={st}
@@ -513,7 +513,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer ${
                   statusFilter === st
                     ? 'bg-[#FF3038] text-white'
-                    : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10'
+                    : 'bg-sv-subtle text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle-hover'
                 }`}
               >
                 {st}
@@ -525,25 +525,25 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
         {isLoadingHistory ? (
           <div className="space-y-3 mt-5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-14 rounded-xl bg-[#17171D] animate-pulse border border-[#23232C]" />
+              <div key={i} className="h-14 rounded-xl bg-sv-skeleton animate-pulse border border-sv-border" />
             ))}
           </div>
         ) : historyError ? (
-          <div className="mt-5 p-4 rounded-xl bg-rose-950/30 border border-rose-800/50 text-xs text-rose-300 flex items-center justify-between">
+          <div className="mt-5 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
             <span>{historyError}</span>
             <button
               type="button"
               onClick={() => fetchHistory(pagination.page)}
-              className="underline text-white font-semibold"
+              className="underline text-sv-text font-semibold"
             >
               Retry
             </button>
           </div>
         ) : transactions.length === 0 ? (
           <div className="py-10 text-center">
-            <Receipt className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
-            <p className="text-sm font-semibold text-zinc-300">No Subscription Transactions Found</p>
-            <p className="text-xs text-zinc-500 mt-1">
+            <Receipt className="w-8 h-8 text-sv-text-subtle mx-auto mb-2" />
+            <p className="text-sm font-semibold text-sv-text-secondary">No Subscription Transactions Found</p>
+            <p className="text-xs text-sv-text-subtle mt-1">
               {statusFilter !== 'all'
                 ? `No transactions with status '${statusFilter}'.`
                 : 'Your subscription charges and monthly renewals will appear here.'}
@@ -554,7 +554,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
             <div className="overflow-x-auto mt-4">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-zinc-400">
+                  <tr className="border-b border-sv-border text-sv-text-muted">
                     <th className="py-3 px-3 font-bold uppercase tracking-wider">Plan</th>
                     <th className="py-3 px-3 font-bold uppercase tracking-wider">Type</th>
                     <th className="py-3 px-3 font-bold uppercase tracking-wider">Amount</th>
@@ -563,20 +563,20 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                     <th className="py-3 px-3 font-bold uppercase tracking-wider">Reference / Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 text-zinc-300">
+                <tbody className="divide-y divide-sv-border/50 text-sv-text-secondary">
                   {transactions.map((tx) => (
-                    <tr key={tx._id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3.5 px-3 font-semibold text-white">
+                    <tr key={tx._id} className="hover:bg-sv-subtle/50 transition-colors">
+                      <td className="py-3.5 px-3 font-semibold text-sv-text">
                         {tx.planName}
                       </td>
-                      <td className="py-3.5 px-3 capitalize text-zinc-400">
+                      <td className="py-3.5 px-3 capitalize text-sv-text-muted">
                         {tx.transactionType === 'renewal' ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-300">
+                          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-300">
                             <RotateCcw className="w-3 h-3" />
                             Renewal
                           </span>
                         ) : tx.transactionType === 'retry' ? (
-                          <span className="inline-flex items-center gap-1 text-amber-300">
+                          <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300">
                             <RefreshCw className="w-3 h-3" />
                             Retry
                           </span>
@@ -584,10 +584,10 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                           tx.transactionType || 'Initial'
                         )}
                       </td>
-                      <td className="py-3.5 px-3 font-bold text-white">
+                      <td className="py-3.5 px-3 font-bold text-sv-text">
                         ₹{tx.amountInRupees}
                       </td>
-                      <td className="py-3.5 px-3 text-zinc-400">
+                      <td className="py-3.5 px-3 text-sv-text-muted">
                         {formatDate(tx.paymentDate)}
                       </td>
                       <td className="py-3.5 px-3">
@@ -599,10 +599,10 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                           {tx.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 text-zinc-400 font-mono text-[11px]">
+                      <td className="py-3.5 px-3 text-sv-text-muted font-mono text-[11px]">
                         {tx.paymentId || tx.subscriptionId || '—'}
                         {tx.failureReason && (
-                          <span className="block font-sans text-rose-400 mt-0.5">
+                          <span className="block font-sans text-rose-600 dark:text-rose-400 mt-0.5">
                             {tx.failureReason}
                           </span>
                         )}
@@ -614,7 +614,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
             </div>
 
             {pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/5 text-xs text-zinc-400">
+              <div className="flex items-center justify-between pt-4 mt-4 border-t border-sv-border/60 text-xs text-sv-text-muted">
                 <span>
                   Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
                 </span>
@@ -623,7 +623,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                     type="button"
                     disabled={!pagination.hasPrev}
                     onClick={() => fetchHistory(pagination.page - 1)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                    className="p-1.5 rounded-lg bg-sv-subtle hover:bg-sv-subtle-hover disabled:opacity-40 cursor-pointer"
                     aria-label="Previous page"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -632,7 +632,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                     type="button"
                     disabled={!pagination.hasNext}
                     onClick={() => fetchHistory(pagination.page + 1)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                    className="p-1.5 rounded-lg bg-sv-subtle hover:bg-sv-subtle-hover disabled:opacity-40 cursor-pointer"
                     aria-label="Next page"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -646,17 +646,17 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
 
       {/* ─── Cancel Subscription Confirmation Modal ─────────────────────────── */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md bg-[#121217] border border-[#23232C] rounded-3xl p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <h4 className="text-base font-bold text-white flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-rose-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-md bg-sv-elevated border border-sv-border rounded-3xl p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-4 border-b border-sv-border">
+              <h4 className="text-base font-bold text-sv-text flex items-center gap-2">
+                <XCircle className="w-5 h-5 text-rose-500 dark:text-rose-400" />
                 <span>Cancel {summary?.planName} Subscription</span>
               </h4>
               <button
                 type="button"
                 onClick={() => !isCancelling && setShowCancelModal(false)}
-                className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10"
+                className="p-1.5 rounded-full text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -664,7 +664,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
             </div>
 
             <div className="py-5 space-y-4 text-xs">
-              <p className="text-zinc-300 leading-relaxed">
+              <p className="text-sv-text-secondary leading-relaxed">
                 Choose how you want to end your recurring monthly subscription:
               </p>
 
@@ -673,8 +673,8 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                   <label
                     className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                       cancelMode === 'cycle_end'
-                        ? 'bg-[#FF3038]/10 border-[#FF3038]/50 text-white'
-                        : 'bg-[#17171D] border-[#23232C] text-zinc-300'
+                        ? 'bg-[#FF3038]/10 border-[#FF3038]/50 text-sv-text'
+                        : 'bg-sv-card border-sv-border text-sv-text-secondary'
                     }`}
                   >
                     <input
@@ -687,7 +687,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                     />
                     <div>
                       <span className="font-bold block">Cancel at end of billing period (Recommended)</span>
-                      <span className="text-zinc-400 mt-0.5 block">
+                      <span className="text-sv-text-muted mt-0.5 block">
                         Keep full {summary.planName} downloads until{' '}
                         {formatShortDate(summary.currentPeriodEnd || summary.effectiveExpiryDate)}, with no future renewals.
                       </span>
@@ -698,8 +698,8 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                 <label
                   className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition-colors ${
                     cancelMode === 'immediate'
-                      ? 'bg-rose-500/10 border-rose-500/50 text-white'
-                      : 'bg-[#17171D] border-[#23232C] text-zinc-300'
+                      ? 'bg-rose-500/10 border-rose-500/50 text-sv-text'
+                      : 'bg-sv-card border-sv-border text-sv-text-secondary'
                   }`}
                 >
                   <input
@@ -712,7 +712,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                   />
                   <div>
                     <span className="font-bold block">Cancel immediately</span>
-                    <span className="text-zinc-400 mt-0.5 block">
+                    <span className="text-sv-text-muted mt-0.5 block">
                       Ends your paid subscription right away and reverts your account to Free (1 download/day).
                     </span>
                   </div>
@@ -720,7 +720,7 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
               </div>
 
               <div>
-                <label className="block text-zinc-400 font-medium mb-1.5">
+                <label className="block text-sv-text-muted font-medium mb-1.5">
                   Optional reason
                 </label>
                 <input
@@ -729,12 +729,12 @@ export default function SubscriptionManagementPanel({ onSubscriptionUpdated }) {
                   onChange={(e) => setCancelReason(e.target.value)}
                   maxLength={200}
                   placeholder="e.g., Taking a break from offline downloads"
-                  className="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0F] border border-[#23232C] text-white placeholder-zinc-600 focus:outline-none focus:border-[#FF3038]"
+                  className="w-full px-3.5 py-2 rounded-xl bg-sv-input border border-sv-border text-sv-text placeholder-sv-text-subtle focus:outline-none focus:border-[#FF3038]"
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/10 flex items-center justify-end gap-2.5">
+            <div className="pt-4 border-t border-sv-border flex items-center justify-end gap-2.5">
               <Button
                 type="button"
                 variant="ghost"

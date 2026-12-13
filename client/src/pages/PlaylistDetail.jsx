@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
-  ListVideo,
   Play,
   Share2,
   Trash2,
@@ -11,12 +10,8 @@ import {
   EyeOff,
   MoveUp,
   MoveDown,
-  Clock,
-  Check,
   Loader2,
   X,
-  AlertCircle,
-  ExternalLink,
 } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -26,7 +21,7 @@ import ErrorState from '../components/ui/ErrorState.jsx';
 import EditPlaylistModal from '../components/playlist/EditPlaylistModal.jsx';
 import { playlistService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
-import { formatViews, formatDuration, formatTimeAgo } from '../utils/formatters.js';
+import { formatViews, formatDuration, resolveMediaUrl } from '../utils/formatters.js';
 
 export default function PlaylistDetail() {
   const { playlistId } = useParams();
@@ -130,7 +125,7 @@ export default function PlaylistDetail() {
       const videoIds = newVideos.map((v) => v._id || v.id);
       await playlistService.reorder(playlist._id, videoIds);
       showToast('Playlist order updated');
-    } catch (err) {
+    } catch (_err) {
       showToast('Failed to save playlist order');
       // Revert
       fetchPlaylist();
@@ -152,11 +147,11 @@ export default function PlaylistDetail() {
   if (isForbidden) {
     return (
       <div className="py-20 text-center max-w-md mx-auto space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-zinc-800 text-zinc-400 mx-auto flex items-center justify-center">
+        <div className="w-16 h-16 rounded-3xl bg-sv-subtle text-sv-text-muted mx-auto flex items-center justify-center">
           <Lock className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-white">This Playlist is Private</h2>
-        <p className="text-xs text-zinc-400 leading-relaxed">
+        <h2 className="text-xl font-bold text-sv-text">This Playlist is Private</h2>
+        <p className="text-xs text-sv-text-muted leading-relaxed">
           The creator has made this playlist private. Only the playlist owner has access to view its contents.
         </p>
         <Link to="/playlists">
@@ -184,7 +179,7 @@ export default function PlaylistDetail() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Loader2 className="w-8 h-8 text-[#FF3038] animate-spin" />
-        <span className="text-xs text-zinc-400">Loading playlist details...</span>
+        <span className="text-xs text-sv-text-muted">Loading playlist details...</span>
       </div>
     );
   }
@@ -195,17 +190,16 @@ export default function PlaylistDetail() {
   const totalDuration = videos.reduce((acc, v) => acc + (v.videoFile?.duration || v.duration || 0), 0);
 
   const bannerThumbnail =
-    playlist.thumbnail ||
-    videos[0]?.thumbnail?.url ||
-    videos[0]?.thumbnail ||
+    resolveMediaUrl(playlist.thumbnail) ||
+    resolveMediaUrl(videos[0]?.thumbnail) ||
     'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60';
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-sv-bg text-sv-text p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Toast */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#17171D] border border-[#FF3038]/30 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
+          <div className="fixed bottom-6 right-6 z-50 bg-sv-card border border-[#FF3038]/30 text-sv-text text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
             <span className="w-2 h-2 rounded-full bg-[#FF3038]" />
             <span>{toastMessage}</span>
           </div>
@@ -213,9 +207,9 @@ export default function PlaylistDetail() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* ─── Left Column: Playlist Card & Metadata (4 cols) ─ */}
-          <div className="lg:col-span-4 bg-[#17171D] border border-[#23232C] rounded-3xl p-6 lg:sticky lg:top-20 shadow-xl space-y-6">
+          <div className="lg:col-span-4 bg-sv-card border border-sv-border rounded-3xl p-6 lg:sticky lg:top-20 shadow-xl space-y-6">
             {/* Thumbnail Poster */}
-            <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-white/10 shadow-lg group">
+            <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-sv-border shadow-lg group">
               <img
                 src={bannerThumbnail}
                 alt={playlist.name}
@@ -257,19 +251,19 @@ export default function PlaylistDetail() {
                 )}
               </div>
 
-              <h1 className="text-xl sm:text-2xl font-black text-white leading-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-sv-text leading-tight">
                 {playlist.name}
               </h1>
 
               {playlist.description && (
-                <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
+                <p className="text-xs text-sv-text-muted mt-2 leading-relaxed">
                   {playlist.description}
                 </p>
               )}
             </div>
 
             {/* Creator Information */}
-            <div className="flex items-center gap-3 pt-4 border-t border-white/5">
+            <div className="flex items-center gap-3 pt-4 border-t border-sv-border">
               <Link to={`/@${playlist.owner?.username}`}>
                 <Avatar
                   src={playlist.owner?.avatar?.url || playlist.owner?.avatar}
@@ -280,26 +274,26 @@ export default function PlaylistDetail() {
               <div className="min-w-0">
                 <Link
                   to={`/@${playlist.owner?.username}`}
-                  className="text-xs font-bold text-white hover:text-[#FF3038] transition-colors truncate block"
+                  className="text-xs font-bold text-sv-text hover:text-[#FF3038] transition-colors truncate block"
                 >
                   {playlist.owner?.displayName || playlist.owner?.username}
                 </Link>
-                <span className="text-[11px] text-zinc-500 font-mono">
+                <span className="text-[11px] text-sv-text-subtle font-mono">
                   @{playlist.owner?.username}
                 </span>
               </div>
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-3 text-xs text-zinc-400 py-3 border-y border-white/5">
+            <div className="grid grid-cols-2 gap-3 text-xs text-sv-text-muted py-3 border-y border-sv-border">
               <div>
-                <span className="text-[11px] text-zinc-500 block">Total Videos</span>
-                <strong className="text-white font-mono text-sm">{videos.length}</strong>
+                <span className="text-[11px] text-sv-text-subtle block">Total Videos</span>
+                <strong className="text-sv-text font-mono text-sm">{videos.length}</strong>
               </div>
               {totalDuration > 0 && (
                 <div>
-                  <span className="text-[11px] text-zinc-500 block">Total Duration</span>
-                  <strong className="text-white font-mono text-sm">{formatDuration(totalDuration)}</strong>
+                  <span className="text-[11px] text-sv-text-subtle block">Total Duration</span>
+                  <strong className="text-sv-text font-mono text-sm">{formatDuration(totalDuration)}</strong>
                 </div>
               )}
             </div>
@@ -345,7 +339,7 @@ export default function PlaylistDetail() {
                       variant="outline"
                       size="sm"
                       onClick={handleDeletePlaylist}
-                      className="text-red-400 hover:text-red-300 border-red-500/20"
+                      className="text-red-500 hover:text-red-400 border-red-500/25"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
@@ -379,10 +373,10 @@ export default function PlaylistDetail() {
                   return (
                     <div
                       key={vid.playlistItemId || id}
-                      className="group flex items-center gap-3 sm:gap-4 p-3 rounded-2xl bg-[#17171D] border border-white/5 hover:border-[#FF3038]/30 transition-all hover:bg-[#1C1C24]"
+                      className="group flex items-center gap-3 sm:gap-4 p-3 rounded-2xl bg-sv-card border border-sv-border hover:border-[#FF3038]/30 transition-all hover:bg-sv-card-hover"
                     >
                       {/* Position number */}
-                      <span className="w-6 text-center text-xs font-mono font-bold text-zinc-500 group-hover:text-white shrink-0">
+                      <span className="w-6 text-center text-xs font-mono font-bold text-sv-text-subtle group-hover:text-sv-text shrink-0">
                         {idx + 1}
                       </span>
 
@@ -393,8 +387,7 @@ export default function PlaylistDetail() {
                       >
                         <img
                           src={
-                            vid.thumbnail?.url ||
-                            vid.thumbnail ||
+                            resolveMediaUrl(vid.thumbnail) ||
                             'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                           }
                           alt={vid.title}
@@ -411,21 +404,21 @@ export default function PlaylistDetail() {
                       <div className="flex-1 min-w-0">
                         <Link
                           to={`/watch/${id}?list=${playlist._id}`}
-                          className="text-xs sm:text-sm font-bold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                          className="text-xs sm:text-sm font-bold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                           title={vid.title}
                         >
                           {vid.title}
                         </Link>
 
-                        <div className="flex items-center gap-2 text-xs text-zinc-400 mt-1">
+                        <div className="flex items-center gap-2 text-xs text-sv-text-muted mt-1">
                           <Link
                             to={`/@${owner.username}`}
-                            className="hover:text-white transition-colors truncate max-w-[150px]"
+                            className="hover:text-sv-text transition-colors truncate max-w-[150px]"
                           >
                             {owner.displayName || owner.username}
                           </Link>
                           <span>•</span>
-                          <span className="text-zinc-500">{formatViews(vid.views)}</span>
+                          <span className="text-sv-text-subtle">{formatViews(vid.views)}</span>
                         </div>
                       </div>
 
@@ -436,7 +429,7 @@ export default function PlaylistDetail() {
                             type="button"
                             onClick={() => handleMoveVideo(idx, 'up')}
                             disabled={idx === 0 || isReordering}
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+                            className="p-1.5 rounded-lg text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle-hover disabled:opacity-30 disabled:hover:bg-transparent"
                             title="Move up"
                           >
                             <MoveUp className="w-3.5 h-3.5" />
@@ -445,7 +438,7 @@ export default function PlaylistDetail() {
                             type="button"
                             onClick={() => handleMoveVideo(idx, 'down')}
                             disabled={idx === videos.length - 1 || isReordering}
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+                            className="p-1.5 rounded-lg text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle-hover disabled:opacity-30 disabled:hover:bg-transparent"
                             title="Move down"
                           >
                             <MoveDown className="w-3.5 h-3.5" />
@@ -453,7 +446,7 @@ export default function PlaylistDetail() {
                           <button
                             type="button"
                             onClick={() => handleRemoveVideo(id)}
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors ml-1"
+                            className="p-1.5 rounded-lg text-sv-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors ml-1"
                             title="Remove from playlist"
                           >
                             <X className="w-4 h-4" />

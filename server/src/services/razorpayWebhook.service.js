@@ -388,7 +388,7 @@ export async function processRazorpayWebhook(rawBodyBuffer, headers = {}, option
           },
           $inc: { attempts: 1 },
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       if (!reclaimed) {
@@ -999,7 +999,7 @@ export async function recoverRetryableWebhookEvents(options = {}) {
           },
           $inc: { attempts: 1 },
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       if (!claimed) continue;

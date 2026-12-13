@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Download,
@@ -9,8 +9,6 @@ import {
   RotateCcw,
   Loader2,
   FileVideo,
-  ExternalLink,
-  ShieldAlert,
 } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
@@ -19,6 +17,7 @@ import {
   formatTimeAgo,
   formatFileSize,
   optimizeCloudinaryUrl,
+  resolveMediaUrl,
 } from '../../utils/formatters.js';
 
 export default function DownloadCard({
@@ -35,38 +34,38 @@ export default function DownloadCard({
   const statusConfig = {
     pending: {
       label: 'Pending',
-      color: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+      color: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25',
       icon: Clock,
       description: 'Reserved in queue',
     },
     processing: {
       label: 'Processing',
-      color: 'bg-blue-500/10 text-blue-300 border-blue-500/20',
+      color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25',
       icon: Loader2,
       animateIcon: true,
       description: 'Preparing secure stream',
     },
     completed: {
       label: 'Completed',
-      color: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+      color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
       icon: CheckCircle2,
       description: 'Ready to save',
     },
     failed: {
       label: 'Failed',
-      color: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
+      color: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
       icon: AlertCircle,
       description: download.failureReason || 'Download failed',
     },
     interrupted: {
       label: 'Interrupted',
-      color: 'bg-orange-500/10 text-orange-300 border-orange-500/20',
+      color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25',
       icon: RotateCcw,
       description: 'Network interrupted',
     },
     cancelled: {
       label: 'Cancelled',
-      color: 'bg-zinc-800 text-zinc-400 border-zinc-700',
+      color: 'bg-sv-subtle text-sv-text-muted border-sv-border',
       icon: XCircle,
       description: 'Cancelled by user',
     },
@@ -77,10 +76,10 @@ export default function DownloadCard({
 
   // Plan badge styling
   const planBadges = {
-    free: 'bg-zinc-800 text-zinc-300 border-zinc-700',
-    bronze: 'bg-amber-950/70 text-amber-300 border-amber-800/80',
-    silver: 'bg-slate-800 text-slate-200 border-slate-600',
-    gold: 'bg-yellow-500/10 text-yellow-300 border-yellow-500/30',
+    free: 'bg-sv-subtle text-sv-text-secondary border-sv-border',
+    bronze: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+    silver: 'bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-500/30',
+    gold: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30',
   };
   const planClass = planBadges[download.subscriptionPlan] || planBadges.free;
 
@@ -99,15 +98,15 @@ export default function DownloadCard({
   }
 
   return (
-    <div className="bg-[#17171D] border border-[#23232C] hover:border-[#2D2D38] rounded-2xl p-4 transition-all duration-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between group">
+    <div className="bg-sv-card border border-sv-border hover:border-sv-border-hover rounded-2xl p-4 transition-all duration-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between group">
       {/* Left side: Thumbnail + Video metadata */}
       <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0 w-full sm:w-auto">
         {/* Thumbnail container */}
         <Link
           to={video ? `/watch/${video._id}` : '#'}
-          className="relative w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-zinc-900 border border-white/5 shrink-0 block group-hover:ring-2 group-hover:ring-[#FF3038]/30 transition-all select-none"
+          className="relative w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-sv-surface-secondary border border-sv-border shrink-0 block group-hover:ring-2 group-hover:ring-[#FF3038]/30 transition-all select-none"
         >
-          {video?.thumbnail ? (
+          {resolveMediaUrl(video?.thumbnail) ? (
             <img
               src={optimizeCloudinaryUrl(video.thumbnail, { width: 320 })}
               alt={video.title || 'Video thumbnail'}
@@ -115,7 +114,7 @@ export default function DownloadCard({
               loading="lazy"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600">
+            <div className="w-full h-full flex items-center justify-center bg-sv-surface-secondary text-sv-text-subtle">
               <FileVideo className="w-8 h-8" />
             </div>
           )}
@@ -133,11 +132,11 @@ export default function DownloadCard({
           {/* Title */}
           <Link
             to={video ? `/watch/${video._id}` : '#'}
-            className="text-sm font-semibold text-white hover:text-[#FF3038] line-clamp-1 transition-colors tracking-tight block"
+            className="text-sm font-semibold text-sv-text hover:text-[#FF3038] line-clamp-1 transition-colors tracking-tight block"
             title={video?.title || 'Untitled Video'}
           >
             {video?.title || (
-              <span className="italic text-zinc-500">Video no longer available</span>
+              <span className="italic text-sv-text-subtle">Video no longer available</span>
             )}
           </Link>
 
@@ -150,7 +149,7 @@ export default function DownloadCard({
                 size="xs"
               />
             )}
-            <span className="text-xs text-[#A1A1AA] truncate font-medium">
+            <span className="text-xs text-sv-text-muted truncate font-medium">
               {video?.creator || 'StreamVibe Creator'}
             </span>
           </div>
@@ -175,12 +174,12 @@ export default function DownloadCard({
             </span>
 
             {/* File size */}
-            <span className="text-xs text-zinc-400 font-mono">
+            <span className="text-xs text-sv-text-muted font-mono">
               {formatFileSize(download.fileSize)}
             </span>
 
             {/* Date time */}
-            <span className="text-xs text-zinc-500 hidden md:inline">
+            <span className="text-xs text-sv-text-subtle hidden md:inline">
               • {formattedDateTime}
             </span>
           </div>
@@ -188,7 +187,7 @@ export default function DownloadCard({
       </div>
 
       {/* Right side: Action Buttons */}
-      <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t border-white/5 sm:border-t-0 pt-3 sm:pt-0 shrink-0">
+      <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t border-sv-border/60 sm:border-t-0 pt-3 sm:pt-0 shrink-0">
         {/* Completed status: Download / Save file */}
         {download.status === 'completed' && (
           <Button
@@ -223,7 +222,7 @@ export default function DownloadCard({
               leftIcon={XCircle}
               disabled={isActionLoading}
               onClick={() => onCancelDownload(download)}
-              className="text-zinc-400 hover:text-red-400 text-xs rounded-xl"
+              className="text-sv-text-muted hover:text-red-500 text-xs rounded-xl"
               title="Cancel download request and release reserved quota"
             >
               Cancel

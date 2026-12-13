@@ -8,7 +8,7 @@ export default function Skeleton({
   return (
     <div
       style={style}
-      className={`animate-pulse bg-[#17171D] border border-white/5 ${rounded} ${className}`}
+      className={`animate-pulse bg-sv-skeleton border border-sv-border/50 ${rounded} ${className}`}
     />
   );
 }

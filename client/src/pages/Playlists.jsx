@@ -8,18 +8,9 @@ import {
   Search,
   Play,
   Lock,
-  Globe,
-  EyeOff,
-  MoreVertical,
   Trash2,
-  Edit,
-  Share2,
-  Check,
-  Loader2,
-  FolderPlus,
 } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
-import Badge from '../components/ui/Badge.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import CreatePlaylistModal from '../components/playlist/CreatePlaylistModal.jsx';
@@ -27,12 +18,12 @@ import EditPlaylistModal from '../components/playlist/EditPlaylistModal.jsx';
 import PlaylistCard from '../components/playlist/PlaylistCard.jsx';
 import { playlistService, likeService } from '../services/index.js';
 import { useAuthStore } from '../store/authStore.js';
-import { formatTimeAgo, formatViews, formatDuration } from '../utils/formatters.js';
+import { formatDuration, resolveMediaUrl } from '../utils/formatters.js';
 
 export default function Playlists() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuthStore();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuthStore();
 
   const activeTab = searchParams.get('tab') || 'all';
 
@@ -109,7 +100,7 @@ export default function Playlists() {
       await likeService.toggle('video', videoId, 'like');
       setLikedVideos((prev) => prev.filter((v) => (v._id || v.id) !== videoId));
       showToast('Removed from Liked Videos');
-    } catch (err) {
+    } catch (_err) {
       showToast('Failed to remove like');
     }
   };
@@ -126,7 +117,7 @@ export default function Playlists() {
         };
       });
       showToast('Removed from Watch Later');
-    } catch (err) {
+    } catch (_err) {
       showToast('Failed to remove from Watch Later');
     }
   };
@@ -144,26 +135,26 @@ export default function Playlists() {
     : playlists;
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-sv-bg text-sv-text p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Toast */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#17171D] border border-[#FF3038]/30 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
+          <div className="fixed bottom-6 right-6 z-50 bg-sv-card border border-[#FF3038]/30 text-sv-text text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-fade-in">
             <span className="w-2 h-2 rounded-full bg-[#FF3038]" />
             <span>{toastMessage}</span>
           </div>
         )}
 
         {/* ─── Header & Action Bar ────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#23232C]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-sv-border">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-black text-sv-text flex items-center gap-3">
               <span className="p-2 rounded-xl bg-[#FF3038]/10 text-[#FF3038] border border-[#FF3038]/20">
                 <ListVideo className="w-6 h-6" />
               </span>
               Playlists
             </h1>
-            <p className="text-sm text-zinc-400 mt-1">
+            <p className="text-sm text-sv-text-muted mt-1">
               Organize and save your favorite videos into custom playlists.
             </p>
           </div>
@@ -182,7 +173,7 @@ export default function Playlists() {
         </div>
 
         {/* ─── Navigation Tabs ─────────────────────────────────── */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-[#23232C]">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-sv-border">
           {[
             { id: 'all', name: 'All Playlists', count: playlists.length + (watchLaterPlaylist ? 1 : 0) + (likedVideos.length > 0 ? 1 : 0) },
             { id: 'watch-later', name: 'Watch Later', count: watchLaterVideos.length, icon: Clock },
@@ -197,14 +188,14 @@ export default function Playlists() {
                 onClick={() => setSearchParams({ tab: tab.id })}
                 className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'border-[#FF3038] text-white bg-[#FF3038]/5 rounded-t-xl'
-                    : 'border-transparent text-zinc-400 hover:text-white hover:border-zinc-700'
+                    ? 'border-[#FF3038] text-sv-text bg-[#FF3038]/5 rounded-t-xl'
+                    : 'border-transparent text-sv-text-muted hover:text-sv-text hover:border-sv-border-hover'
                 }`}
               >
-                {Icon && <Icon className={`w-4 h-4 ${active ? 'text-[#FF3038]' : 'text-zinc-400'}`} />}
+                {Icon && <Icon className={`w-4 h-4 ${active ? 'text-[#FF3038]' : 'text-sv-text-muted'}`} />}
                 <span>{tab.name}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                  active ? 'bg-[#FF3038]/20 text-[#FF3038]' : 'bg-zinc-800 text-zinc-400'
+                  active ? 'bg-[#FF3038]/20 text-[#FF3038]' : 'bg-sv-subtle text-sv-text-muted'
                 }`}>
                   {tab.count}
                 </span>
@@ -226,7 +217,7 @@ export default function Playlists() {
         {isLoading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-video rounded-2xl bg-[#17171D] animate-pulse" />
+              <div key={i} className="aspect-video rounded-2xl bg-sv-skeleton animate-pulse" />
             ))}
           </div>
         )}
@@ -241,13 +232,13 @@ export default function Playlists() {
                 {/* Search Bar */}
                 {playlists.length > 3 && (
                   <div className="relative max-w-sm">
-                    <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-sv-text-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search your playlists..."
-                      className="w-full bg-[#111116] border border-[#23232C] focus:border-[#FF3038] rounded-xl pl-9 pr-4 py-2 text-white text-xs outline-none"
+                      className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] rounded-xl pl-9 pr-4 py-2 text-sv-text placeholder:text-sv-text-subtle text-xs outline-none"
                     />
                   </div>
                 )}
@@ -259,12 +250,11 @@ export default function Playlists() {
                       onClick={() => navigate(`/playlists/${watchLaterPlaylist._id}`)}
                       className="group flex flex-col gap-3 w-full cursor-pointer select-none"
                     >
-                      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#17171D] border border-amber-500/20 shadow-md group-hover:border-amber-400/50 transition-all">
+                      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-sv-card border border-amber-500/25 shadow-md group-hover:border-amber-400/60 transition-all">
                         <img
                           src={
-                            watchLaterPlaylist.thumbnail ||
-                            watchLaterVideos[0]?.thumbnail?.url ||
-                            watchLaterVideos[0]?.thumbnail ||
+                            resolveMediaUrl(watchLaterPlaylist.thumbnail) ||
+                            resolveMediaUrl(watchLaterVideos[0]?.thumbnail) ||
                             'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                           }
                           alt="Watch Later"
@@ -278,11 +268,11 @@ export default function Playlists() {
                       </div>
 
                       <div className="px-0.5">
-                        <h3 className="text-sm font-semibold text-white group-hover:text-amber-400 transition-colors flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-amber-400" />
+                        <h3 className="text-sm font-semibold text-sv-text group-hover:text-amber-500 transition-colors flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-amber-500" />
                           Watch Later
                         </h3>
-                        <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
+                        <p className="text-xs text-sv-text-subtle mt-1 flex items-center gap-1.5">
                           <Lock className="w-3 h-3" /> Private • System Playlist
                         </p>
                       </div>
@@ -295,11 +285,10 @@ export default function Playlists() {
                       onClick={() => setSearchParams({ tab: 'liked' })}
                       className="group flex flex-col gap-3 w-full cursor-pointer select-none"
                     >
-                      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#17171D] border border-emerald-500/20 shadow-md group-hover:border-emerald-400/50 transition-all">
+                      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-sv-card border border-emerald-500/25 shadow-md group-hover:border-emerald-400/60 transition-all">
                         <img
                           src={
-                            likedVideos[0]?.thumbnail?.url ||
-                            likedVideos[0]?.thumbnail ||
+                            resolveMediaUrl(likedVideos[0]?.thumbnail) ||
                             'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                           }
                           alt="Liked Videos"
@@ -313,11 +302,11 @@ export default function Playlists() {
                       </div>
 
                       <div className="px-0.5">
-                        <h3 className="text-sm font-semibold text-white group-hover:text-emerald-400 transition-colors flex items-center gap-2">
-                          <ThumbsUp className="w-4 h-4 text-emerald-400" />
+                        <h3 className="text-sm font-semibold text-sv-text group-hover:text-sv-success transition-colors flex items-center gap-2">
+                          <ThumbsUp className="w-4 h-4 text-sv-success" />
                           Liked Videos
                         </h3>
-                        <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
+                        <p className="text-xs text-sv-text-subtle mt-1 flex items-center gap-1.5">
                           <Lock className="w-3 h-3" /> Private • System Playlist
                         </p>
                       </div>
@@ -363,11 +352,11 @@ export default function Playlists() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-amber-400" />
+                    <h2 className="text-lg font-bold text-sv-text flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-amber-500" />
                       Watch Later
                     </h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                    <p className="text-xs text-sv-text-muted mt-0.5">
                       {watchLaterVideos.length} saved videos
                     </p>
                   </div>
@@ -393,13 +382,12 @@ export default function Playlists() {
                       return (
                         <div
                           key={id}
-                          className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                          className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                         >
                           <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                             <img
                               src={
-                                vid.thumbnail?.url ||
-                                vid.thumbnail ||
+                                resolveMediaUrl(vid.thumbnail) ||
                                 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                               }
                               alt={vid.title}
@@ -416,11 +404,11 @@ export default function Playlists() {
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/watch/${id}`}
-                                className="text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                className="text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                               >
                                 {vid.title}
                               </Link>
-                              <p className="text-xs text-zinc-400 mt-1 truncate">
+                              <p className="text-xs text-sv-text-muted mt-1 truncate">
                                 {vid.owner?.displayName || vid.owner?.username}
                               </p>
                             </div>
@@ -428,7 +416,7 @@ export default function Playlists() {
                             <button
                               type="button"
                               onClick={() => handleRemoveWatchLater(id)}
-                              className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                              className="p-1.5 rounded-lg text-sv-text-subtle hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
                               title="Remove from Watch Later"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -449,11 +437,11 @@ export default function Playlists() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                      <ThumbsUp className="w-5 h-5 text-emerald-400" />
+                    <h2 className="text-lg font-bold text-sv-text flex items-center gap-2">
+                      <ThumbsUp className="w-5 h-5 text-sv-success" />
                       Liked Videos
                     </h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                    <p className="text-xs text-sv-text-muted mt-0.5">
                       {likedVideos.length} liked videos
                     </p>
                   </div>
@@ -479,13 +467,12 @@ export default function Playlists() {
                       return (
                         <div
                           key={id}
-                          className="group relative bg-[#17171D] border border-white/5 rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
+                          className="group relative bg-sv-card border border-sv-border rounded-2xl overflow-hidden hover:border-[#FF3038]/30 transition-all flex flex-col"
                         >
                           <Link to={`/watch/${id}`} className="relative aspect-video bg-black block overflow-hidden">
                             <img
                               src={
-                                vid.thumbnail?.url ||
-                                vid.thumbnail ||
+                                resolveMediaUrl(vid.thumbnail) ||
                                 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60'
                               }
                               alt={vid.title}
@@ -502,11 +489,11 @@ export default function Playlists() {
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/watch/${id}`}
-                                className="text-sm font-semibold text-white line-clamp-1 group-hover:text-[#FF3038] transition-colors"
+                                className="text-sm font-semibold text-sv-text line-clamp-1 group-hover:text-[#FF3038] transition-colors"
                               >
                                 {vid.title}
                               </Link>
-                              <p className="text-xs text-zinc-400 mt-1 truncate">
+                              <p className="text-xs text-sv-text-muted mt-1 truncate">
                                 {vid.owner?.displayName || vid.owner?.username}
                               </p>
                             </div>

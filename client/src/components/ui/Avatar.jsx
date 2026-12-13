@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { resolveMediaUrl } from '../../utils/formatters.js';
 
 const sizeMap = {
   xs: 'w-6 h-6 text-[10px]',
@@ -26,6 +27,11 @@ export default function Avatar({
   border = false,
 }) {
   const [imageError, setImageError] = useState(false);
+  const resolvedSrc = resolveMediaUrl(src);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resolvedSrc]);
 
   const getInitials = (text) => {
     if (!text) return '?';
@@ -41,19 +47,19 @@ export default function Avatar({
 
   return (
     <div className={`relative inline-block shrink-0 ${computedSize} ${className}`}>
-      {src && !imageError ? (
+      {resolvedSrc && !imageError ? (
         <img
-          src={src}
+          src={resolvedSrc}
           alt={alt}
           onError={() => setImageError(true)}
           className={`w-full h-full object-cover rounded-full ${
-            border ? 'ring-2 ring-[#FF3038]/40 ring-offset-2 ring-offset-[#0B0B0F]' : ''
+            border ? 'ring-2 ring-[#FF3038]/40 ring-offset-2 ring-offset-sv-bg' : ''
           }`}
         />
       ) : (
         <div
-          className={`w-full h-full rounded-full bg-gradient-to-tr from-[#17171D] to-[#272732] border border-white/10 flex items-center justify-center font-bold text-white uppercase select-none ${
-            border ? 'ring-2 ring-[#FF3038]/40 ring-offset-2 ring-offset-[#0B0B0F]' : ''
+          className={`w-full h-full rounded-full bg-gradient-to-tr from-slate-700 to-slate-900 dark:from-[#17171D] dark:to-[#272732] border border-sv-border flex items-center justify-center font-bold text-white uppercase select-none ${
+            border ? 'ring-2 ring-[#FF3038]/40 ring-offset-2 ring-offset-sv-bg' : ''
           }`}
         >
           {getInitials(name || alt)}
@@ -61,7 +67,7 @@ export default function Avatar({
       )}
       {isOnline && (
         <span
-          className={`absolute bottom-0 right-0 rounded-full bg-emerald-500 ring-2 ring-[#0B0B0F] ${indicatorSize}`}
+          className={`absolute bottom-0 right-0 rounded-full bg-emerald-500 ring-2 ring-sv-bg ${indicatorSize}`}
         />
       )}
     </div>

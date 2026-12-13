@@ -9,16 +9,13 @@ import {
   Search,
   Grid,
   List,
-  Sparkles,
   ExternalLink,
   Flame,
-  ArrowRight,
   UserCheck,
 } from 'lucide-react';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
-import EmptyState from '../components/ui/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import { subscriptionService } from '../services/index.js';
 import { formatViews } from '../utils/formatters.js';
@@ -99,21 +96,21 @@ export default function Subscriptions() {
   return (
     <div className="max-w-7xl mx-auto py-2">
       {/* ─── Header Section ────────────────────────────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-white/5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-sv-border">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#17171D] border border-white/10 flex items-center justify-center text-[#FF3038] shadow-inner shadow-black/60">
+          <div className="w-12 h-12 rounded-2xl bg-sv-card border border-sv-border flex items-center justify-center text-[#FF3038] shadow-inner">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+            <h1 className="text-2xl font-black text-sv-text tracking-tight flex items-center gap-2.5">
               <span>Subscriptions</span>
               {!isLoading && (
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sv-subtle text-sv-text-secondary">
                   {channels.length} {channels.length === 1 ? 'channel' : 'channels'}
                 </span>
               )}
             </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-sv-text-muted mt-0.5">
               Manage your channel subscriptions and real-time notification alerts
             </p>
           </div>
@@ -123,25 +120,25 @@ export default function Subscriptions() {
         <div className="flex items-center gap-3">
           {/* Channel search input */}
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-sv-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Filter subscriptions..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#17171D] border border-[#23232C] focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-xs text-white placeholder-zinc-500 rounded-xl pl-9 pr-3 py-2 outline-none transition-colors"
+              className="w-full bg-sv-input border border-sv-border focus:border-[#FF3038] focus:ring-1 focus:ring-[#FF3038] text-xs text-sv-text placeholder:text-sv-text-subtle rounded-xl pl-9 pr-3 py-2 outline-none transition-colors"
             />
           </div>
 
           {/* View Mode Toggle */}
-          <div className="flex items-center bg-[#17171D] border border-[#23232C] rounded-xl p-1 shrink-0">
+          <div className="flex items-center bg-sv-card border border-sv-border rounded-xl p-1 shrink-0">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-white/10 text-white'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'bg-sv-subtle-hover text-sv-text'
+                  : 'text-sv-text-muted hover:text-sv-text'
               }`}
               title="Grid View"
               aria-label="Grid View"
@@ -153,8 +150,8 @@ export default function Subscriptions() {
               onClick={() => setViewMode('list')}
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-white/10 text-white'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'bg-sv-subtle-hover text-sv-text'
+                  : 'text-sv-text-muted hover:text-sv-text'
               }`}
               title="List View"
               aria-label="List View"
@@ -172,7 +169,7 @@ export default function Subscriptions() {
           {[1, 2, 3, 4, 5, 6].map((idx) => (
             <div
               key={idx}
-              className="bg-[#17171D] border border-[#23232C] rounded-3xl p-5 flex items-center gap-4"
+              className="bg-sv-card border border-sv-border rounded-3xl p-5 flex items-center gap-4"
             >
               <Skeleton className="w-16 h-16 rounded-full shrink-0" />
               <div className="flex-1 space-y-2">
@@ -191,12 +188,12 @@ export default function Subscriptions() {
         />
       ) : channels.length === 0 ? (
         /* Empty State: No Subscriptions */
-        <div className="bg-[#17171D]/60 border border-[#23232C] rounded-3xl p-12 text-center max-w-xl mx-auto my-8">
-          <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#FF3038] mx-auto mb-4">
+        <div className="bg-sv-card border border-sv-border rounded-3xl p-12 text-center max-w-xl mx-auto my-8">
+          <div className="w-16 h-16 rounded-2xl bg-sv-subtle border border-sv-border flex items-center justify-center text-[#FF3038] mx-auto mb-4">
             <Users className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">No subscriptions yet</h2>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
+          <h2 className="text-xl font-bold text-sv-text mb-2">No subscriptions yet</h2>
+          <p className="text-xs text-sv-text-muted max-w-md mx-auto leading-relaxed mb-6">
             Subscribe to your favorite creators to never miss new videos, live streams, and channel
             updates.
           </p>
@@ -215,7 +212,7 @@ export default function Subscriptions() {
       ) : filteredChannels.length === 0 ? (
         /* Empty State: Search Query Yielded No Matches */
         <div className="py-16 text-center">
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-sv-text-muted">
             No subscribed channels matching &quot;{searchQuery}&quot;
           </p>
           <button
@@ -238,7 +235,7 @@ export default function Subscriptions() {
           {filteredChannels.map((channel) => (
             <div
               key={channel._id}
-              className={`bg-[#17171D] border border-[#23232C] hover:border-white/10 rounded-3xl transition-all duration-200 group relative ${
+              className={`bg-sv-card border border-sv-border hover:border-sv-border-hover rounded-3xl transition-all duration-200 group relative ${
                 viewMode === 'grid'
                   ? 'p-5 flex flex-col justify-between'
                   : 'p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4'
@@ -263,13 +260,13 @@ export default function Subscriptions() {
                 <div className="flex-1 min-w-0">
                   <Link
                     to={`/@${channel.username}`}
-                    className="text-sm font-bold text-white hover:text-[#FF3038] transition-colors truncate block"
+                    className="text-sm font-bold text-sv-text hover:text-[#FF3038] transition-colors truncate block"
                   >
                     {channel.displayName || channel.username}
                   </Link>
-                  <p className="text-xs text-zinc-400 truncate">@{channel.username}</p>
+                  <p className="text-xs text-sv-text-muted truncate">@{channel.username}</p>
 
-                  <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
+                  <div className="flex items-center gap-2 mt-1 text-[11px] text-sv-text-subtle">
                     <span>{formatViews(channel.subscriberCount || 0).replace('views', 'subscribers')}</span>
                     {typeof channel.videoCount === 'number' && (
                       <>
@@ -280,7 +277,7 @@ export default function Subscriptions() {
                   </div>
 
                   {channel.bio && (
-                    <p className="text-xs text-zinc-400 line-clamp-2 mt-2 leading-relaxed">
+                    <p className="text-xs text-sv-text-muted line-clamp-2 mt-2 leading-relaxed">
                       {channel.bio}
                     </p>
                   )}
@@ -288,11 +285,11 @@ export default function Subscriptions() {
               </div>
 
               {/* Actions Section: Subscribed Button & Notification Bell */}
-              <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5 justify-end">
+              <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-sv-border justify-end">
                 {/* Channel Link */}
                 <Link
                   to={`/@${channel.username}`}
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-colors"
+                  className="p-2.5 rounded-xl bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text-secondary hover:text-sv-text transition-colors"
                   title="Visit Channel"
                   aria-label="Visit Channel"
                 >
@@ -308,23 +305,23 @@ export default function Subscriptions() {
                         prev === channel._id ? null : channel._id
                       )
                     }
-                    className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-colors"
+                    className="p-2.5 rounded-xl bg-sv-subtle hover:bg-sv-subtle-hover text-sv-text-secondary hover:text-sv-text transition-colors"
                     title="Notification settings"
                     aria-label="Notification settings"
                   >
                     {channel.notificationLevel === 'all' ? (
                       <BellRing className="w-4 h-4 text-[#FF3038]" />
                     ) : channel.notificationLevel === 'none' ? (
-                      <BellOff className="w-4 h-4 text-zinc-500" />
+                      <BellOff className="w-4 h-4 text-sv-text-subtle" />
                     ) : (
-                      <Bell className="w-4 h-4 text-white" />
+                      <Bell className="w-4 h-4 text-sv-text" />
                     )}
                   </button>
 
                   {/* Notification Level Popup */}
                   {activeDropdownChannelId === channel._id && (
-                    <div className="absolute right-0 bottom-12 sm:bottom-auto sm:top-12 w-44 bg-[#1E1E26] border border-[#2B2B36] rounded-2xl shadow-2xl shadow-black/90 p-1.5 z-50 animate-fade-in backdrop-blur-xl">
-                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 border-b border-white/5 mb-1">
+                    <div className="absolute right-0 bottom-12 sm:bottom-auto sm:top-12 w-44 bg-sv-elevated border border-sv-border-hover rounded-2xl shadow-2xl p-1.5 z-50 animate-fade-in backdrop-blur-xl">
+                      <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-sv-text-muted border-b border-sv-border mb-1">
                         Alerts
                       </div>
                       <button
@@ -332,8 +329,8 @@ export default function Subscriptions() {
                         onClick={() => handleNotificationChange(channel._id, 'all')}
                         className={`w-full px-3 py-2 text-xs rounded-xl flex items-center justify-between text-left transition-colors ${
                           channel.notificationLevel === 'all'
-                            ? 'text-[#FF3038] font-bold bg-white/5'
-                            : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                            ? 'text-[#FF3038] font-bold bg-sv-subtle'
+                            : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -348,8 +345,8 @@ export default function Subscriptions() {
                         onClick={() => handleNotificationChange(channel._id, 'highlights')}
                         className={`w-full px-3 py-2 text-xs rounded-xl flex items-center justify-between text-left transition-colors ${
                           channel.notificationLevel === 'highlights'
-                            ? 'text-[#FF3038] font-bold bg-white/5'
-                            : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                            ? 'text-[#FF3038] font-bold bg-sv-subtle'
+                            : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -366,8 +363,8 @@ export default function Subscriptions() {
                         onClick={() => handleNotificationChange(channel._id, 'none')}
                         className={`w-full px-3 py-2 text-xs rounded-xl flex items-center justify-between text-left transition-colors ${
                           channel.notificationLevel === 'none'
-                            ? 'text-[#FF3038] font-bold bg-white/5'
-                            : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                            ? 'text-[#FF3038] font-bold bg-sv-subtle'
+                            : 'text-sv-text-secondary hover:text-sv-text hover:bg-sv-subtle'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -388,7 +385,7 @@ export default function Subscriptions() {
                   isLoading={updatingChannelId === channel._id}
                   disabled={updatingChannelId === channel._id}
                   leftIcon={UserCheck}
-                  className="rounded-xl border border-white/10 hover:border-red-500/50 hover:text-red-400 transition-colors"
+                  className="rounded-xl border border-sv-border hover:border-red-500/50 hover:text-red-500 transition-colors"
                 >
                   Subscribed
                 </Button>

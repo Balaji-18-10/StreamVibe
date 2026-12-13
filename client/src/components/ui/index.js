@@ -8,3 +8,4 @@ export { default as VideoCardSkeleton } from './VideoCardSkeleton.jsx';
 export { default as EmptyState } from './EmptyState.jsx';
 export { default as ErrorState } from './ErrorState.jsx';
 export { default as VideoCard } from './VideoCard.jsx';
+export { default as ConfirmDialog } from './ConfirmDialog.jsx';

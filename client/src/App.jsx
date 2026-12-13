@@ -6,6 +6,8 @@ import ErrorBoundary from '@components/ui/ErrorBoundary.jsx';
 import ProtectedRoute from '@components/auth/ProtectedRoute.jsx';
 import PublicOnlyRoute from '@components/auth/PublicOnlyRoute.jsx';
 import { useAuthStore } from '@store/authStore.js';
+import { useUIStore } from '@store/uiStore.js';
+import { applyThemeToDocument, getMsUntilNextKolkataTransition } from './utils/theme.js';
 
 // Pages — lazy loaded
 const Home = lazy(() => import('@pages/Home.jsx'));
@@ -32,10 +34,58 @@ const NotFound = lazy(() => import('@pages/NotFound.jsx'));
 
 function App() {
   const checkAuth = useAuthStore((state) => state.checkAuth);
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const theme = useUIStore((state) => state.theme);
+  const themePreference = useUIStore((state) => state.themePreference);
+  const syncThemeFromAuth = useUIStore((state) => state.syncThemeFromAuth);
+  const refreshAutoTheme = useUIStore((state) => state.refreshAutoTheme);
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
+
+  // Keep DOM synchronized whenever active theme or auth identity updates
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
+  const userId = user?._id;
+  const userThemePreference = user?.themePreference;
+
+  useEffect(() => {
+    syncThemeFromAuth(isAuthenticated ? { _id: userId, themePreference: userThemePreference } : null);
+  }, [isAuthenticated, userId, userThemePreference, syncThemeFromAuth]);
+
+  // Automatic Asia/Kolkata transition scheduling (05:00 IST -> Light, 12:00 IST -> Dark)
+  useEffect(() => {
+    if (themePreference !== 'auto') return undefined;
+
+    refreshAutoTheme();
+    let timerId = null;
+
+    const scheduleNextTransition = () => {
+      const delay = getMsUntilNextKolkataTransition();
+      timerId = window.setTimeout(() => {
+        refreshAutoTheme();
+        scheduleNextTransition();
+      }, delay);
+    };
+
+    scheduleNextTransition();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshAutoTheme();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      if (timerId) window.clearTimeout(timerId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [themePreference, refreshAutoTheme]);
 
   return (
     <ErrorBoundary>

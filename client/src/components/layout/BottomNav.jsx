@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore.js';
 
 export default function BottomNav() {
   const location = useLocation();
-  const { user, isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
 
   const isLinkActive = (path) => {
     if (path === '/') return location.pathname === '/';
@@ -26,7 +26,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 h-16 bg-[#0B0B0F]/95 backdrop-blur-lg border-t border-[#23232C] z-40 md:hidden px-3 flex items-center justify-around select-none">
+    <nav className="fixed bottom-0 left-0 right-0 h-16 bg-sv-bg/95 backdrop-blur-lg border-t border-sv-border z-40 md:hidden px-3 flex items-center justify-around select-none">
       {navItems.map((item) => {
         if (item.isUpload) {
           return (
@@ -39,7 +39,7 @@ export default function BottomNav() {
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#FF3038] to-[#FF5252] text-white flex items-center justify-center shadow-lg shadow-[#FF3038]/30 group-active:scale-95 transition-transform duration-200">
                 <Plus className="w-6 h-6 stroke-[2.5]" />
               </div>
-              <span className="text-[10px] text-zinc-400 font-medium mt-0.5">Create</span>
+              <span className="text-[10px] text-sv-text-muted font-medium mt-0.5">Create</span>
             </NavLink>
           );
         }
@@ -52,13 +52,13 @@ export default function BottomNav() {
             key={item.name}
             to={item.path}
             className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors ${
-              active ? 'text-[#FF3038]' : 'text-zinc-400 hover:text-white'
+              active ? 'text-[#FF3038]' : 'text-sv-text-muted hover:text-sv-text'
             }`}
           >
-            <Icon className={`w-5 h-5 mb-0.5 ${active ? 'text-[#FF3038]' : 'text-zinc-400'}`} />
+            <Icon className={`w-5 h-5 mb-0.5 ${active ? 'text-[#FF3038]' : 'text-sv-text-muted'}`} />
             <span
               className={`text-[10px] font-medium tracking-tight ${
-                active ? 'text-white font-semibold' : 'text-zinc-400'
+                active ? 'text-sv-text font-semibold' : 'text-sv-text-muted'
               }`}
             >
               {item.name}

@@ -98,19 +98,19 @@ export default function ShortCommentsDrawer({
       <div className="flex-1" onClick={onClose} />
 
       {/* Drawer Container (bottom on mobile, side panel on desktop) */}
-      <div className="w-full sm:w-[420px] max-w-full h-[70vh] sm:h-full bg-[#17171D] border-t sm:border-t-0 sm:border-l border-[#23232C] rounded-t-3xl sm:rounded-none flex flex-col z-10 shadow-2xl shadow-black animate-slide-up sm:animate-slide-down">
+      <div className="w-full sm:w-[420px] max-w-full h-[70vh] sm:h-full bg-sv-elevated border-t sm:border-t-0 sm:border-l border-sv-border rounded-t-3xl sm:rounded-none flex flex-col z-10 shadow-2xl shadow-black/25 dark:shadow-black animate-slide-up sm:animate-slide-down">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-white/5">
+        <div className="flex items-center justify-between p-4 border-b border-sv-border/60">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-white">Comments</h3>
-            <span className="text-xs text-zinc-400">
+            <h3 className="text-base font-bold text-sv-text">Comments</h3>
+            <span className="text-xs text-sv-text-muted">
               ({comments.length || totalComments})
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-full text-sv-text-muted hover:text-sv-text hover:bg-sv-subtle transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -123,9 +123,9 @@ export default function ShortCommentsDrawer({
               <Loader2 className="w-6 h-6 text-[#FF3038] animate-spin" />
             </div>
           ) : error ? (
-            <div className="py-8 text-center text-xs text-red-400">{error}</div>
+            <div className="py-8 text-center text-xs text-red-600 dark:text-red-400">{error}</div>
           ) : comments.length === 0 ? (
-            <div className="py-16 text-center text-xs text-zinc-500">
+            <div className="py-16 text-center text-xs text-sv-text-subtle">
               No comments yet. Start the conversation!
             </div>
           ) : (
@@ -138,14 +138,14 @@ export default function ShortCommentsDrawer({
                 />
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-white truncate">
+                    <span className="font-semibold text-sv-text truncate">
                       {comment.author?.displayName || comment.author?.username}
                     </span>
-                    <span className="text-[10px] text-zinc-500">
+                    <span className="text-[10px] text-sv-text-subtle">
                       {formatTimeAgo(comment.createdAt)}
                     </span>
                   </div>
-                  <p className="text-zinc-200 leading-relaxed break-words">
+                  <p className="text-sv-text-secondary leading-relaxed break-words">
                     {comment.content}
                   </p>
                   <div className="flex items-center gap-3 pt-1">
@@ -155,7 +155,7 @@ export default function ShortCommentsDrawer({
                       className={`flex items-center gap-1 text-[11px] transition-colors ${
                         comment.userLiked
                           ? 'text-[#FF3038] font-bold'
-                          : 'text-zinc-400 hover:text-white'
+                          : 'text-sv-text-muted hover:text-sv-text'
                       }`}
                     >
                       <ThumbsUp className="w-3 h-3" />
@@ -169,7 +169,7 @@ export default function ShortCommentsDrawer({
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 border-t border-white/5 bg-[#121217]">
+        <div className="p-3 border-t border-sv-border/60 bg-sv-surface">
           {isAuthenticated ? (
             <form onSubmit={handleSubmit} className="flex items-center gap-2">
               <Avatar
@@ -182,7 +182,7 @@ export default function ShortCommentsDrawer({
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 placeholder="Add a comment..."
-                className="flex-1 bg-[#17171D] border border-[#23232C] text-white placeholder-zinc-500 text-xs rounded-xl py-2.5 px-3 outline-none focus:border-[#FF3038]"
+                className="flex-1 bg-sv-input border border-sv-border text-sv-text placeholder-sv-text-subtle text-xs rounded-xl py-2.5 px-3 outline-none focus:border-[#FF3038]"
               />
               <Button
                 variant="primary"
@@ -196,7 +196,7 @@ export default function ShortCommentsDrawer({
               </Button>
             </form>
           ) : (
-            <div className="text-center py-2 text-xs text-zinc-400">
+            <div className="text-center py-2 text-xs text-sv-text-muted">
               <a href="/login" className="text-[#FF3038] font-bold hover:underline">
                 Sign in
               </a>{' '}

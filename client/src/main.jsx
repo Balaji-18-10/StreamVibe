@@ -24,9 +24,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         position="bottom-right"
         toastOptions={{
           style: {
-            background: '#27272a',
-            color: '#ffffff',
-            border: '1px solid #3f3f46',
+            background: 'rgb(var(--sv-elevated))',
+            color: 'rgb(var(--sv-text))',
+            border: '1px solid rgb(var(--sv-border))',
           },
           success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } },
           error: { iconTheme: { primary: '#ff1a1a', secondary: '#fff' } },
